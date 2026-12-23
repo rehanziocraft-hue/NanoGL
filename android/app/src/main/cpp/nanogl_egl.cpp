@@ -2,6 +2,7 @@
 #include <android/native_window_jni.h>
 #include <android/log.h>
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 #include <chrono>
 #include <string>
@@ -44,11 +45,12 @@ GLuint compileShader(GLenum type, const char* source) {
 bool initEgl(ANativeWindow* window) {
     displayHandle = eglGetDisplay(EGL_DEFAULT_DISPLAY);
     if (displayHandle == EGL_NO_DISPLAY || !eglInitialize(displayHandle, nullptr, nullptr)) return false;
-    const EGLint attrs[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+    const EGLint attrs[] = {EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT_KHR, EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
         EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE};
     EGLConfig config{};
     EGLint count=0;
     if (!eglChooseConfig(displayHandle, attrs, &config, 1, &count) || count < 1) return false;
+    if (!eglBindAPI(EGL_OPENGL_ES_API)) return false;
     const EGLint contextAttrs[] = {EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
     contextHandle = eglCreateContext(displayHandle, config, EGL_NO_CONTEXT, contextAttrs);
     surfaceHandle = eglCreateWindowSurface(displayHandle, config, window, nullptr);
