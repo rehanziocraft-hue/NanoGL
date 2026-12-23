@@ -4,7 +4,9 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
+#include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <string>
 
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "NanoGL", __VA_ARGS__)
@@ -16,7 +18,12 @@ EGLSurface surfaceHandle = EGL_NO_SURFACE;
 EGLContext contextHandle = EGL_NO_CONTEXT;
 GLuint program = 0;
 GLuint vertexBuffer = 0;
-GLint colorLocation = -1;
+GLuint colorLocation = 0;
+GLuint renderTexture = 0;
+GLuint renderFramebuffer = 0;
+int targetWidth = 0;
+int targetHeight = 0;
+float renderScale = 1.0f;
 
 const char* vertexShader = "#version 300 es\n"
     "layout(location=0) in vec2 aPosition;\n"
@@ -40,6 +47,42 @@ GLuint compileShader(GLenum type, const char* source) {
         return 0;
     }
     return shader;
+}
+
+bool ensureRenderTarget(int width, int height) {
+    width = std::max(1, width);
+    height = std::max(1, height);
+    if (renderFramebuffer && width == targetWidth && height == targetHeight) return true;
+
+    if (renderFramebuffer) glDeleteFramebuffers(1, &renderFramebuffer);
+    if (renderTexture) glDeleteTextures(1, &renderTexture);
+    renderFramebuffer = 0;
+    renderTexture = 0;
+    targetWidth = width;
+    targetHeight = height;
+
+    glGenTextures(1, &renderTexture);
+    glBindTexture(GL_TEXTURE_2D, renderTexture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, nullptr);
+
+    glGenFramebuffers(1, &renderFramebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, renderFramebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, renderTexture, 0);
+    const bool complete = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    if (!complete) {
+        LOGE("Offscreen framebuffer incomplete at %dx%d", width, height);
+        glDeleteFramebuffers(1, &renderFramebuffer);
+        glDeleteTextures(1, &renderTexture);
+        renderFramebuffer = renderTexture = 0;
+        targetWidth = targetHeight = 0;
+        return false;
+    }
+    return true;
 }
 
 bool initEgl(ANativeWindow* window) {
@@ -69,13 +112,11 @@ bool initEgl(ANativeWindow* window) {
     GLint linked=GL_FALSE;
     glGetProgramiv(program,GL_LINK_STATUS,&linked);
     if (!linked) return false;
-    colorLocation = glGetUniformLocation(program,"uColor");
+    colorLocation = static_cast<GLuint>(glGetUniformLocation(program,"uColor"));
     const GLfloat vertices[] = {-0.72f,-0.58f, 0.72f,-0.58f, 0.0f,0.72f};
     glGenBuffers(1,&vertexBuffer);
     glBindBuffer(GL_ARRAY_BUFFER,vertexBuffer);
     glBufferData(GL_ARRAY_BUFFER,sizeof(vertices),vertices,GL_STATIC_DRAW);
-    glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,nullptr);
     return glGetError() == GL_NO_ERROR;
 }
 
@@ -84,11 +125,14 @@ void releaseEgl() {
         eglMakeCurrent(displayHandle,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
         if (program) glDeleteProgram(program);
         if (vertexBuffer) glDeleteBuffers(1,&vertexBuffer);
+        if (renderFramebuffer) glDeleteFramebuffers(1,&renderFramebuffer);
+        if (renderTexture) glDeleteTextures(1,&renderTexture);
         if (surfaceHandle != EGL_NO_SURFACE) eglDestroySurface(displayHandle,surfaceHandle);
         if (contextHandle != EGL_NO_CONTEXT) eglDestroyContext(displayHandle,contextHandle);
         eglTerminate(displayHandle);
     }
-    program=0; vertexBuffer=0; surfaceHandle=EGL_NO_SURFACE;
+    program=0; vertexBuffer=0; renderFramebuffer=0; renderTexture=0;
+    targetWidth=targetHeight=0; surfaceHandle=EGL_NO_SURFACE;
     contextHandle=EGL_NO_CONTEXT; displayHandle=EGL_NO_DISPLAY;
     if (windowHandle) ANativeWindow_release(windowHandle);
     windowHandle=nullptr;
@@ -114,6 +158,11 @@ Java_dev_nanogl_demo_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surf
     return env->NewStringUTF(info.c_str());
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_dev_nanogl_demo_MainActivity_nativeSetRenderScale(JNIEnv*, jobject, jfloat scale) {
+    renderScale = std::clamp(static_cast<float>(scale), 0.40f, 1.0f);
+}
+
 extern "C" JNIEXPORT jstring JNICALL
 Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     if (displayHandle == EGL_NO_DISPLAY ||
@@ -122,18 +171,30 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     EGLint width=0,height=0;
     eglQuerySurface(displayHandle,surfaceHandle,EGL_WIDTH,&width);
     eglQuerySurface(displayHandle,surfaceHandle,EGL_HEIGHT,&height);
-    glViewport(0,0,width,height);
+    const int scaledWidth=std::max(1,static_cast<int>(std::lround(width*renderScale)));
+    const int scaledHeight=std::max(1,static_cast<int>(std::lround(height*renderScale)));
+    if (!ensureRenderTarget(scaledWidth,scaledHeight))
+        return env->NewStringUTF("ERROR - render target unavailable");
+
+    glBindFramebuffer(GL_FRAMEBUFFER,renderFramebuffer);
+    glViewport(0,0,scaledWidth,scaledHeight);
     glClearColor(0.035f,0.07f,0.12f,1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     glUseProgram(program);
     const auto ticks = std::chrono::steady_clock::now().time_since_epoch();
     const float t = static_cast<float>(
         std::chrono::duration_cast<std::chrono::milliseconds>(ticks).count() % 6000) / 6000.0f;
-    glUniform4f(colorLocation,0.1f+0.2f*t,0.85f-0.2f*t,0.72f,1.0f);
+    glUniform4f(static_cast<GLint>(colorLocation),0.1f+0.2f*t,0.85f-0.2f*t,0.72f,1.0f);
     glBindBuffer(GL_ARRAY_BUFFER,vertexBuffer);
     glEnableVertexAttribArray(0);
     glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,0,nullptr);
     glDrawArrays(GL_TRIANGLES,0,3);
+
+    glBindFramebuffer(GL_READ_FRAMEBUFFER,renderFramebuffer);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER,0);
+    glBlitFramebuffer(0,0,scaledWidth,scaledHeight,0,0,width,height,
+                      GL_COLOR_BUFFER_BIT,GL_LINEAR);
+    glBindFramebuffer(GL_FRAMEBUFFER,0);
     if (!eglSwapBuffers(displayHandle,surfaceHandle))
         return env->NewStringUTF("ERROR - eglSwapBuffers failed");
     return env->NewStringUTF("NanoGL GLES3 preview");
