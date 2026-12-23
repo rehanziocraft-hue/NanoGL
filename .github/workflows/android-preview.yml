@@ -20,11 +20,11 @@ jobs:
   android-preview:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
+      - name: Download source snapshot
+        run: |
+          curl --fail --location --retry 3 https://github.com/rehanziocraft-hue/NanoGL/archive/refs/heads/main.tar.gz --output /tmp/nanogl-main.tar.gz
+          mkdir -p "$GITHUB_WORKSPACE/source"
+          tar -xzf /tmp/nanogl-main.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE/source"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
