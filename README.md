@@ -6,7 +6,7 @@ NanoGL is being developed as a standalone renderer project, with a long-term goa
 
 > **Status: Early development — architecture scaffold only.**
 >
-> This repository does not yet contain a working Minecraft renderer, shader pipeline, Vulkan implementation, or launcher integration. The current code establishes a small, buildable C++ core so those pieces can be added and tested incrementally.
+> This repository does not yet contain a working Minecraft renderer, shader pipeline, Vulkan implementation, automatic GPU-time-based scaling, or launcher integration. The performance controls currently apply to the standalone preview app only. The current code establishes a small, buildable C++ core so those pieces can be added and tested incrementally.
 
 ## Project goals
 
@@ -20,7 +20,9 @@ NanoGL is being developed as a standalone renderer project, with a long-term goa
 
 - C++17 static library and backend-selection API.
 - Android JNI/EGL OpenGL ES 3 preview application for ARM64 and ARM32.
-- Preview reports the actual GPU/driver string and approximate FPS.
+- Preview reports the actual GPU/driver string and measured preview-loop FPS.
+- Working Eco, Balanced, Extreme, and Unlimited preview profiles with FPS caps.
+- Working offscreen GLES render target with selectable render scale (preview only).
 - CMake and Gradle build configuration plus GitHub Actions workflows.
 
 ## Planned development
