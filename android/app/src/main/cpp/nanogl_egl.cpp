@@ -122,11 +122,15 @@ bool initEgl(ANativeWindow* window) {
 
 void releaseEgl() {
     if (displayHandle != EGL_NO_DISPLAY) {
-        eglMakeCurrent(displayHandle,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
+        // Delete GL resources with a valid context current on this thread.
+        if (contextHandle != EGL_NO_CONTEXT && surfaceHandle != EGL_NO_SURFACE) {
+            eglMakeCurrent(displayHandle, surfaceHandle, surfaceHandle, contextHandle);
+        }
         if (program) glDeleteProgram(program);
         if (vertexBuffer) glDeleteBuffers(1,&vertexBuffer);
         if (renderFramebuffer) glDeleteFramebuffers(1,&renderFramebuffer);
         if (renderTexture) glDeleteTextures(1,&renderTexture);
+        eglMakeCurrent(displayHandle,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
         if (surfaceHandle != EGL_NO_SURFACE) eglDestroySurface(displayHandle,surfaceHandle);
         if (contextHandle != EGL_NO_CONTEXT) eglDestroyContext(displayHandle,contextHandle);
         eglTerminate(displayHandle);
@@ -155,6 +159,9 @@ Java_dev_nanogl_demo_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surf
     info += renderer ? renderer : "Unknown GPU";
     info += " - ";
     info += version ? version : "OpenGL ES";
+    // nativeStart runs on the surface callback thread; release ownership
+    // before the dedicated render thread attempts to acquire this context.
+    eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     return env->NewStringUTF(info.c_str());
 }
 
@@ -195,8 +202,15 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     glBlitFramebuffer(0,0,scaledWidth,scaledHeight,0,0,width,height,
                       GL_COLOR_BUFFER_BIT,GL_LINEAR);
     glBindFramebuffer(GL_FRAMEBUFFER,0);
-    if (!eglSwapBuffers(displayHandle,surfaceHandle))
+    if (!eglSwapBuffers(displayHandle,surfaceHandle)) {
+        const EGLint error = eglGetError();
+        eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        LOGE("eglSwapBuffers failed: 0x%x", error);
         return env->NewStringUTF("ERROR - eglSwapBuffers failed");
+    }
+    // Release the context between frames so lifecycle cleanup can safely run
+    // on the UI thread after the render loop has stopped.
+    eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     return env->NewStringUTF("NanoGL GLES3 preview");
 }
 
