@@ -1,5 +1,8 @@
 name: NanoGL Android Preview APK
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main]
