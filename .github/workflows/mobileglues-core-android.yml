@@ -35,12 +35,6 @@ jobs:
         abi: [arm64-v8a, armeabi-v7a]
 
     steps:
-      - name: Checkout NanoGL source branch
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 1
-
       - name: Checkout pinned MobileGlues source and submodules
         uses: actions/checkout@v4
         with:
