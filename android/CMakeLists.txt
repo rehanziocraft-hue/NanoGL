@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(NanoGLAndroid LANGUAGES CXX)
-add_library(nanogl_android SHARED src/main/cpp/nanogl_egl.cpp)
+add_library(nanogl_android SHARED app/src/main/cpp/nanogl_egl.cpp)
 target_compile_features(nanogl_android PRIVATE cxx_std_17)
 target_link_libraries(nanogl_android PRIVATE EGL GLESv3 android log)
 target_compile_options(nanogl_android PRIVATE -Wall -Wextra -Wpedantic)
