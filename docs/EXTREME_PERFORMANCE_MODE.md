@@ -1,6 +1,6 @@
 # Extreme Performance Mode — design specification
 
-**Status:** Design proposal. No runtime implementation is included yet.
+**Status:** Partially implemented in the Android preview app; not integrated with Minecraft.
 
 Extreme Performance Mode is an adaptive policy layer for NanoGL. It must optimize frame-time consistency and stability before pursuing peak FPS. It must never claim a performance gain until measured on a real device with a repeatable benchmark.
 
@@ -95,6 +95,17 @@ Compare builds using the same scene and settings. Do not compare a preview trian
 7. Implement Vulkan only after a stable backend contract and device test plan exist.
 8. Integrate with TFN after the runtime ABI and lifecycle contract are verified.
 
-## Current limitations
+## Implementation status
 
-The current NanoGL repository is an early C++ foundation plus an Android EGL/OpenGL ES 3 triangle preview. This specification does not mean Extreme mode, dynamic resolution, shader support, Vulkan, or Minecraft compatibility has been implemented.
+Implemented in the standalone Android GLES 3 preview:
+- Eco, Balanced, Extreme, and Unlimited profile selector.
+- Per-profile preview-loop FPS cap (Unlimited removes NanoGL's cap; display/driver limits still apply).
+- Offscreen GLES framebuffer rendering at the selected fixed render scale, followed by an upscale blit to the Android surface.
+- Live preview-loop FPS display and GPU/GL identification.
+
+Not implemented yet:
+- Automatic dynamic render-scale controller driven by GPU timing.
+- Frame-time percentile telemetry, thermal-aware adaptation, and memory-pressure policy.
+- Minecraft graphics compatibility/translation ABI, Minecraft shader-pack support, Vulkan backend, and TFN integration.
+
+The render-scale control affects only the triangle preview. Preview FPS is not a Minecraft benchmark and is not a GPU timer-query measurement.
