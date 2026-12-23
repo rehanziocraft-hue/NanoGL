@@ -48,6 +48,14 @@ jobs:
       - name: Build preview APK
         working-directory: source/android
         run: gradle --no-daemon assembleDebug
+      - name: Verify both Android ABIs are packaged
+        working-directory: source/android
+        run: |
+          APK=$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
+          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/'
+          echo "Verified ARM64 and ARM32 libraries in $APK"
       - name: Upload preview APK
         uses: actions/upload-artifact@v4
         with:
