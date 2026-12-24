@@ -31,14 +31,18 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Checkout NanoGL Rust Core sources
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository }}
-          ref: ${{ github.ref_name }}
-          path: nanogl-source
-          sparse-checkout: rust-core
-          sparse-checkout-cone-mode: true
+      - name: Download NanoGL Rust Core sources
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p nanogl-source
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/refs/heads/${GITHUB_REF_NAME}" \
+            -o /tmp/nanogl-source.tar.gz
+          tar -xzf /tmp/nanogl-source.tar.gz --strip-components=1 -C nanogl-source
+          test -s nanogl-source/rust-core/Cargo.toml
+          test -s nanogl-source/rust-core/src/lib.rs
+          test -s nanogl-source/rust-core/include/nanogl_rust_core.h
 
       - name: Stage NanoGL Rust Core sources
         shell: bash
