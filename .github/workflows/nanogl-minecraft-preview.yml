@@ -5,7 +5,9 @@ on:
     branches: [integration/minecraft-runtime-contract]
     paths:
       - ".github/workflows/nanogl-minecraft-preview.yml"
+      - "rust-core/**"
       - "docs/MINECRAFT_RUNTIME_PREVIEW.md"
+      - "docs/MINECRAFT_ANDROID_RUNTIME_CONTRACT.md"
   workflow_dispatch:
 
 permissions:
@@ -17,10 +19,10 @@ concurrency:
 
 jobs:
   build-plugin:
-    name: Build TFN-compatible NanoGL preview APK
+    name: Build NanoGL Rust + MobileGlues plugin (ARM32/ARM64)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout MobileGlues plugin source
+      - name: Checkout pinned MobileGlues plugin
         uses: actions/checkout@v4
         with:
           repository: MobileGL-Dev/MobileGlues-plugin
@@ -29,13 +31,25 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Prepare Android build tools
+      - name: Checkout NanoGL Rust Core
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: nanogl
+
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
           cache-dependency-path: runtime/gradle/libs.versions.toml
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
 
       - name: Setup Android SDK and NDK
         uses: android-actions/setup-android@v4
@@ -45,7 +59,108 @@ jobs:
           sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724" "cmake;3.22.1"
           echo "ndk.dir=$ANDROID_HOME/ndk/27.3.13750724" > runtime/local.properties
 
-      - name: Brand plugin as NanoGL preview and verify TFN metadata
+      - name: Build Rust Core for both Android ABIs
+        shell: bash
+        run: |
+          set -euxo pipefail
+          NDK="$ANDROID_HOME/ndk/27.3.13750724"
+          TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android26-clang"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$TOOLCHAIN/armv7a-linux-androideabi26-clang"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_AR="$TOOLCHAIN/llvm-ar"
+          export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_AR="$TOOLCHAIN/llvm-ar"
+          cargo build --manifest-path nanogl/rust-core/Cargo.toml --release --target aarch64-linux-android
+          cargo build --manifest-path nanogl/rust-core/Cargo.toml --release --target armv7-linux-androideabi
+          mkdir -p runtime/MobileGlues/nanogl-rust/include
+          cp nanogl/rust-core/include/nanogl_rust_core.h runtime/MobileGlues/nanogl-rust/include/
+          cp nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a runtime/MobileGlues/nanogl-rust/
+          cp nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a runtime/MobileGlues/nanogl-rust/
+          test -s runtime/MobileGlues/nanogl-rust/libnanogl_rust_core.a
+          test -s runtime/MobileGlues/nanogl-rust/include/nanogl_rust_core.h
+
+      - name: Connect Rust Core to MobileGlues init and frame-present path
+        working-directory: runtime
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          root = Path("MobileGlues/MobileGlues-cpp")
+          cmake = root / "CMakeLists.txt"
+          s = cmake.read_text()
+          marker = 'add_library(${CMAKE_PROJECT_NAME} SHARED'
+          assert marker in s, "MobileGlues native target not found"
+          insert = """
+          # NanoGL Rust Core: compile-time linked into the actual Minecraft renderer .so.
+          if(ANDROID)
+              if(CMAKE_ANDROID_ARCH_ABI STREQUAL "arm64-v8a")
+                  set(NANOGL_RUST_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/../nanogl-rust/libnanogl_rust_core.a")
+              elseif(CMAKE_ANDROID_ARCH_ABI STREQUAL "armeabi-v7a")
+                  set(NANOGL_RUST_ARCHIVE "${CMAKE_CURRENT_SOURCE_DIR}/../nanogl-rust/libnanogl_rust_core.a")
+              else()
+                  message(FATAL_ERROR "NanoGL Rust Core: unsupported ABI ${CMAKE_ANDROID_ARCH_ABI}")
+              endif()
+              add_library(nanogl_rust_core STATIC IMPORTED GLOBAL)
+              set_target_properties(nanogl_rust_core PROPERTIES IMPORTED_LOCATION "${NANOGL_RUST_ARCHIVE}")
+              target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../nanogl-rust/include")
+          endif()
+
+          """
+          s = s.replace(marker, insert + marker, 1)
+          link_marker = 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    glslang::glslang'
+          assert link_marker in s, "MobileGlues link block not found"
+          s = s.replace(link_marker, 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    nanogl_rust_core\n    glslang::glslang', 1)
+          cmake.write_text(s)
+
+          main = root / "main.cpp"
+          s = main.read_text()
+          inc = '#include "includes.h"'
+          assert inc in s and 'nanogl_rust_core.h' not in s
+          s = s.replace(inc, inc + '\n#include "../nanogl-rust/include/nanogl_rust_core.h"', 1)
+          needle = 'void proc_init() {\n    init_config();'
+          assert needle in s, "MobileGlues proc_init hook not found"
+          s = s.replace(needle, 'void proc_init() {\n    // Verify the Rust ABI from inside the renderer process before GL startup.\n    const uint32_t nanogl_abi = nanogl_core_abi_version();\n    if (nanogl_abi == 1) nanogl_core_set_scale(1.0f);\n    init_config();', 1)
+          main.write_text(s)
+
+          egl = root / "egl/egl.cpp"
+          s = egl.read_text()
+          vec = '#include <vector>'
+          assert vec in s and 'nanogl_core_record_frame' not in s
+          s = s.replace(vec, vec + '\n#include <chrono>\n#include "../nanogl-rust/include/nanogl_rust_core.h"', 1)
+          helper = """
+          namespace {
+              void recordNanoGLPresentedFrame() {
+                  using Clock = std::chrono::steady_clock;
+                  static thread_local Clock::time_point previous{};
+                  const auto now = Clock::now();
+                  if (previous.time_since_epoch().count() != 0) {
+                      const auto elapsed = std::chrono::duration_cast<std::chrono::nanoseconds>(now - previous).count();
+                      if (elapsed > 0) nanogl_core_record_frame(static_cast<uint64_t>(elapsed));
+                  }
+                  previous = now;
+              }
+          } // namespace
+
+          """
+          # Insert helper before the existing anonymous namespace.
+          anchor = 'namespace {'
+          assert anchor in s
+          s = s.replace(anchor, helper + anchor, 1)
+          direct = 'if (backend != nullptr && !fsr_on) {\n            return backend(dpy, surface, rects, n_rects);\n        }'
+          assert direct in s
+          s = s.replace(direct, 'if (backend != nullptr && !fsr_on) {\n            const EGLBoolean result = backend(dpy, surface, rects, n_rects);\n            if (result == EGL_TRUE) recordNanoGLPresentedFrame();\n            return result;\n        }', 1)
+          normal = 'if (global_settings.fsr1_setting == FSR1_Quality_Preset::Disabled) {\n            return egl_eglSwapBuffers(dpy, surface);\n        }'
+          assert normal in s
+          s = s.replace(normal, 'if (global_settings.fsr1_setting == FSR1_Quality_Preset::Disabled) {\n            const EGLBoolean result = egl_eglSwapBuffers(dpy, surface);\n            if (result == EGL_TRUE) recordNanoGLPresentedFrame();\n            return result;\n        }', 1)
+          fsr = 'const EGLBoolean result = egl_eglSwapBuffers(dpy, surface);\n        CheckResolutionChange(dpy, surface);'
+          assert fsr in s
+          s = s.replace(fsr, 'const EGLBoolean result = egl_eglSwapBuffers(dpy, surface);\n        if (result == EGL_TRUE) recordNanoGLPresentedFrame();\n        CheckResolutionChange(dpy, surface);', 1)
+          egl.write_text(s)
+          print("Rust ABI linked into libmobileglues; proc_init and successful EGL frame presentation call Rust.")
+          PY
+
+      - name: Brand package NanoGL and preserve TFN plugin metadata
         working-directory: runtime
         run: |
           python3 - <<'PY'
@@ -53,33 +168,42 @@ jobs:
           p = Path("app/build.gradle.kts")
           s = p.read_text()
           s = s.replace('applicationId = "com.fcl.plugin.mobileglues"', 'applicationId = "dev.nanogl.renderer"')
-          s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Renderer Preview")')
-          s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Preview (MobileGlues core)"')
+          s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Renderer")')
+          s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Rust + MobileGlues renderer"')
           p.write_text(s)
           manifest = Path("app/src/main/AndroidManifest.xml").read_text()
           assert 'android:name="fclPlugin"' in manifest and 'android:value="true"' in manifest
           assert 'android:name="renderer"' in manifest
-          print("TFN legacy renderer metadata verified.")
           PY
 
-      - name: Build debug APK (ARM64 + ARM32)
+      - name: Build ARM64 and ARM32 plugin APK
         working-directory: runtime
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Verify packaged renderer libraries
+      - name: Verify Rust-linked renderer and package ABIs
         working-directory: runtime
+        shell: bash
         run: |
+          set -euxo pipefail
           APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
           test -n "$APK"
           unzip -l "$APK" | grep -E 'lib/(arm64-v8a|armeabi-v7a)/libmobileglues.so'
-          echo "APK=$APK" >> "$GITHUB_ENV"
+          mkdir -p /tmp/nanogl-apk
+          unzip -oq "$APK" 'lib/*/libmobileglues.so' -d /tmp/nanogl-apk
+          for abi in arm64-v8a armeabi-v7a; do
+            LIB="/tmp/nanogl-apk/lib/$abi/libmobileglues.so"
+            test -s "$LIB"
+            llvm-nm -D "$LIB" | grep -q 'nanogl_core_abi_version'
+            llvm-nm -D "$LIB" | grep -q 'nanogl_core_record_frame'
+          done
+          echo "Rust ABI and frame telemetry symbols verified in both renderer binaries."
 
-      - name: Upload Minecraft-test APK
+      - name: Upload NanoGL Rust Minecraft-test APK
         uses: actions/upload-artifact@v4
         with:
-          name: NanoGL-Minecraft-Preview-ARM32-ARM64
+          name: NanoGL-Rust-Minecraft-ARM32-ARM64
           path: runtime/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
