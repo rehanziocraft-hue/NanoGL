@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(NanoGLAndroid LANGUAGES CXX)
 
-find_program(CARGO_NDK cargo-ndk)
-if(NOT CARGO_NDK)
-    message(FATAL_ERROR "cargo-ndk is required. Install with: cargo install cargo-ndk")
+find_program(CARGO_EXECUTABLE cargo)
+if(NOT CARGO_EXECUTABLE)
+    message(FATAL_ERROR "Cargo is required. Install Rust and cargo-ndk.")
 endif()
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")
@@ -17,7 +17,7 @@ endif()
 set(NANOGL_RUST_MANIFEST "${CMAKE_CURRENT_LIST_DIR}/../rust-core/Cargo.toml")
 set(NANOGL_RUST_TARGET_DIR "${CMAKE_BINARY_DIR}/rust-target")
 execute_process(
-    COMMAND "${CARGO_NDK}" -t "${ANDROID_ABI}" --platform 26 --
+    COMMAND "${CARGO_EXECUTABLE}" ndk -t "${ANDROID_ABI}" --platform 26 --
             build --release --manifest-path "${NANOGL_RUST_MANIFEST}"
             --target-dir "${NANOGL_RUST_TARGET_DIR}"
     RESULT_VARIABLE NANOGL_RUST_RESULT
