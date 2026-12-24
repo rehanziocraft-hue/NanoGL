@@ -24,7 +24,6 @@ env:
   MOBILEGL_UPSTREAM: MobileGL-Dev/MobileGL
   ANDROID_NDK_VERSION: 27.3.13750724
   ANDROID_CMAKE_VERSION: 3.22.1
-  MOBILEGL_ABIS: arm64-v8a,armeabi-v7a
 
 jobs:
   build-mobilegl:
@@ -36,9 +35,9 @@ jobs:
         abi: [arm64-v8a, armeabi-v7a]
 
     steps:
-      - name: Checkout NanoGL integration branch
-        uses: actions/checkout@v4
-
+      # This job only builds the public MobileGL upstream source.
+      # Checking out NanoGL itself is unnecessary and previously failed
+      # because the event SHA could not be resolved as a remote ref.
       - name: Checkout MobileGL source and submodules
         uses: actions/checkout@v4
         with:
