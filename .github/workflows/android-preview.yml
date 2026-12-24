@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'android/**'
+      - 'rust-core/**'
       - '.github/workflows/android-preview.yml'
   pull_request:
     branches: [main]
@@ -25,6 +26,12 @@ jobs:
           curl --fail --location --retry 3 https://github.com/rehanziocraft-hue/NanoGL/archive/refs/heads/main.tar.gz --output /tmp/nanogl-main.tar.gz
           mkdir -p "$GITHUB_WORKSPACE/source"
           tar -xzf /tmp/nanogl-main.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE/source"
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
