@@ -31,15 +31,21 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Fetch NanoGL Rust Core sources
+      - name: Checkout NanoGL Rust Core sources
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          path: nanogl-source
+          sparse-checkout: rust-core
+          sparse-checkout-cone-mode: true
+
+      - name: Stage NanoGL Rust Core sources
         shell: bash
         run: |
           set -euxo pipefail
-          mkdir -p nanogl/rust-core/src nanogl/rust-core/include
-          BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/rust-core"
-          curl -fsSL "$BASE/Cargo.toml" -o nanogl/rust-core/Cargo.toml
-          curl -fsSL "$BASE/src/lib.rs" -o nanogl/rust-core/src/lib.rs
-          curl -fsSL "$BASE/include/nanogl_rust_core.h" -o nanogl/rust-core/include/nanogl_rust_core.h
+          mkdir -p nanogl
+          cp -a nanogl-source/rust-core nanogl/rust-core
           test -s nanogl/rust-core/Cargo.toml
           test -s nanogl/rust-core/src/lib.rs
           test -s nanogl/rust-core/include/nanogl_rust_core.h
