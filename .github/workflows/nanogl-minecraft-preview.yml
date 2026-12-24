@@ -1,0 +1,85 @@
+name: NanoGL Minecraft Runtime Preview
+
+on:
+  push:
+    branches: [integration/minecraft-runtime-contract]
+    paths:
+      - ".github/workflows/nanogl-minecraft-preview.yml"
+      - "docs/MINECRAFT_RUNTIME_PREVIEW.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nanogl-minecraft-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-plugin:
+    name: Build TFN-compatible NanoGL preview APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout MobileGlues plugin source
+        uses: actions/checkout@v4
+        with:
+          repository: MobileGL-Dev/MobileGlues-plugin
+          ref: ed768fb3630ce01b37d0b6f52902a9c05fe64496
+          path: runtime
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Prepare Android build tools
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: runtime/gradle/libs.versions.toml
+
+      - name: Setup Android SDK and NDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install pinned NDK and CMake
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;27.3.13750724" "cmake;3.22.1"
+          echo "ndk.dir=$ANDROID_HOME/ndk/27.3.13750724" > runtime/local.properties
+
+      - name: Brand plugin as NanoGL preview and verify TFN metadata
+        working-directory: runtime
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace('applicationId = "com.fcl.plugin.mobileglues"', 'applicationId = "dev.nanogl.renderer"')
+          s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Renderer Preview")')
+          s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Preview (MobileGlues core)"')
+          p.write_text(s)
+          manifest = Path("app/src/main/AndroidManifest.xml").read_text()
+          assert 'android:name="fclPlugin"' in manifest and 'android:value="true"' in manifest
+          assert 'android:name="renderer"' in manifest
+          print("TFN legacy renderer metadata verified.")
+          PY
+
+      - name: Build debug APK (ARM64 + ARM32)
+        working-directory: runtime
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify packaged renderer libraries
+        working-directory: runtime
+        run: |
+          APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
+          test -n "$APK"
+          unzip -l "$APK" | grep -E 'lib/(arm64-v8a|armeabi-v7a)/libmobileglues.so'
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Upload Minecraft-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NanoGL-Minecraft-Preview-ARM32-ARM64
+          path: runtime/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
