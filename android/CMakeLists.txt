@@ -1,6 +1,43 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(NanoGLAndroid LANGUAGES CXX)
+
+find_program(CARGO_NDK cargo-ndk)
+if(NOT CARGO_NDK)
+    message(FATAL_ERROR "cargo-ndk is required. Install with: cargo install cargo-ndk")
+endif()
+
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+    set(NANOGL_RUST_TARGET "aarch64-linux-android")
+elseif(ANDROID_ABI STREQUAL "armeabi-v7a")
+    set(NANOGL_RUST_TARGET "armv7-linux-androideabi")
+else()
+    message(FATAL_ERROR "NanoGL Rust core does not support ABI: ${ANDROID_ABI}")
+endif()
+
+set(NANOGL_RUST_MANIFEST "${CMAKE_CURRENT_LIST_DIR}/../rust-core/Cargo.toml")
+set(NANOGL_RUST_TARGET_DIR "${CMAKE_BINARY_DIR}/rust-target")
+execute_process(
+    COMMAND "${CARGO_NDK}" -t "${ANDROID_ABI}" --platform 26 --
+            build --release --manifest-path "${NANOGL_RUST_MANIFEST}"
+            --target-dir "${NANOGL_RUST_TARGET_DIR}"
+    RESULT_VARIABLE NANOGL_RUST_RESULT
+    OUTPUT_VARIABLE NANOGL_RUST_OUTPUT
+    ERROR_VARIABLE NANOGL_RUST_ERROR
+)
+if(NOT NANOGL_RUST_RESULT EQUAL 0)
+    message(FATAL_ERROR "NanoGL Rust core build failed:\n${NANOGL_RUST_OUTPUT}\n${NANOGL_RUST_ERROR}")
+endif()
+
+set(NANOGL_RUST_ARCHIVE "${NANOGL_RUST_TARGET_DIR}/${NANOGL_RUST_TARGET}/release/libnanogl_rust_core.a")
+if(NOT EXISTS "${NANOGL_RUST_ARCHIVE}")
+    message(FATAL_ERROR "Rust static library not found: ${NANOGL_RUST_ARCHIVE}")
+endif()
+
+add_library(nanogl_rust_core STATIC IMPORTED GLOBAL)
+set_target_properties(nanogl_rust_core PROPERTIES IMPORTED_LOCATION "${NANOGL_RUST_ARCHIVE}")
+
 add_library(nanogl_android SHARED app/src/main/cpp/nanogl_egl.cpp)
 target_compile_features(nanogl_android PRIVATE cxx_std_17)
-target_link_libraries(nanogl_android PRIVATE EGL GLESv3 android log)
+target_include_directories(nanogl_android PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../rust-core/include")
+target_link_libraries(nanogl_android PRIVATE nanogl_rust_core EGL GLESv3 android log)
 target_compile_options(nanogl_android PRIVATE -Wall -Wextra -Wpedantic)
