@@ -40,7 +40,7 @@ jobs:
       - name: Checkout NanoGL
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: integration/mobilegl-hybrid-foundation
           fetch-depth: 1
 
       - name: Checkout pinned MobileGlues source and submodules
