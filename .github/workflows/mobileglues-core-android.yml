@@ -67,7 +67,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "${MOBILEGLUES_COMMIT}"
           test -f MobileGlues-cpp/3rdparty/glslang/CMakeLists.txt
           test -f MobileGlues-cpp/3rdparty/SPIRV-Cross/CMakeLists.txt
-          test -f MobileGlues-cpp/3rdparty/xxhash/xxhash.h
+          test -f MobileGlues-cpp/3rdparty/xxhash/xxhash64.h
           test -f MobileGlues-cpp/include/ska/flat_hash_map.hpp
           git submodule status
 
