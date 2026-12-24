@@ -118,7 +118,7 @@ jobs:
           link_anchor = 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    glslang::glslang\n    spirv-cross-c\n)'
           assert link_anchor in s, "Native renderer link block not found"
           s = s.replace(link_anchor, link_anchor + '\nif(ANDROID)\n    target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../nanogl-rust/include")\n    target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE nanogl_rust_core)\nendif()', 1)
-                    cmake.write_text(s)
+          cmake.write_text(s)
 
           main = root / "main.cpp"
           s = main.read_text()
