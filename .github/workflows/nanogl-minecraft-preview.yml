@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
           path: nanogl-source
           sparse-checkout: rust-core
           sparse-checkout-cone-mode: true
