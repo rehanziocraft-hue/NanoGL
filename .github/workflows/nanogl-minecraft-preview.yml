@@ -71,7 +71,7 @@ jobs:
           export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_AR="$TOOLCHAIN/llvm-ar"
           cargo build --manifest-path nanogl/rust-core/Cargo.toml --release --target aarch64-linux-android
           cargo build --manifest-path nanogl/rust-core/Cargo.toml --release --target armv7-linux-androideabi
-          mkdir -p runtime/MobileGlues/nanogl-rust/include
+          mkdir -p runtime/MobileGlues/nanogl-rust/include runtime/MobileGlues/nanogl-rust/arm64-v8a runtime/MobileGlues/nanogl-rust/armeabi-v7a
           cp nanogl/rust-core/include/nanogl_rust_core.h runtime/MobileGlues/nanogl-rust/include/
           cp nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a runtime/MobileGlues/nanogl-rust/
           cp nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a runtime/MobileGlues/nanogl-rust/
@@ -110,7 +110,7 @@ jobs:
           s = s.replace(marker, insert + marker, 1)
           link_marker = 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    glslang::glslang'
           assert link_marker in s, "MobileGlues link block not found"
-          s = s.replace(link_marker, 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    nanogl_rust_core\n    glslang::glslang', 1)
+          s = s.replace(link_marker, 'target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE\n    glslang::glslang', 1)
           cmake.write_text(s)
 
           main = root / "main.cpp"
@@ -195,7 +195,7 @@ jobs:
           for abi in arm64-v8a armeabi-v7a; do
             LIB="/tmp/nanogl-apk/lib/$abi/libmobileglues.so"
             test -s "$LIB"
-            llvm-nm -D "$LIB" | grep -q 'nanogl_core_abi_version'
+            "$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D "$LIB" | grep -q 'nanogl_core_abi_version'
             llvm-nm -D "$LIB" | grep -q 'nanogl_core_record_frame'
           done
           echo "Rust ABI and frame telemetry symbols verified in both renderer binaries."
