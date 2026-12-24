@@ -21,11 +21,6 @@ jobs:
   android-preview:
     runs-on: ubuntu-latest
     steps:
-      - name: Download source snapshot
-        run: |
-          curl --fail --location --retry 3 https://github.com/rehanziocraft-hue/NanoGL/archive/refs/heads/main.tar.gz --output /tmp/nanogl-main.tar.gz
-          mkdir -p "$GITHUB_WORKSPACE/source"
-          tar -xzf /tmp/nanogl-main.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE/source"
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -55,7 +50,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build preview APK
-        working-directory: source/android
+        working-directory: android
         run: gradle --no-daemon assembleDebug
       - name: Verify both Android ABIs are packaged
         working-directory: source/android
@@ -69,5 +64,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NanoGL-Android-Preview-debug
-          path: source/android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
