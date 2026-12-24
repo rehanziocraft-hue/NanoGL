@@ -124,7 +124,7 @@ jobs:
           s = main.read_text()
           inc = '#include "includes.h"'
           assert inc in s and 'nanogl_rust_core.h' not in s
-          s = s.replace(inc, inc + '\n#include "../nanogl-rust/include/nanogl_rust_core.h"', 1)
+          s = s.replace(inc, inc + '\n#include "nanogl_rust_core.h"', 1)
           needle = 'void proc_init() {\n    init_config();'
           assert needle in s, "MobileGlues proc_init hook not found"
           s = s.replace(needle, 'void proc_init() {\n    // Verify the Rust ABI from inside the renderer process before GL startup.\n    const uint32_t nanogl_abi = nanogl_core_abi_version();\n    if (nanogl_abi == 1) nanogl_core_set_scale(1.0f);\n    init_config();', 1)
@@ -134,7 +134,7 @@ jobs:
           s = egl.read_text()
           vec = '#include <vector>'
           assert vec in s and 'nanogl_core_record_frame' not in s
-          s = s.replace(vec, vec + '\n#include <chrono>\n#include "../nanogl-rust/include/nanogl_rust_core.h"', 1)
+          s = s.replace(vec, vec + '\n#include <chrono>\n#include "nanogl_rust_core.h"', 1)
           anchor = '    EGLBoolean presentSurface(EGLDisplay dpy, EGLSurface surface) {'
           assert anchor in s, "EGL presentation function not found"
           s = s.replace(anchor, anchor + """
