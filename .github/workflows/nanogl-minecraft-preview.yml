@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref_name }}
           path: nanogl
 
       - name: Setup Java
@@ -196,7 +196,7 @@ jobs:
             LIB="/tmp/nanogl-apk/lib/$abi/libmobileglues.so"
             test -s "$LIB"
             "$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D "$LIB" | grep -q 'nanogl_core_abi_version'
-            llvm-nm -D "$LIB" | grep -q 'nanogl_core_record_frame'
+            "$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" -D "$LIB" | grep -q 'nanogl_core_record_frame'
           done
           echo "Rust ABI and frame telemetry symbols verified in both renderer binaries."
 
