@@ -2,16 +2,14 @@ package dev.nanogl.demo
 
 import android.app.Activity
 import android.os.Bundle
+import android.view.Gravity
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
-import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -20,38 +18,35 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : Activity(), SurfaceHolder.Callback {
     companion object {
         init { System.loadLibrary("nanogl_android") }
-        private val profiles = listOf(
-            Profile("Eco", 0.65f, 30),
-            Profile("Balanced", 0.85f, 60),
-            Profile("Extreme", 0.60f, 90),
-            Profile("Unlimited", 1.00f, 0)
-        )
     }
 
-    private data class Profile(val name: String, val scale: Float, val fpsCap: Int)
-    private external fun nativeStart(surface: android.view.Surface): String
+    private external fun nativeStart(surface: Surface): String
     private external fun nativeDraw(): String
     private external fun nativeSetRenderScale(scale: Float)
     private external fun nativeStop()
 
     private lateinit var status: TextView
-    private lateinit var profilePicker: Spinner
     private val running = AtomicBoolean(false)
     private var renderThread: Thread? = null
-    @Volatile private var selectedProfile = profiles[1]
-    @Volatile private var deviceInfo = "NanoGL preview - waiting for surface"
-
-    private fun glass(color: Int = 0xCC142638.toInt()): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            setColor(color)
-            cornerRadius = dp(22).toFloat()
-            setStroke(dp(1), 0x5538DDF5)
-        }
+    @Volatile private var renderScale = 0.75f
+    @Volatile private var deviceInfo = "NanoGL - waiting for surface"
+    private val mobileGluesLoaded: Boolean = try {
+        System.loadLibrary("mobileglues")
+        true
+    } catch (_: UnsatisfiedLinkError) {
+        false
+    }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
-    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+    private fun panel(color: Int = 0xCC142638.toInt()) = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        setColor(color)
+        cornerRadius = dp(20).toFloat()
+        setStroke(dp(1), 0x5538DDF5)
+    }
+
+    private fun label(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value
             textSize = size
@@ -62,9 +57,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun enter(view: View, delay: Long) {
         view.alpha = 0f
-        view.translationY = dp(16).toFloat()
+        view.translationY = dp(12).toFloat()
         view.animate().alpha(1f).translationY(0f).setStartDelay(delay)
-            .setDuration(420).setInterpolator(DecelerateInterpolator()).start()
+            .setDuration(350).setInterpolator(DecelerateInterpolator()).start()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,87 +72,85 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             setBackgroundColor(Color.rgb(7, 13, 24))
             setPadding(dp(16), dp(14), dp(16), dp(12))
         }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        header.addView(label("N A N O G L", 12f, 0xFF54E7F2.toInt(), true))
+        header.addView(label("Native Renderer Test", 25f, Color.WHITE, true))
+        header.addView(label("MobileGlues core + NanoGL Rust Core", 12f, 0xFF9CB5C9.toInt()))
+        root.addView(header, LinearLayout.LayoutParams(-1, dp(76)))
 
-        val header = LinearLayout(this).apply {
+        val statusPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(4), dp(4), dp(14))
+            background = panel()
+            setPadding(dp(14), dp(10), dp(14), dp(10))
         }
-        header.addView(text("N A N O G L", 12f, 0xFF54E7F2.toInt(), true))
-        header.addView(text("Graphics Control", 27f, Color.WHITE, true))
-        header.addView(text("Liquid Glass • Performance Lab", 13f, 0xFF9CB5C9.toInt()))
-        root.addView(header)
+        status = label("Checking native libraries…", 12f, 0xFFE5F7FF.toInt())
+        statusPanel.addView(label("NATIVE STATUS", 10f, 0xFF55DFE9.toInt(), true))
+        statusPanel.addView(status)
+        root.addView(statusPanel, LinearLayout.LayoutParams(-1, dp(96)).apply {
+            bottomMargin = dp(10)
+        })
 
-        val statusCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = glass()
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            elevation = dp(5).toFloat()
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = panel(0xAA102033.toInt())
+            setPadding(dp(8), dp(6), dp(8), dp(6))
         }
-        status = text(deviceInfo, 12f, 0xFFE5F7FF.toInt())
-        status.minHeight = dp(58)
-        statusCard.addView(text("LIVE RENDER STATUS", 10f, 0xFF55DFE9.toInt(), true))
-        statusCard.addView(status)
-        root.addView(statusCard, LinearLayout.LayoutParams(-1, dp(112)).apply { bottomMargin = dp(12) })
-
-        val profileCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = glass(0xAA102033.toInt())
-            setPadding(dp(14), dp(8), dp(14), dp(8))
-        }
-        profileCard.addView(text("PERFORMANCE PROFILE", 10f, 0xFF55DFE9.toInt(), true))
-        profilePicker = Spinner(this)
-        profilePicker.adapter = ArrayAdapter(
-            this, android.R.layout.simple_spinner_dropdown_item,
-            profiles.map { "${it.name}  •  ${if (it.fpsCap == 0) "Uncapped" else "${it.fpsCap} FPS"}  •  ${(it.scale * 100).toInt()}% scale" }
-        )
-        profilePicker.setSelection(1, false)
-        profilePicker.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                selectedProfile = profiles[position]
-                nativeSetRenderScale(selectedProfile.scale)
-                updateStatus()
+        controls.addView(label("RENDER SCALE", 10f, 0xFF55DFE9.toInt(), true),
+            LinearLayout.LayoutParams(0, dp(44), 1f))
+        listOf(0.5f, 0.75f, 1.0f).forEach { scale ->
+            val button = Button(this).apply {
+                text = "${(scale * 100).toInt()}%"
+                textSize = 11f
+                isAllCaps = false
+                setOnClickListener {
+                    renderScale = scale
+                    nativeSetRenderScale(scale)
+                    updateStatus()
+                }
             }
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            controls.addView(button, LinearLayout.LayoutParams(dp(72), dp(44)))
         }
-        profileCard.addView(profilePicker)
-        root.addView(profileCard, LinearLayout.LayoutParams(-1, dp(94)).apply { bottomMargin = dp(12) })
+        root.addView(controls, LinearLayout.LayoutParams(-1, dp(60)).apply {
+            bottomMargin = dp(10)
+        })
 
-        val previewCard = LinearLayout(this).apply {
+        val previewPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = glass(0x99101D2C.toInt())
+            background = panel(0x99101D2C.toInt())
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
-        previewCard.addView(text("RENDER PREVIEW", 10f, 0xFF55DFE9.toInt(), true).apply {
-            setPadding(dp(8), dp(2), dp(8), dp(8))
-        })
-        val surfaceView = SurfaceView(this)
-        surfaceView.holder.addCallback(this)
-        previewCard.addView(surfaceView, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(previewCard, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(text("NANOGL  •  ANDROID PREVIEW BUILD", 9f, 0xFF6F8DA5.toInt()).apply {
+        previewPanel.addView(label("EGL / GLES PREVIEW", 10f, 0xFF55DFE9.toInt(), true)
+            .apply { setPadding(dp(8), 0, dp(8), dp(8)) })
+        val surface = SurfaceView(this)
+        surface.holder.addCallback(this)
+        previewPanel.addView(surface, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(previewPanel, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(label("CORE PACKAGE TEST • NOT YET A MINECRAFT RUNTIME", 9f,
+            0xFF6F8DA5.toInt()).apply {
             gravity = Gravity.CENTER
-            setPadding(0, dp(10), 0, 0)
+            setPadding(0, dp(8), 0, 0)
         })
 
         setContentView(root)
-        nativeSetRenderScale(selectedProfile.scale)
+        nativeSetRenderScale(renderScale)
+        updateStatus()
         enter(header, 0)
-        enter(statusCard, 70)
-        enter(profileCard, 140)
-        enter(previewCard, 210)
+        enter(statusPanel, 60)
+        enter(controls, 120)
+        enter(previewPanel, 180)
     }
 
     private fun updateStatus(fps: Double? = null) {
-        val profile = selectedProfile
-        val rate = if (profile.fpsCap == 0) "uncapped" else "cap ${profile.fpsCap}"
-        val fpsText = fps?.let { "  •  ${String.format("%.1f", it)} FPS" } ?: ""
+        val mg = if (mobileGluesLoaded) "MobileGlues: loaded" else "MobileGlues: NOT loaded"
+        val rate = fps?.let { "\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
         runOnUiThread {
-            status.text = "${deviceInfo}\n${profile.name} • ${(profile.scale * 100).toInt()}% render scale • ${rate}${fpsText}"
+            status.text = "${deviceInfo}\n$mg • NanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
         }
     }
 
     private fun startLoop() {
-        running.set(true)
+        if (!running.compareAndSet(false, true)) return
         renderThread = Thread {
             var frames = 0
             var lastReport = System.nanoTime()
@@ -170,13 +163,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     break
                 }
                 frames++
-                val cap = selectedProfile.fpsCap
-                if (cap > 0) {
-                    val remaining = 1_000_000_000L / cap - (System.nanoTime() - frameStart)
-                    if (remaining > 0) try {
-                        Thread.sleep(remaining / 1_000_000L, (remaining % 1_000_000L).toInt())
-                    } catch (_: InterruptedException) { break }
-                }
+                val remaining = 16_666_667L - (System.nanoTime() - frameStart)
+                if (remaining > 0) try {
+                    Thread.sleep(remaining / 1_000_000L, (remaining % 1_000_000L).toInt())
+                } catch (_: InterruptedException) { break }
                 val now = System.nanoTime()
                 if (now - lastReport >= 1_000_000_000L) {
                     updateStatus(frames * 1_000_000_000.0 / (now - lastReport))
@@ -193,7 +183,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         updateStatus()
         if (deviceInfo.startsWith("READY")) startLoop()
     }
+
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = Unit
+
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         running.set(false)
         renderThread?.join(1000)
@@ -202,6 +194,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         deviceInfo = "NanoGL - surface stopped"
         updateStatus()
     }
+
     override fun onDestroy() {
         running.set(false)
         renderThread?.join(1000)
