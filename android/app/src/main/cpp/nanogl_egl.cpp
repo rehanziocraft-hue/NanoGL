@@ -1,4 +1,5 @@
 #include <jni.h>
+#include "nanogl_rust_core.h"
 #include <android/native_window_jni.h>
 #include <android/log.h>
 #include <EGL/egl.h>
@@ -155,7 +156,9 @@ Java_dev_nanogl_demo_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surf
     }
     const char* renderer=reinterpret_cast<const char*>(glGetString(GL_RENDERER));
     const char* version=reinterpret_cast<const char*>(glGetString(GL_VERSION));
-    std::string info="READY - ";
+    std::string info="READY - NanoGL RustCore v";
+    info += std::to_string(nanogl_core_abi_version());
+    info += " - ";
     info += renderer ? renderer : "Unknown GPU";
     info += " - ";
     info += version ? version : "OpenGL ES";
@@ -167,11 +170,12 @@ Java_dev_nanogl_demo_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surf
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_nanogl_demo_MainActivity_nativeSetRenderScale(JNIEnv*, jobject, jfloat scale) {
-    renderScale = std::clamp(static_cast<float>(scale), 0.40f, 1.0f);
+    renderScale = nanogl_core_set_scale(static_cast<float>(scale));
 }
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
+    const auto frameStart = std::chrono::steady_clock::now();
     if (displayHandle == EGL_NO_DISPLAY ||
         !eglMakeCurrent(displayHandle,surfaceHandle,surfaceHandle,contextHandle))
         return env->NewStringUTF("ERROR - EGL context unavailable");
@@ -211,7 +215,10 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     // Release the context between frames so lifecycle cleanup can safely run
     // on the UI thread after the render loop has stopped.
     eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-    return env->NewStringUTF("NanoGL GLES3 preview");
+    const auto frameEnd = std::chrono::steady_clock::now();
+    const auto frameNs = std::chrono::duration_cast<std::chrono::nanoseconds>(frameEnd - frameStart).count();
+    nanogl_core_record_frame(static_cast<uint64_t>(std::max<int64_t>(0, frameNs)));
+    return env->NewStringUTF("NanoGL GLES3 + Rust Core preview");
 }
 
 extern "C" JNIEXPORT void JNICALL
