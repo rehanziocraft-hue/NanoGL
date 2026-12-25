@@ -194,6 +194,21 @@ jobs:
                   content = content.replace("MobileGlues GL info", "NanoGL Rust GL info")
                   resource.write_text(content)
 
+          # Remove the MobileGlues GL-info row from both UI skins.
+          # Keep the general Info page, privacy entry, contributors and license notices.
+          import re
+          for info_path in [
+              Path("app/src/main/java/com/fcl/plugin/mobileglues/ui/material/MaterialInfo.kt"),
+              Path("app/src/main/java/com/fcl/plugin/mobileglues/ui/miuix/MiuixInfo.kt"),
+          ]:
+              content = info_path.read_text()
+              content, count = re.subn(
+                  r"\s*(?:TextPreferenceRow|MiuixArrowRow)\(\s*title = stringResource\(R\.string\.info_mg_info\),\s*onClick = \{ controller\.openSubPage\(AppSubPage\.GlInfo\) \},\s*\)\s*",
+                  "\n", content, count=1
+              )
+              assert count == 1, f"Could not remove GL info row from {info_path}"
+              info_path.write_text(content)
+
           # Change the launcher-visible name, not the compatible .so filenames.
           gradle_text = p.read_text()
           gradle_text = gradle_text.replace(
