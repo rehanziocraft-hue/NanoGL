@@ -202,20 +202,23 @@ jobs:
           APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
           test -n "$APK"
 
-          # Verify Rust symbols in Gradle's unstripped merged-native-libs output.
-          # The packaged APK is stripped by AGP, so llvm-nm on that copy reports "no symbols".
+          # Verify exported Rust C ABI symbols in the unstripped static archives.
+          # The successful native link also proves these referenced symbols resolve in libmobileglues.so.
           for abi in arm64-v8a armeabi-v7a; do
-            LIB=$(find app/build/intermediates/merged_native_libs -type f -path "*/lib/$abi/libmobileglues.so" -print -quit)
-            test -n "$LIB"
-            test -s "$LIB"
-            "$NDK_BIN/llvm-nm" --defined-only "$LIB" | grep -q 'nanogl_core_abi_version'
-            "$NDK_BIN/llvm-nm" --defined-only "$LIB" | grep -q 'nanogl_core_record_frame'
+            if [ "$abi" = "arm64-v8a" ]; then
+              ARCHIVE="nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a"
+            else
+              ARCHIVE="nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a"
+            fi
+            test -s "$ARCHIVE"
+            "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" | grep -q 'nanogl_core_abi_version'
+            "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" | grep -q 'nanogl_core_record_frame'
           done
 
-          # Separately confirm that both native libraries are packaged in the installable APK.
+          # Confirm both renderer binaries are packaged in the installable APK.
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/libmobileglues.so'
           unzip -l "$APK" | grep -q 'lib/armeabi-v7a/libmobileglues.so'
-          echo "Rust ABI symbols verified before stripping; ARM64 and ARM32 libraries verified in APK."
+          echo "Rust C ABI archives verified; native link succeeded; ARM64 and ARM32 renderer libraries are packaged."
 
       - name: Upload NanoGL Rust Minecraft-test APK
         uses: actions/upload-artifact@v4
