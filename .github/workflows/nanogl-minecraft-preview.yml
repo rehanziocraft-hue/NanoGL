@@ -173,6 +173,15 @@ jobs:
           s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Renderer")')
           s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Rust + MobileGlues renderer"')
           p.write_text(s)
+
+          # The native renderer is an Android library module; app ABI filters alone do not constrain its CMake variants.
+          mg = Path("MobileGlues/build.gradle.kts")
+          mg_s = mg.read_text()
+          mg_anchor = '        ndkVersion = "27.3.13750724"'
+          assert mg_anchor in mg_s, "MobileGlues library defaultConfig anchor not found"
+          mg_s = mg_s.replace(mg_anchor, mg_anchor + '\\n        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }', 1)
+          mg.write_text(mg_s)
+
           manifest = Path("app/src/main/AndroidManifest.xml").read_text()
           assert 'android:name="fclPlugin"' in manifest and 'android:value="true"' in manifest
           assert 'android:name="renderer"' in manifest
