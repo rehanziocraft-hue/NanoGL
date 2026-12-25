@@ -170,8 +170,8 @@ jobs:
           s = p.read_text()
           s = s.replace('applicationId = "com.fcl.plugin.mobileglues"', 'applicationId = "dev.nanogl.renderer"')
           s = s.replace('        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"', '        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }\n        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"')
-          s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Renderer")')
-          s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Rust + MobileGlues renderer"')
+          s = s.replace('resValue("string","app_name","MobileGlues")', 'resValue("string","app_name","NanoGL Rust")')
+          s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Rust renderer (MobileGlues-based)"')
           p.write_text(s)
 
           mg = Path("MobileGlues/build.gradle.kts")
@@ -184,6 +184,23 @@ jobs:
           manifest = Path("app/src/main/AndroidManifest.xml").read_text()
           assert 'android:name="fclPlugin"' in manifest and 'android:value="true"' in manifest
           assert 'android:name="renderer"' in manifest
+
+          # Rename product-facing labels while retaining upstream attribution,
+          # third-party notices, license text, and native library identifiers.
+          for resource in [Path("app/src/main/res/values/strings.xml"), Path("app/src/main/res/values-zh/strings.xml")]:
+              if resource.exists():
+                  content = resource.read_text()
+                  content = content.replace("MobileGlues Info", "NanoGL Rust Info")
+                  content = content.replace("MobileGlues GL info", "NanoGL Rust GL info")
+                  resource.write_text(content)
+
+          # Change the launcher-visible name, not the compatible .so filenames.
+          gradle_text = p.read_text()
+          gradle_text = gradle_text.replace(
+              'manifestPlaceholders["renderer"] = "MobileGlues:libmobileglues.so:libmobileglues.so"',
+              'manifestPlaceholders["renderer"] = "NanoGL Rust:libmobileglues.so:libmobileglues.so"'
+          )
+          p.write_text(gradle_text)
           PY
 
       - name: Build ARM64 and ARM32 plugin APK
