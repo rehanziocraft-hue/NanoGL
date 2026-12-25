@@ -174,7 +174,6 @@ jobs:
           s = s.replace('manifestPlaceholders["des"] = "MobileGlues (OpenGL 4.0, 1.17+)"', 'manifestPlaceholders["des"] = "NanoGL Rust + MobileGlues renderer"')
           p.write_text(s)
 
-          # The native renderer is an Android library module; app ABI filters alone do not constrain its CMake variants.
           mg = Path("MobileGlues/build.gradle.kts")
           mg_s = mg.read_text()
           mg_anchor = '        ndkVersion = "27.3.13750724"'
@@ -201,9 +200,6 @@ jobs:
           NDK_BIN="$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin"
           APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
           test -n "$APK"
-
-          # Verify exported Rust C ABI symbols in the unstripped static archives.
-          # The successful native link also proves these referenced symbols resolve in libmobileglues.so.
           for abi in arm64-v8a armeabi-v7a; do
             if [ "$abi" = "arm64-v8a" ]; then
               ARCHIVE="../nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a"
@@ -211,13 +207,17 @@ jobs:
               ARCHIVE="../nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a"
             fi
             test -s "$ARCHIVE"
-            "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" | grep -q 'nanogl_core_abi_version'
-            "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" | grep -q 'nanogl_core_record_frame'
+            NM_OUT="$(mktemp)"
+            "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" > "$NM_OUT"
+            grep -q 'nanogl_core_abi_version' "$NM_OUT"
+            grep -q 'nanogl_core_record_frame' "$NM_OUT"
+            rm -f "$NM_OUT"
           done
-
-          # Confirm both renderer binaries are packaged in the installable APK.
-          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libmobileglues.so'
-          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/libmobileglues.so'
+          APK_LIST="$(mktemp)"
+          unzip -l "$APK" > "$APK_LIST"
+          grep -q 'lib/arm64-v8a/libmobileglues.so' "$APK_LIST"
+          grep -q 'lib/armeabi-v7a/libmobileglues.so' "$APK_LIST"
+          rm -f "$APK_LIST"
           echo "Rust C ABI archives verified; native link succeeded; ARM64 and ARM32 renderer libraries are packaged."
 
       - name: Upload NanoGL Rust Minecraft-test APK
