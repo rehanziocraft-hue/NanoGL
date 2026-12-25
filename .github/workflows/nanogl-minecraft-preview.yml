@@ -198,18 +198,24 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
+          NDK_BIN="$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin"
           APK=$(find app/build/outputs/apk/debug -name "*.apk" -print -quit)
           test -n "$APK"
-          unzip -l "$APK" | grep -E 'lib/(arm64-v8a|armeabi-v7a)/libmobileglues.so'
-          mkdir -p /tmp/nanogl-apk
-          unzip -oq "$APK" 'lib/*/libmobileglues.so' -d /tmp/nanogl-apk
+
+          # Verify Rust symbols in Gradle's unstripped merged-native-libs output.
+          # The packaged APK is stripped by AGP, so llvm-nm on that copy reports "no symbols".
           for abi in arm64-v8a armeabi-v7a; do
-            LIB="/tmp/nanogl-apk/lib/$abi/libmobileglues.so"
+            LIB=$(find app/build/intermediates/merged_native_libs -type f -path "*/lib/$abi/libmobileglues.so" -print -quit)
+            test -n "$LIB"
             test -s "$LIB"
-            "$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" "$LIB" | grep -q 'nanogl_core_abi_version'
-            "$ANDROID_HOME/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" "$LIB" | grep -q 'nanogl_core_record_frame'
+            "$NDK_BIN/llvm-nm" --defined-only "$LIB" | grep -q 'nanogl_core_abi_version'
+            "$NDK_BIN/llvm-nm" --defined-only "$LIB" | grep -q 'nanogl_core_record_frame'
           done
-          echo "Rust ABI and frame telemetry symbols verified in both renderer binaries."
+
+          # Separately confirm that both native libraries are packaged in the installable APK.
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/libmobileglues.so'
+          unzip -l "$APK" | grep -q 'lib/armeabi-v7a/libmobileglues.so'
+          echo "Rust ABI symbols verified before stripping; ARM64 and ARM32 libraries verified in APK."
 
       - name: Upload NanoGL Rust Minecraft-test APK
         uses: actions/upload-artifact@v4
