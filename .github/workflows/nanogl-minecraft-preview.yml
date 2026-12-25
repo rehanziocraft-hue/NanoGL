@@ -206,9 +206,9 @@ jobs:
           # The successful native link also proves these referenced symbols resolve in libmobileglues.so.
           for abi in arm64-v8a armeabi-v7a; do
             if [ "$abi" = "arm64-v8a" ]; then
-              ARCHIVE="nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a"
+              ARCHIVE="../nanogl/rust-core/target/aarch64-linux-android/release/libnanogl_rust_core.a"
             else
-              ARCHIVE="nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a"
+              ARCHIVE="../nanogl/rust-core/target/armv7-linux-androideabi/release/libnanogl_rust_core.a"
             fi
             test -s "$ARCHIVE"
             "$NDK_BIN/llvm-nm" --defined-only "$ARCHIVE" | grep -q 'nanogl_core_abi_version'
