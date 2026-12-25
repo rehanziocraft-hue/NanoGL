@@ -179,7 +179,7 @@ jobs:
           mg_s = mg.read_text()
           mg_anchor = '        ndkVersion = "27.3.13750724"'
           assert mg_anchor in mg_s, "MobileGlues library defaultConfig anchor not found"
-          mg_s = mg_s.replace(mg_anchor, mg_anchor + '\\n        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }', 1)
+          mg_s = mg_s.replace(mg_anchor, mg_anchor + chr(10) + '        ndk { abiFilters += setOf("arm64-v8a", "armeabi-v7a") }', 1)
           mg.write_text(mg_s)
 
           manifest = Path("app/src/main/AndroidManifest.xml").read_text()
