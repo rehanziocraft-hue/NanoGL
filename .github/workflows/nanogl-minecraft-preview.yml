@@ -76,7 +76,7 @@ jobs:
           echo "ndk.dir=$ANDROID_HOME/ndk/27.3.13750724" > runtime/local.properties
 
       - name: Test NanoGL Rust Core
-        run: cargo test --manifest-path rust-core/Cargo.toml --verbose
+        run: cargo test --manifest-path nanogl/rust-core/Cargo.toml --verbose
 
       - name: Build Rust Core for both Android ABIs
         shell: bash
