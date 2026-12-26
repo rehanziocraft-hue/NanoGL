@@ -22,4 +22,6 @@
 - [ ] Implement and validate OpenGL ES feature coverage against target Minecraft versions.
 - [ ] Add Vulkan backend after defining a real consumer/API contract.
 - [ ] Package verified ARM32/ARM64 runtime libraries and dependencies for launcher consumption.
+- [x] Add adapter-neutral host EGL session ABI with thread-affinity checks (bridge only; not a renderer plugin).
+- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI and connect it to launcher renderer loading.
 - [ ] Integrate through each launcher's verified renderer plugin/runtime contract.
