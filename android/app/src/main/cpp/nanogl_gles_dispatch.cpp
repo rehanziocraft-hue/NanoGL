@@ -56,6 +56,8 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  d.CheckFramebufferStatus=resolve_alias<decltype(d.CheckFramebufferStatus)>("glCheckFramebufferStatus","glCheckFramebufferStatusOES");
  d.RenderbufferStorage=resolve_alias<decltype(d.RenderbufferStorage)>("glRenderbufferStorage","glRenderbufferStorageOES");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
+ LOAD(DrawArraysInstanced,"glDrawArraysInstanced"); LOAD(DrawElementsInstanced,"glDrawElementsInstanced");
+ LOAD(VertexAttribDivisor,"glVertexAttribDivisor");
  d.BindVertexArray=resolve_alias<decltype(d.BindVertexArray)>("glBindVertexArray","glBindVertexArrayOES");
  d.BindFramebuffer=resolve_alias<decltype(d.BindFramebuffer)>("glBindFramebuffer","glBindFramebufferOES");
  d.BindRenderbuffer=resolve_alias<decltype(d.BindRenderbuffer)>("glBindRenderbuffer","glBindRenderbufferOES");
@@ -73,6 +75,8 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  if (vertex_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_VERTEX_INPUT;
  if (uniforms_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_UNIFORMS;
  if (d.DrawArrays && d.DrawElements) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_INDEXED_DRAW;
+ if (d.DrawArraysInstanced && d.DrawElementsInstanced && d.VertexAttribDivisor)
+  d.capabilities |= NANOGL_GLES_DISPATCH_CAP_INSTANCED_DRAW;
  if (d.BindVertexArray && d.GenVertexArrays && d.DeleteVertexArrays)
   d.capabilities |= NANOGL_GLES_DISPATCH_CAP_VERTEX_ARRAYS;
  if (d.TexSubImage2D) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_TEXTURE_SUBIMAGE;
