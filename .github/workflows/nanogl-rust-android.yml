@@ -16,6 +16,9 @@ on:
     paths:
       - 'android/**'
       - 'include/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'CMakeLists.txt'
       - 'rust-core/**'
       - '.github/workflows/nanogl-rust-android.yml'
   workflow_dispatch:
@@ -102,6 +105,7 @@ jobs:
             RUNTIME_SO="$TMP_DIR/libnanogl_runtime-$ABI.so"
             DISPATCH_SO="$TMP_DIR/libnanogl_gles_dispatch-$ABI.so"
             SHADER_SO="$TMP_DIR/libnanogl_shader_compat-$ABI.so"
+            FRONTEND_SO="$TMP_DIR/libnanogl_frontend-$ABI.so"
             unzip -p "$APK" "lib/$ABI/libnanogl_android.so" > "$PREVIEW_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_runtime.so" > "$RUNTIME_SO"
             test -s "$PREVIEW_SO"
@@ -110,6 +114,8 @@ jobs:
             test -s "$DISPATCH_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_shader_compat.so" > "$SHADER_SO"
             test -s "$SHADER_SO"
+            unzip -p "$APK" "lib/$ABI/libnanogl_frontend.so" > "$FRONTEND_SO"
+            test -s "$FRONTEND_SO"
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
@@ -117,6 +123,10 @@ jobs:
             readelf -Ws "$DISPATCH_SO" | grep -q 'nanogl_gles_dispatch_load'
             readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_prepare_es300'
             readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_compile_es300'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_frontend_abi_version'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_on_context_lost'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_object_register'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_viewport'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 

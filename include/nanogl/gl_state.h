@@ -42,6 +42,7 @@ public:
     bool depth_test() const noexcept { return depth_test_; }
     bool cull_face() const noexcept { return cull_face_; }
     bool valid() const noexcept;
+    std::uint32_t texture_unit_count() const noexcept { return static_cast<std::uint32_t>(texture_bindings_.size()); }
 
 private:
     enum Known : std::uint32_t {

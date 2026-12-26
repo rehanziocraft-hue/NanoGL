@@ -62,3 +62,15 @@ add_library(nanogl_shader_compat SHARED ../src/shader_compat.cpp app/src/main/cp
 target_compile_features(nanogl_shader_compat PRIVATE cxx_std_17)
 target_include_directories(nanogl_shader_compat PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
 target_compile_options(nanogl_shader_compat PRIVATE -Wall -Wextra -Wpedantic)
+
+
+# Context-scoped frontend state and virtual object-name ABI. This library is
+# packaged for launchers but does not yet intercept desktop OpenGL entrypoints.
+add_library(nanogl_frontend SHARED
+    ../src/gl_state.cpp
+    ../src/object_registry.cpp
+    ../src/frontend_abi.cpp
+)
+target_compile_features(nanogl_frontend PRIVATE cxx_std_17)
+target_include_directories(nanogl_frontend PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_compile_options(nanogl_frontend PRIVATE -Wall -Wextra -Wpedantic)

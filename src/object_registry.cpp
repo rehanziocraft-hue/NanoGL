@@ -37,7 +37,7 @@ bool ObjectRegistry::erase(ObjectHandle handle) noexcept {
 void ObjectRegistry::clear_context() noexcept {
     std::lock_guard<std::mutex> lock(mutex_);
     objects_.clear();
-    next_name_ = 1;
+    // Keep frontend names monotonic so stale names cannot alias new objects.
     ++generation_;
     if (generation_ == 0) generation_ = 1;
 }
