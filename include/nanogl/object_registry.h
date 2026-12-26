@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstddef>
-#include <cstdint>
+#include <cstdint>\n#include <functional>
 #include <mutex>
 #include <unordered_map>
 
@@ -46,7 +46,7 @@ private:
     };
     struct KeyHash {
         std::size_t operator()(const Key& key) const noexcept {
-            return (static_cast<std::size_t>(key.kind) << 32u) ^ key.name;
+            const auto packed = (static_cast<std::uint64_t>(key.kind) << 32u) | key.name;\n            return std::hash<std::uint64_t>{}(packed);
         }
     };
 
