@@ -43,6 +43,9 @@ int32_t nanogl_gles_generate_mipmap_2d(NanoGLContext*, const NanoGLGLESDispatch*
 int32_t nanogl_gles_vertex_attrib_array(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t index, int32_t enabled);
 int32_t nanogl_gles_vertex_attrib_pointer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t index, int32_t size, uint32_t type, int32_t normalized, int32_t stride, uint32_t array_buffer, uint64_t offset);
 int32_t nanogl_gles_draw_arrays(const NanoGLGLESDispatch*, uint32_t mode, int32_t first, int32_t count);
+int32_t nanogl_gles_draw_arrays_instanced(const NanoGLGLESDispatch*, uint32_t mode, int32_t first, int32_t count, int32_t instances);
+int32_t nanogl_gles_draw_elements_instanced(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset, int32_t instances);
+int32_t nanogl_gles_vertex_attrib_divisor(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t index, uint32_t divisor);
 int32_t nanogl_gles_draw_elements(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset);
 int32_t nanogl_gles_framebuffer_texture_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t framebuffer, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level);
 int32_t nanogl_gles_framebuffer_renderbuffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t framebuffer, uint32_t attachment, uint32_t renderbuffer);
