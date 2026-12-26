@@ -12,6 +12,7 @@ static std::string prepare(const std::string& input) {
         input.size(), output.data(), &size));
     return std::string(output.data());
 }
+
 int main() {
     const auto basic = prepare("#version 330 core\nvoid main() {}\n");
     assert(basic.rfind("#version 300 es\nprecision highp float;\n", 0) == 0);
@@ -24,6 +25,24 @@ int main() {
         "#version 330 core\nprecision mediump float;\nvoid main() {}\n");
     assert(existing.find("precision highp float;") == std::string::npos);
     assert(existing.find("precision highp int;") != std::string::npos);
+
+    const auto indented = prepare(
+        "  #version 330 core\n  #extension GL_EXT_shader_texture_lod : enable\nvoid main(){}");
+    assert(indented.rfind("#version 300 es\n", 0) == 0);
+    assert(indented.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;") != std::string::npos);
+
+    const auto version_in_comment = prepare(
+        "/*\n#version 460 core\n*/\n// comment\n#version 330 core\nvoid main(){}");
+    assert(version_in_comment.rfind("#version 300 es\n", 0) != std::string::npos);
+
+    const auto comments = prepare(
+        "/* precision mediump float;\n still comment */\n// precision lowp int;\n#version 330 core\nvoid main(){}");
+    assert(comments.find("precision highp float;") != std::string::npos);
+    assert(comments.find("precision highp int;") != std::string::npos);
+
+    const auto commented = prepare(
+        "#version 330 core\nprecision mediump /* ignored */ float;\nvoid main(){}");
+    assert(commented.find("precision highp float;") == std::string::npos);
 
     size_t size = 64;
     char output[64]{};
