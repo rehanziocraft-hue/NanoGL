@@ -163,14 +163,6 @@ jobs:
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_framebuffer_renderbuffer'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_check_framebuffer_status'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_renderbuffer_storage'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_texture_sub_image_2d'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_generate_mipmap_2d'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_vertex_attrib_pointer'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_draw_elements'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_framebuffer_texture_2d'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_framebuffer_renderbuffer'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_check_framebuffer_status'
-            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_renderbuffer_storage'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
