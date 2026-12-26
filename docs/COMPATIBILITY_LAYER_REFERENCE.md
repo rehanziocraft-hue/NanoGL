@@ -46,3 +46,19 @@ The existing `nanogl_runtime` and `nanogl_gles_dispatch` libraries only inspect 
 - MobileGlues release and Minecraft compatibility notes: https://github.com/MobileGL-Dev/MobileGlues-release
 - MobileGL desktop OpenGL architecture: https://github.com/MobileGL-Dev/MobileGL
 - MobileGL documentation: https://github.com/MobileGL-Dev/MobileGL-docs
+
+
+## First shader compatibility increment
+
+NanoGL now exposes `nanogl_shader_prepare_es300` through
+`include/nanogl/shader_compat.h`. It rewrites supported desktop
+`#version` directives (130–330) to a GLSL ES 3.00 preamble and inserts
+default high-precision float/int declarations. It rejects unsupported version
+directives and invalid stage values, and reports the required output capacity.
+
+This is only a preamble adapter. It does **not** convert desktop-only GLSL
+features, rewrite interface qualifiers, translate extension behavior, remove
+unsupported layout qualifiers, or prove that a shader will compile on a given
+GPU. A real Minecraft renderer still requires a complete shader translator,
+GL state virtualization, desktop OpenGL entry-point coverage, and runtime
+integration. Do not register this library as a Minecraft renderer yet.
