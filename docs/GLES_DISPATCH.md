@@ -4,22 +4,42 @@ This versioned table collects native OpenGL ES function pointers for the EGL
 context already made current by a launcher. Load it on the context-owning
 thread.
 
-## ABI v2
+## ABI v4
 
-ABI v2 adds shader/program diagnostics, buffer updates and deletion, texture
-creation/deletion and parameters, vertex attributes, common uniforms, indexed
-drawing, and basic blend/scissor state functions.
+ABI v4 adds object lifecycle entrypoints for vertex arrays, framebuffers and
+renderbuffers, including OES fallbacks for vertex-array generation, binding and
+deletion. It retains shader/program diagnostics, buffer updates and deletion,
+texture creation/deletion and parameters, vertex attributes, common uniforms,
+indexed drawing, and basic blend/scissor state functions.
 
 The loader requires only a minimal query/clear path. Other functions are
 optional at load time. A capability bit is set only when every function in its
 group is available. Consumers must check both the capability bit and pointer
-before calling a function. The caller must initialize struct_size to
-sizeof(NanoGLGLESDispatch). On failure, the caller's table remains unchanged.
+before calling a function. The caller must initialize `struct_size` to
+`sizeof(NanoGLGLESDispatch)`. On failure, the caller's table remains unchanged.
+Consumers must check the exact ABI version and structure size before using the
+table; ABI v4 is not binary-compatible with earlier layouts.
+
+## Frontend object names
+
+The GLES frontend exposes virtual object names for buffers, textures, shaders,
+programs, VAOs, FBOs and RBOs. The new generation/deletion adapters register
+native driver names in the context-owned registry and return virtual names to
+the frontend. Bind adapters resolve those names before forwarding to GLES.
+Zero remains the default object name. Invalid or stale nonzero names are
+rejected. Context loss invalidates the registry.
+
+Shader compilation through `nanogl_shader_compile_es300` remains a lower-level
+native helper and returns a native shader handle; callers must not pass that
+handle to virtual-name bind/attach APIs without registering it. Full shader
+source translation, program attachment/link/uniform virtualization and all
+OpenGL object semantics remain incomplete.
 
 ## Limitations
 
 This is a native GLES dispatch table, not a desktop OpenGL implementation.
-It does not provide desktop GL entry points, GL state emulation, GLSL desktop
-to ES translation, extension emulation, framebuffer compatibility, or an
-LWJGL/Minecraft runtime contract. Successful loading does not mean Minecraft
-can launch. Those remain separate compatibility-layer milestones.
+It does not provide desktop GL entry points, complete GL state emulation,
+full GLSL desktop-to-ES translation, extension emulation, complete framebuffer
+compatibility, or an LWJGL/Minecraft runtime contract. Successful loading does
+not mean Minecraft can launch. Those remain separate compatibility-layer
+milestones.
