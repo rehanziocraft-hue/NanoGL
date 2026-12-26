@@ -1,3 +1,37 @@
 #include "nanogl/frontend_abi.h"
+
 #include <cassert>
-int main(){assert(nanogl_frontend_abi_version()==NANOGL_FRONTEND_ABI_VERSION);auto*c=nanogl_context_create(4);assert(c);assert(nanogl_state_use_program(c,0)==1);assert(nanogl_state_use_program(c,0)==0);assert(nanogl_state_bind_vertex_array(c,1)==1);assert(nanogl_state_bind_vertex_array(c,1)==0);assert(nanogl_state_bind_framebuffer(c,2)==1);assert(nanogl_state_bind_renderbuffer(c,3)==1);assert(nanogl_state_active_texture(c,4)==-1);assert(nanogl_state_viewport(c,0,0,-1,10)==-1);uint32_t n=0,b=0;assert(nanogl_object_register(c,NANOGL_OBJECT_VERTEX_ARRAY,77,&n)==1);assert(nanogl_object_resolve(c,NANOGL_OBJECT_VERTEX_ARRAY,n,&b)==1&&b==77);nanogl_context_on_context_lost(c);assert(nanogl_object_resolve(c,NANOGL_OBJECT_VERTEX_ARRAY,n,&b)==0);nanogl_context_destroy(c);}
+#include <cstdint>
+
+int main() {
+    assert(nanogl_frontend_abi_version() == NANOGL_FRONTEND_ABI_VERSION);
+    auto* context = nanogl_context_create(4);
+    assert(context);
+
+    assert(nanogl_state_use_program(context, 0) == 1);
+    assert(nanogl_state_use_program(context, 0) == 0);
+    assert(nanogl_state_bind_vertex_array(context, 1) == 1);
+    assert(nanogl_state_bind_vertex_array(context, 1) == 0);
+    assert(nanogl_state_bind_framebuffer(context, 2) == 1);
+    assert(nanogl_state_bind_renderbuffer(context, 3) == 1);
+    assert(nanogl_state_active_texture(context, 4) == -1);
+    assert(nanogl_state_viewport(context, 0, 0, -1, 10) == -1);
+
+    uint32_t frontend = 0;
+    uint32_t backend = 0;
+    assert(nanogl_object_register(context, NANOGL_OBJECT_VERTEX_ARRAY, 77, &frontend) == 1);
+    assert(frontend != 77);
+    assert(nanogl_object_resolve(context, NANOGL_OBJECT_VERTEX_ARRAY, frontend, &backend) == 1);
+    assert(backend == 77);
+    assert(nanogl_object_resolve(context, NANOGL_OBJECT_BUFFER, frontend, &backend) == 0);
+    assert(nanogl_object_delete(context, NANOGL_OBJECT_VERTEX_ARRAY, frontend) == 1);
+    assert(nanogl_object_resolve(context, NANOGL_OBJECT_VERTEX_ARRAY, frontend, &backend) == 0);
+
+    assert(nanogl_object_register(context, NANOGL_OBJECT_TEXTURE, 91, &frontend) == 1);
+    assert(nanogl_object_resolve(context, NANOGL_OBJECT_TEXTURE, frontend, &backend) == 1);
+    assert(backend == 91);
+
+    nanogl_context_on_context_lost(context);
+    assert(nanogl_object_resolve(context, NANOGL_OBJECT_TEXTURE, frontend, &backend) == 0);
+    nanogl_context_destroy(context);
+}
