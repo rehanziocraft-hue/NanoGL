@@ -5,6 +5,7 @@ option(NANOGL_BUILD_TESTS "Build NanoGL tests" ON)
 
 add_library(nanogl STATIC
     src/renderer.cpp
+    src/shader_compat.cpp
 )
 add_library(NanoGL::NanoGL ALIAS nanogl)
 
@@ -30,4 +31,7 @@ if(NANOGL_BUILD_TESTS)
     add_executable(nanogl_core_tests tests/core_tests.cpp)
     target_link_libraries(nanogl_core_tests PRIVATE NanoGL::NanoGL)
     add_test(NAME nanogl_core_tests COMMAND nanogl_core_tests)
+    add_executable(nanogl_shader_compat_tests tests/shader_compat_tests.cpp)
+    target_link_libraries(nanogl_shader_compat_tests PRIVATE NanoGL::NanoGL)
+    add_test(NAME nanogl_shader_compat_tests COMMAND nanogl_shader_compat_tests)
 endif()
