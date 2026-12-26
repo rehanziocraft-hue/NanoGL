@@ -4,7 +4,7 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-#define NANOGL_GLES_DISPATCH_ABI_VERSION 4u
+#define NANOGL_GLES_DISPATCH_ABI_VERSION 5u
 #define NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE (1u << 0)
 #define NANOGL_GLES_DISPATCH_CAP_BUFFER_OBJECTS (1u << 1)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURES (1u << 2)
@@ -68,6 +68,13 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP DeleteFramebuffers)(GLsizei, const GLuint*);
  void (GL_APIENTRYP GenRenderbuffers)(GLsizei, GLuint*);
  void (GL_APIENTRYP DeleteRenderbuffers)(GLsizei, const GLuint*);
+ void (GL_APIENTRYP DisableVertexAttribArray)(GLuint);
+ void (GL_APIENTRYP TexSubImage2D)(GLenum, GLint, GLint, GLint, GLsizei, GLsizei, GLenum, GLenum, const void*);
+ void (GL_APIENTRYP GenerateMipmap)(GLenum);
+ void (GL_APIENTRYP FramebufferTexture2D)(GLenum, GLenum, GLenum, GLuint, GLint);
+ void (GL_APIENTRYP FramebufferRenderbuffer)(GLenum, GLenum, GLenum, GLuint);
+ GLenum (GL_APIENTRYP CheckFramebufferStatus)(GLenum);
+ void (GL_APIENTRYP RenderbufferStorage)(GLenum, GLenum, GLsizei, GLsizei);
 } NanoGLGLESDispatch;
 /* Call only with the launcher's EGL context current on this thread.
  * On failure, out_dispatch is unchanged. Optional groups have NULL pointers
