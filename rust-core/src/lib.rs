@@ -1,62 +1,104 @@
 #![deny(unsafe_op_in_unsafe_fn)]
-
-//! Small, dependency-free Rust runtime core shared with NanoGL's Android JNI layer.
-//! Graphics API calls remain in the native GLES backend; this crate owns safe,
-//! deterministic renderer policy and frame telemetry.
-
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
-
-const ABI_VERSION: u32 = 1;
+//! Dependency-free renderer policy and telemetry for NanoGL Rust.
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+const ABI_VERSION: u32 = 2;
 const MIN_SCALE: f32 = 0.40;
 const MAX_SCALE: f32 = 1.00;
-
+const SCALE_STEP_DOWN: f32 = 0.05;
+const SCALE_STEP_UP: f32 = 0.025;
+const ADAPTIVE_WINDOW: u32 = 24;
 static FRAME_COUNT: AtomicU64 = AtomicU64::new(0);
 static FRAME_TIME_NS: AtomicU64 = AtomicU64::new(0);
-static RENDER_SCALE_BITS: AtomicU32 = AtomicU32::new(1.0f32.to_bits());
-
+static RENDER_SCALE_BITS: AtomicU32 = AtomicU32::new(0.75f32.to_bits());
+static ADAPTIVE_ENABLED: AtomicBool = AtomicBool::new(true);
+static WINDOW_TOTAL_NS: AtomicU64 = AtomicU64::new(0);
+static WINDOW_FRAMES: AtomicU32 = AtomicU32::new(0);
 #[no_mangle]
-pub extern "C" fn nanogl_core_abi_version() -> u32 {
-    ABI_VERSION
-}
-
+pub extern "C" fn nanogl_core_abi_version() -> u32 { ABI_VERSION }
 #[no_mangle]
 pub extern "C" fn nanogl_core_clamp_scale(scale: f32) -> f32 {
-    if !scale.is_finite() {
-        return 1.0;
-    }
+    if !scale.is_finite() { return 1.0; }
     scale.clamp(MIN_SCALE, MAX_SCALE)
 }
-
 #[no_mangle]
 pub extern "C" fn nanogl_core_set_scale(scale: f32) -> f32 {
+    ADAPTIVE_ENABLED.store(false, Ordering::Relaxed);
     let safe = nanogl_core_clamp_scale(scale);
     RENDER_SCALE_BITS.store(safe.to_bits(), Ordering::Relaxed);
     safe
 }
-
 #[no_mangle]
 pub extern "C" fn nanogl_core_get_scale() -> f32 {
     f32::from_bits(RENDER_SCALE_BITS.load(Ordering::Relaxed))
 }
-
+#[no_mangle]
+pub extern "C" fn nanogl_core_set_adaptive(enabled: bool) {
+    WINDOW_TOTAL_NS.store(0, Ordering::Relaxed);
+    WINDOW_FRAMES.store(0, Ordering::Relaxed);
+    ADAPTIVE_ENABLED.store(enabled, Ordering::Relaxed);
+}
+#[no_mangle]
+pub extern "C" fn nanogl_core_is_adaptive() -> bool {
+    ADAPTIVE_ENABLED.load(Ordering::Relaxed)
+}
+#[no_mangle]
+pub extern "C" fn nanogl_core_adaptive_update(frame_time_ns: u64, target_fps: u32) -> f32 {
+    if !ADAPTIVE_ENABLED.load(Ordering::Relaxed) || target_fps == 0 {
+        return nanogl_core_get_scale();
+    }
+    WINDOW_TOTAL_NS.fetch_add(frame_time_ns, Ordering::Relaxed);
+    let count = WINDOW_FRAMES.fetch_add(1, Ordering::Relaxed) + 1;
+    if count < ADAPTIVE_WINDOW { return nanogl_core_get_scale(); }
+    let total = WINDOW_TOTAL_NS.swap(0, Ordering::Relaxed);
+    WINDOW_FRAMES.store(0, Ordering::Relaxed);
+    let average = total / u64::from(ADAPTIVE_WINDOW);
+    let budget = nanogl_core_target_frame_time_ns(target_fps);
+    let current = nanogl_core_get_scale();
+    let next = if average > budget.saturating_mul(108) / 100 {
+        current - SCALE_STEP_DOWN
+    } else if average < budget.saturating_mul(75) / 100 {
+        current + SCALE_STEP_UP
+    } else { current };
+    let safe = nanogl_core_clamp_scale(next);
+    RENDER_SCALE_BITS.store(safe.to_bits(), Ordering::Relaxed);
+    safe
+}
 #[no_mangle]
 pub extern "C" fn nanogl_core_record_frame(frame_time_ns: u64) {
     FRAME_TIME_NS.store(frame_time_ns, Ordering::Relaxed);
     FRAME_COUNT.fetch_add(1, Ordering::Relaxed);
 }
-
 #[no_mangle]
-pub extern "C" fn nanogl_core_frame_count() -> u64 {
-    FRAME_COUNT.load(Ordering::Relaxed)
-}
-
+pub extern "C" fn nanogl_core_frame_count() -> u64 { FRAME_COUNT.load(Ordering::Relaxed) }
 #[no_mangle]
-pub extern "C" fn nanogl_core_last_frame_time_ns() -> u64 {
-    FRAME_TIME_NS.load(Ordering::Relaxed)
-}
-
+pub extern "C" fn nanogl_core_last_frame_time_ns() -> u64 { FRAME_TIME_NS.load(Ordering::Relaxed) }
 #[no_mangle]
 pub extern "C" fn nanogl_core_target_frame_time_ns(target_fps: u32) -> u64 {
     if target_fps == 0 { return 0; }
     1_000_000_000u64 / u64::from(target_fps.clamp(1, 1000))
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn scale_is_clamped_and_non_finite_values_are_safe() {
+        assert_eq!(nanogl_core_clamp_scale(0.1), MIN_SCALE);
+        assert_eq!(nanogl_core_clamp_scale(1.5), MAX_SCALE);
+        assert_eq!(nanogl_core_clamp_scale(f32::NAN), 1.0);
+        assert_eq!(nanogl_core_clamp_scale(f32::INFINITY), 1.0);
+    }
+    #[test]
+    fn frame_budget_is_calculated_safely() {
+        assert_eq!(nanogl_core_target_frame_time_ns(60), 16_666_666);
+        assert_eq!(nanogl_core_target_frame_time_ns(0), 0);
+        assert_eq!(nanogl_core_target_frame_time_ns(10_000), 1_000_000);
+    }
+    #[test]
+    fn manual_scale_disables_adaptive_mode() {
+        nanogl_core_set_adaptive(true);
+        let scale = nanogl_core_set_scale(0.65);
+        assert!((scale - 0.65).abs() < 0.0001);
+        assert!(!nanogl_core_is_adaptive());
+        nanogl_core_set_adaptive(true);
+    }
 }
