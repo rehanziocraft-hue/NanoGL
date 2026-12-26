@@ -64,13 +64,6 @@ target_include_directories(nanogl_shader_compat PUBLIC "${CMAKE_CURRENT_LIST_DIR
 target_compile_options(nanogl_shader_compat PRIVATE -Wall -Wextra -Wpedantic)
 
 
-# Adapter-neutral session bridge for launchers that already own a current EGL context.
-add_library(nanogl_launcher_adapter SHARED app/src/main/cpp/nanogl_launcher_adapter.cpp)
-target_compile_features(nanogl_launcher_adapter PRIVATE cxx_std_17)
-target_include_directories(nanogl_launcher_adapter PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
-target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles_dispatch nanogl_frontend)
-target_compile_options(nanogl_launcher_adapter PRIVATE -Wall -Wextra -Wpedantic)
-
 # Context-scoped frontend state and virtual object-name ABI. This library is
 # packaged for launchers but does not yet intercept desktop OpenGL entrypoints.
 add_library(nanogl_frontend SHARED
@@ -87,3 +80,11 @@ target_compile_features(nanogl_frontend PRIVATE cxx_std_17)
 target_include_directories(nanogl_frontend PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
 target_link_libraries(nanogl_frontend PRIVATE GLESv3)
 target_compile_options(nanogl_frontend PRIVATE -Wall -Wextra -Wpedantic)
+
+# Adapter-neutral session bridge for launchers that already own a current EGL context.
+add_library(nanogl_launcher_adapter SHARED app/src/main/cpp/nanogl_launcher_adapter.cpp)
+target_compile_features(nanogl_launcher_adapter PRIVATE cxx_std_17)
+target_include_directories(nanogl_launcher_adapter PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles_dispatch nanogl_frontend)
+target_compile_options(nanogl_launcher_adapter PRIVATE -Wall -Wextra -Wpedantic)
+
