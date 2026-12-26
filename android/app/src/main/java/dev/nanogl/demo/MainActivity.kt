@@ -206,7 +206,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onDestroy() {
         running.set(false)
-        renderThread?.join(1000)
+        renderThread?.join()
         renderThread = null
         nativeStop()
         super.onDestroy()
