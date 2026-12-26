@@ -16,6 +16,7 @@
 - [x] Add C frontend ABI for context state caching and virtual object-name mapping (foundation only).
 - [x] Add cache-aware GLES wrappers for common program, buffer, texture-2D, viewport, scissor, blend, depth, and cull calls.
 - [ ] Add per-target texture tracking, complete VAO/framebuffer state, and full desktop OpenGL entrypoint interception.
+- [x] Add explicit virtual-name buffer data/subdata and 2D texture parameter/upload adapters (limited GLES operations).
 - [x] Add a limited driver-backed GLES shader/program pipeline with conservative GLSL ES 3.00 preamble preparation.\n- [ ] Implement complete desktop GLSL-to-GLES translation, desktop-only syntax conversion, and comprehensive shader validation.
 - [ ] Implement and validate OpenGL ES feature coverage against target Minecraft versions.
 - [ ] Add Vulkan backend after defining a real consumer/API contract.
