@@ -2,53 +2,34 @@
 #include <cassert>
 #include <string>
 #include <vector>
-
 static std::string prepare(const std::string& input) {
-    size_t size = 0;
-    assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT, input.data(),
-        input.size(), nullptr, &size));
-    std::vector<char> output(size);
-    assert(nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT, input.data(),
-        input.size(), output.data(), &size));
-    return std::string(output.data());
+ size_t size=0;assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,input.data(),input.size(),nullptr,&size));
+ std::vector<char> out(size);assert(nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,input.data(),input.size(),out.data(),&size));
+ return std::string(out.data());
 }
-
-int main() {
-    const auto basic = prepare("#version 330 core\nvoid main() {}\n");
-    assert(basic.rfind("#version 300 es\nprecision highp float;\n", 0) == 0);
-
-    const auto extension = prepare(
-        "#version 330 core\n#extension GL_EXT_shader_texture_lod : enable\nvoid main() {}\n");
-    assert(extension.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;") != std::string::npos);
-
-    const auto existing = prepare(
-        "#version 330 core\nprecision mediump float;\nvoid main() {}\n");
-    assert(existing.find("precision highp float;") == std::string::npos);
-    assert(existing.find("precision highp int;") != std::string::npos);
-
-    const auto indented = prepare(
-        "  #version 330 core\n  #extension GL_EXT_shader_texture_lod : enable\nvoid main(){}");
-    assert(indented.rfind("#version 300 es\n", 0) == 0);
-    assert(indented.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;") != std::string::npos);
-
-    const auto version_in_comment = prepare(
-        "/*\n#version 460 core\n*/\n// comment\n#version 330 core\nvoid main(){}");
-    assert(version_in_comment.find("#version 300 es\n", 0) != std::string::npos);
-
-    const auto comments = prepare(
-        "/* precision mediump float;\n still comment */\n// precision lowp int;\n#version 330 core\nvoid main(){}");
-    assert(comments.find("precision highp float;") != std::string::npos);
-    assert(comments.find("precision highp int;") != std::string::npos);
-
-    const auto commented = prepare(
-        "#version 330 core\nprecision mediump /* ignored */ float;\nvoid main(){}");
-    assert(commented.find("precision highp float;") == std::string::npos);
-
-    size_t size = 64;
-    char output[64]{};
-    const char unsupported[] = "#version 460 core\n";
-    assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX, unsupported,
-        sizeof(unsupported) - 1, output, &size));
-    assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),
-        unsupported, sizeof(unsupported) - 1, output, &size));
+int main(){
+ const auto basic=prepare("#version 330 core\nvoid main() {}\n");
+ assert(basic.rfind("#version 300 es\nprecision highp float;\n",0)==0);
+ const auto extension=prepare("#version 330 core\n#extension GL_EXT_shader_texture_lod : enable\nvoid main() {}\n");
+ assert(extension.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;")!=std::string::npos);
+ const auto existing=prepare("#version 330 core\nprecision mediump float;\nvoid main() {}\n");
+ assert(existing.find("precision highp float;")==std::string::npos);
+ assert(existing.find("precision highp int;")!=std::string::npos);
+ const auto indented=prepare("  #version 330 core\n  #extension GL_EXT_shader_texture_lod : enable\nvoid main(){}");
+ assert(indented.rfind("#version 300 es\n",0)==0);
+ assert(indented.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;")!=std::string::npos);
+ const auto version_in_comment=prepare("/*\n#version 460 core\n*/\n// comment\n#version 330 core\nvoid main(){}");
+ assert(version_in_comment.rfind("#version 300 es\n",0)==0);
+ const auto version_pos=version_in_comment.find("#version 300 es");
+ const auto precision_pos=version_in_comment.find("precision highp float;");
+ const auto code_pos=version_in_comment.find("void main");
+ assert(precision_pos>version_pos && precision_pos<code_pos);
+ const auto comments=prepare("/* precision mediump float;\n still comment */\n// precision lowp int;\n#version 330 core\nvoid main(){}");
+ assert(comments.find("precision highp float;")!=std::string::npos);
+ assert(comments.find("precision highp int;")!=std::string::npos);
+ const auto commented=prepare("#version 330 core\nprecision mediump /* ignored */ float;\nvoid main(){}");
+ assert(commented.find("precision highp float;")==std::string::npos);
+ size_t size=64;char output[64]{};const char unsupported[]="#version 460 core\n";
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,unsupported,sizeof(unsupported)-1,output,&size));
+ assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),unsupported,sizeof(unsupported)-1,output,&size));
 }

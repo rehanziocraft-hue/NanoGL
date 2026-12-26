@@ -38,8 +38,8 @@ std::string strip_comments(const std::string& s) {
     return out;
 }
 
-bool supported_version(const std::string& line) {
-    const std::string t = trim_left(line);
+bool supported_version(const std::string& directive) {
+    const std::string t = trim_left(directive);
     if (t.rfind("#version", 0) != 0) return false;
     size_t p = 8;
     while (p < t.size() && (t[p] == ' ' || t[p] == '\t')) ++p;
@@ -57,11 +57,11 @@ bool has_precision(const std::string& text, const char* type) {
     const std::string clean = strip_comments(text);
     size_t p = 0;
     while ((p = clean.find("precision", p)) != std::string::npos) {
-        const bool left_boundary = p == 0 ||
+        const bool boundary = p == 0 ||
             !((clean[p - 1] >= 'a' && clean[p - 1] <= 'z') ||
               (clean[p - 1] >= 'A' && clean[p - 1] <= 'Z') ||
               (clean[p - 1] >= '0' && clean[p - 1] <= '9') || clean[p - 1] == '_');
-        if (!left_boundary) { p += 9; continue; }
+        if (!boundary) { p += 9; continue; }
         const size_t end = clean.find(';', p);
         if (end == std::string::npos) return false;
         const std::string declaration = clean.substr(p, end - p);
@@ -77,7 +77,9 @@ bool has_precision(const std::string& text, const char* type) {
 
 bool prepare_source(const std::string& body, std::string& result) {
     const std::string clean_body = strip_comments(body);
+    std::string content;
     bool version_seen = false;
+    bool token_before_version = false;
     size_t pos = 0;
     while (pos < body.size()) {
         const size_t end = body.find('\n', pos);
@@ -85,34 +87,33 @@ bool prepare_source(const std::string& body, std::string& result) {
         const std::string line = body.substr(pos, count);
         const std::string directive = trim_left(clean_body.substr(pos, count));
         if (directive.rfind("#version", 0) == 0) {
-            if (version_seen || !supported_version(directive)) return false;
-            result += "#version 300 es";
+            if (version_seen || token_before_version || !supported_version(directive)) return false;
             version_seen = true;
         } else {
-            result += line;
+            if (!directive.empty() && !version_seen) token_before_version = true;
+            content += line;
+            if (end != std::string::npos) content += '\n';
         }
-        if (end != std::string::npos) result += '\n';
         pos = end == std::string::npos ? body.size() : end + 1;
     }
 
-    if (!version_seen) result = "#version 300 es\n" + result;
+    // Normalize the version directive to the first line. Leading comments and
+    // whitespace remain legal and are retained immediately after it.
+    result = "#version 300 es\n" + content;
 
     std::string precision;
     if (!has_precision(result, "float")) precision += "precision highp float;\n";
     if (!has_precision(result, "int")) precision += "precision highp int;\n";
     if (!precision.empty()) {
-        size_t cursor = result.find('\n');
-        if (cursor == std::string::npos) {
-            result += '\n';
-            cursor = result.size() - 1;
-        }
-        ++cursor;
+        size_t cursor = result.find('\n') + 1;
         const std::string clean_result = strip_comments(result);
         while (cursor < result.size()) {
             const size_t end = result.find('\n', cursor);
             const size_t count = (end == std::string::npos ? result.size() : end) - cursor;
             const std::string directive = trim_left(clean_result.substr(cursor, count));
-            if (directive.rfind("#extension", 0) != 0) break;
+            // Comments/blank lines and extension directives may legally precede
+            // precision declarations; do not insert precision inside comments.
+            if (!directive.empty() && directive.rfind("#extension", 0) != 0) break;
             cursor = end == std::string::npos ? result.size() : end + 1;
         }
         result.insert(cursor, precision);
