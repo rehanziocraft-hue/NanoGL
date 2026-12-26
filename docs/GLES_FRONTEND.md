@@ -14,9 +14,15 @@ The object lifecycle adapters now cover:
 
 If registry allocation fails after the native driver generated a group of objects, the adapter unregisters any partial mappings and asks GLES to delete the generated native objects. Batch deletion validates every nonzero virtual name before deleting any native object, avoiding partial deletion on an invalid input name. Object-generation and deletion batches are capped at 4096 entries per call to prevent unbounded temporary allocations from malformed callers. Deleting shader or program name zero is treated as a successful no-op, matching OpenGL semantics.
 
+## Shader and program pipeline foundation
+
+The frontend now accepts virtual shader/program names for source submission, compilation, shader attachment, attribute binding, program linking, uniform lookup, and common uniform updates. Shader source is passed through the conservative GLSL ES 3.00 preamble adapter before driver compilation. The uniform-matrix wrapper emulates desktop transpose requests on the CPU because GLES requires the transpose argument to be false.
+
+Uniform locations remain native driver locations and are valid only for the linked native program that produced them. This is an internal GLES adapter contract, not yet a complete desktop OpenGL ABI. The source adapter only normalizes supported version directives and precision declarations; it does not translate the full desktop GLSL language or desktop-only built-ins/extensions.
+
 ## Remaining compatibility work
 
-This is not yet a complete desktop OpenGL frontend. The shader compile helper still returns a native shader handle; it is not yet connected to virtual shader IDs. Program attach/link, shader source translation, program/uniform virtualization, texture upload/parameter wrappers, buffer data wrappers, vertex attribute snapshots per VAO, framebuffer attachment/completeness handling, GL error semantics, and desktop GL entrypoint interception remain incomplete.
+This is not yet a complete desktop OpenGL frontend. The shader compile helper still returns a native shader handle; it is not yet connected to virtual shader IDs. Program/shader virtualization is now partially implemented for source submission, compile, attach, link, attribute binding, uniform lookup, and common uniform updates. Still incomplete: full shader/program lifetime semantics and uniform-location virtualization, texture upload/parameter wrappers, buffer data wrappers, vertex attribute snapshots per VAO, framebuffer attachment/completeness handling, GL error semantics, and desktop GL entrypoint interception.
 
 The current framebuffer bind wrapper uses the combined `GL_FRAMEBUFFER` target. Separate read/draw framebuffer targets are not implemented. VAO support depends on GLES core or OES entrypoints being available; the loader resolves both names, but callers must check the pointers before use.
 
