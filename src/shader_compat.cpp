@@ -1,4 +1,5 @@
 #include "nanogl/shader_compat.h"
+#include "nanogl/gles_dispatch.h"
 #include <cstring>
 #include <string>
 #include <vector>
@@ -103,7 +104,7 @@ extern "C" int32_t nanogl_shader_prepare_es300(
 
 extern "C" int32_t nanogl_shader_compile_es300(
     const NanoGLGLESDispatch* gl, NanoGLShaderStage stage,
-    const char* source, size_t source_size, GLuint* out_shader,
+    const char* source, size_t source_size, uint32_t* out_shader,
     char* info_log, size_t* inout_log_size) {
     if (out_shader) *out_shader = 0;
     if (!gl || !out_shader || !inout_log_size || !source ||
