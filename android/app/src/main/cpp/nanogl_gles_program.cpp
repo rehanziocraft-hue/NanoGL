@@ -130,7 +130,22 @@ extern "C" int32_t nanogl_gles_uniform_matrix4fv(
     const NanoGLGLESDispatch* g, int32_t location, int32_t count,
     int32_t transpose, const float* value) {
     if (!dispatch_ok(g) || !g->UniformMatrix4fv || location < -1 ||
-        count < 0 || (count > 0 && !value) || (transpose != 0 && transpose != 1)) return 0;
-    g->UniformMatrix4fv(location, count, transpose ? GL_TRUE : GL_FALSE, value);
+        count < 0 || count > 16384 || (count > 0 && !value) ||
+        (transpose != 0 && transpose != 1)) return 0;
+    if (!transpose || count == 0) {
+        g->UniformMatrix4fv(location, count, GL_FALSE, value);
+        return 1;
+    }
+    // GLES requires transpose == GL_FALSE. Preserve desktop semantics by
+    // transposing each 4x4 matrix on the CPU before forwarding to GLES.
+    std::vector<float> transposed(static_cast<size_t>(count) * 16u);
+    for (int32_t matrix = 0; matrix < count; ++matrix) {
+        const float* src = value + static_cast<size_t>(matrix) * 16u;
+        float* dst = transposed.data() + static_cast<size_t>(matrix) * 16u;
+        for (size_t row = 0; row < 4; ++row)
+            for (size_t col = 0; col < 4; ++col)
+                dst[col * 4u + row] = src[row * 4u + col];
+    }
+    g->UniformMatrix4fv(location, count, GL_FALSE, transposed.data());
     return 1;
 }
