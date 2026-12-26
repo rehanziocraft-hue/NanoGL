@@ -207,7 +207,7 @@ int32_t register_created(NanoGLContext* c, NanoGLObjectKind kind, GLuint native)
 extern "C" int32_t nanogl_gles_gen_buffers(
     NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) {
     if (!valid(g) || !g->GenBuffers) return 0;
-    return generate_objects(c, n, out, NANOGL_OBJECT_BUFFER, g->GenBuffers);
+    return generate_objects(c, n, out, NANOGL_OBJECT_BUFFER, g->GenBuffers, g->DeleteBuffers);
 }
 extern "C" int32_t nanogl_gles_delete_buffers(
     NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) {
@@ -217,7 +217,7 @@ extern "C" int32_t nanogl_gles_delete_buffers(
 extern "C" int32_t nanogl_gles_gen_textures(
     NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) {
     if (!valid(g) || !g->GenTextures) return 0;
-    return generate_objects(c, n, out, NANOGL_OBJECT_TEXTURE, g->GenTextures);
+    return generate_objects(c, n, out, NANOGL_OBJECT_TEXTURE, g->GenTextures, g->DeleteTextures);
 }
 extern "C" int32_t nanogl_gles_delete_textures(
     NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) {
