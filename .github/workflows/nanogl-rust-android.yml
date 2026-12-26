@@ -115,6 +115,7 @@ jobs:
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_get_proc_address'
             readelf -Ws "$DISPATCH_SO" | grep -q 'nanogl_gles_dispatch_load'
             readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_prepare_es300'
+            readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_compile_es300'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
