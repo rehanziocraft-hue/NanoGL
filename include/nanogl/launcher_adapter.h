@@ -6,7 +6,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define NANOGL_LAUNCHER_ADAPTER_ABI_VERSION 1u
+#define NANOGL_LAUNCHER_ADAPTER_ABI_VERSION 2u
 typedef struct NanoGLLauncherSession NanoGLLauncherSession;
 typedef enum NanoGLLauncherStatus {
  NANOGL_LAUNCHER_OK = 0,
