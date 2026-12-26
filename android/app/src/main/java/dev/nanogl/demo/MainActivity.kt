@@ -21,7 +21,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private external fun nativeStart(surface: Surface): String
-    private external fun nativeDraw(): String
+    private external fun nativeDraw(): Boolean
     private external fun nativeSetRenderScale(scale: Float)
     private external fun nativeSetAdaptive(enabled: Boolean)
     private external fun nativeStop()
@@ -166,9 +166,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             var lastReport = System.nanoTime()
             while (running.get()) {
                 val frameStart = System.nanoTime()
-                val result = nativeDraw()
-                if (result.startsWith("ERROR")) {
-                    deviceInfo = result
+                if (!nativeDraw()) {
+                    deviceInfo = "ERROR - NanoGL GLES frame failed"
                     updateStatus()
                     break
                 }
@@ -198,7 +197,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
         running.set(false)
-        renderThread?.join(1000)
+        renderThread?.join()
         renderThread = null
         nativeStop()
         deviceInfo = "NanoGL Rust - surface stopped"
