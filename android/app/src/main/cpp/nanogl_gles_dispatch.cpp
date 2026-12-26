@@ -49,7 +49,8 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
- LOAD(BindVertexArray,"glBindVertexArray"); LOAD(BindFramebuffer,"glBindFramebuffer"); LOAD(BindRenderbuffer,"glBindRenderbuffer");
+ d.BindVertexArray=resolve_alias<decltype(d.BindVertexArray)>("glBindVertexArray","glBindVertexArrayOES");
+ LOAD(BindFramebuffer,"glBindFramebuffer"); LOAD(BindRenderbuffer,"glBindRenderbuffer");
  d.GenVertexArrays=resolve_alias<decltype(d.GenVertexArrays)>("glGenVertexArrays","glGenVertexArraysOES");
  d.DeleteVertexArrays=resolve_alias<decltype(d.DeleteVertexArrays)>("glDeleteVertexArrays","glDeleteVertexArraysOES");
  d.GenFramebuffers=resolve_alias<decltype(d.GenFramebuffers)>("glGenFramebuffers","glGenFramebuffersOES");
