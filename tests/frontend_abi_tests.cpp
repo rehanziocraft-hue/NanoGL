@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <thread>
 
 int main() {
     assert(nanogl_frontend_abi_version() == NANOGL_FRONTEND_ABI_VERSION);
@@ -16,6 +17,13 @@ int main() {
     assert(nanogl_state_bind_renderbuffer(context, 3) == 1);
     assert(nanogl_state_active_texture(context, 4) == -1);
     assert(nanogl_state_viewport(context, 0, 0, -1, 10) == -1);
+
+    int32_t cross_thread_result = 0;
+    std::thread wrong_thread([&] {
+        cross_thread_result = nanogl_state_use_program(context, 7);
+    });
+    wrong_thread.join();
+    assert(cross_thread_result == -1);
 
     uint32_t frontend = 0;
     uint32_t backend = 0;
