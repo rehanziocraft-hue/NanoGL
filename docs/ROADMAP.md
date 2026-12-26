@@ -10,13 +10,13 @@
 - [ ] Extract a reusable Android surface/context module from the preview.
 - [x] Define versioned host-context runtime ABI and GLES procedure-address resolver (bridge foundation only).
 - [x] Add a versioned GLES dispatch table with grouped capability reporting for shader/program, buffers, textures, vertex input, uniforms, and draw/state functions (native GLES only).
-- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI.
+- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI (not implemented; blocking Minecraft readiness).
 - [x] Add a conservative GLSL ES 3.00 version/precision preamble adapter (not full translation).
 - [x] Add a context-scoped GL object-name registry with generation invalidation on context loss (foundation only).
 - [x] Add C frontend ABI for context state caching and virtual object-name mapping (foundation only).
 - [x] Add cache-aware GLES wrappers for common program, buffer, texture-2D, viewport, scissor, blend, depth, and cull calls.
-- [ ] Add per-target texture tracking, VAO/framebuffer state, and full desktop OpenGL entrypoint interception.
-- [ ] Implement desktop GLSL-to-GLES translation, desktop-only syntax conversion, and driver-backed shader validation.
+- [ ] Add per-target texture tracking, complete VAO/framebuffer state, and full desktop OpenGL entrypoint interception.
+- [x] Add a limited driver-backed GLES shader/program pipeline with conservative GLSL ES 3.00 preamble preparation.\n- [ ] Implement complete desktop GLSL-to-GLES translation, desktop-only syntax conversion, and comprehensive shader validation.
 - [ ] Implement and validate OpenGL ES feature coverage against target Minecraft versions.
 - [ ] Add Vulkan backend after defining a real consumer/API contract.
 - [ ] Package verified ARM32/ARM64 runtime libraries and dependencies for launcher consumption.
