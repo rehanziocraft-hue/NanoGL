@@ -85,6 +85,6 @@ target_compile_options(nanogl_frontend PRIVATE -Wall -Wextra -Wpedantic)
 add_library(nanogl_launcher_adapter SHARED app/src/main/cpp/nanogl_launcher_adapter.cpp)
 target_compile_features(nanogl_launcher_adapter PRIVATE cxx_std_17)
 target_include_directories(nanogl_launcher_adapter PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
-target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles_dispatch nanogl_frontend)
+target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles_dispatch nanogl_frontend EGL)
 target_compile_options(nanogl_launcher_adapter PRIVATE -Wall -Wextra -Wpedantic)
 
