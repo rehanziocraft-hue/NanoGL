@@ -17,9 +17,7 @@ bool resolve(NanoGLContext* c, NanoGLObjectKind kind, uint32_t name, GLuint* out
     return true;
 }
 bool texture_target(GLenum target) {
-    return target == GL_TEXTURE_2D ||
-        (target >= GL_TEXTURE_CUBE_MAP_POSITIVE_X &&
-         target <= GL_TEXTURE_CUBE_MAP_NEGATIVE_Z);
+    return target == GL_TEXTURE_2D;
 }
 bool index_type(GLenum type, uint32_t* alignment) {
     if (type == GL_UNSIGNED_BYTE) { *alignment = 1; return true; }
