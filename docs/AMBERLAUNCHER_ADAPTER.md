@@ -84,6 +84,6 @@ session access and leaves EGL ownership with the launcher.
 This is useful groundwork for an eventual AmberLauncher adapter, but it is
 **not** the V2 renderer plugin itself. It does not provide desktop GL symbols
 or a working `rendererGLPath`, so no `fclPlugin_V2` metadata is published.
-The remaining launcher-specific work is to implement the desktop GL ABI,
+The host-session ABI now validates EGL context identity and supports explicit\ncontext-loss notification and transactional rebind after a replacement context\nis current. This remains a GLES bridge, not the Minecraft renderer. The remaining\nlauncher-specific work is to implement the desktop GL ABI,
 match the launcher's renderer initialization/shutdown callbacks, package a
 separate plugin APK, and validate an actual Minecraft process.
