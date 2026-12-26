@@ -13,16 +13,20 @@ bool supported_version(const std::string& line) {
     return digits && version >= 130 && version <= 330;
 }
 bool has_precision(const std::string& text, const char* type) {
-    const std::string needle = std::string("precision ") + type;
     size_t p = 0;
-    while ((p = text.find(needle, p)) != std::string::npos) {
-        const size_t end = text.find(';', p);
+    while ((p = text.find("precision", p)) != std::string::npos) {
         const size_t line = text.rfind('\n', p);
         const size_t begin = line == std::string::npos ? 0 : line + 1;
+        const size_t end = text.find(';', p);
+        if (end == std::string::npos) return false;
         const std::string prefix = text.substr(begin, p - begin);
+        const std::string declaration = text.substr(p, end - p);
+        const size_t type_pos = declaration.find_last_of(" \t\r");
+        const std::string declared_type = type_pos == std::string::npos
+            ? declaration : declaration.substr(type_pos + 1);
         if (prefix.find("//") == std::string::npos &&
-            prefix.find("/*") == std::string::npos && end != std::string::npos) return true;
-        ++p;
+            prefix.find("/*") == std::string::npos && declared_type == type) return true;
+        p = end + 1;
     }
     return false;
 }
