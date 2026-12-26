@@ -98,6 +98,7 @@ jobs:
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
+            readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_get_proc_address'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
