@@ -77,7 +77,8 @@ extern "C" NanoGLLauncherStatus nanogl_launcher_session_rebind_current_context(N
  NanoGLRuntimeInfo info{};
  NanoGLGLESDispatch dispatch{};
  NanoGLContext* frontend = nullptr;
- const NanoGLLauncherStatus build_status = build_context(&info,&dispatch,&frontend);\n if (build_status != NANOGL_LAUNCHER_OK) return build_status;
+ const NanoGLLauncherStatus build_status = build_context(&info,&dispatch,&frontend);
+ if (build_status != NANOGL_LAUNCHER_OK) return build_status;
  NanoGLContext* old = s->frontend;
  s->runtime=info; s->dispatch=dispatch; s->frontend=frontend;
  s->display=display; s->context=context; s->draw_surface=surface;
