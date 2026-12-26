@@ -38,6 +38,9 @@ jobs:
             --output /tmp/nanogl-source.tar.gz
           tar -xzf /tmp/nanogl-source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
 
+      - name: Test NanoGL Rust core
+        run: cargo test --manifest-path rust-core/Cargo.toml --locked
+
       - name: Set up Rust Android targets
         uses: dtolnay/rust-toolchain@stable
         with:
