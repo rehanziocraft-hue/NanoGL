@@ -2,16 +2,34 @@
 #include <cassert>
 #include <string>
 #include <vector>
-static std::string prepare(NanoGLShaderStage stage,const std::string& input) {
- size_t n=0; assert(!nanogl_shader_prepare_es300(stage,input.data(),input.size(),nullptr,&n));
- std::vector<char> out(n); assert(nanogl_shader_prepare_es300(stage,input.data(),input.size(),out.data(),&n)); return std::string(out.data());
+
+static std::string prepare(const std::string& input) {
+    size_t size = 0;
+    assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT, input.data(),
+        input.size(), nullptr, &size));
+    std::vector<char> output(size);
+    assert(nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT, input.data(),
+        input.size(), output.data(), &size));
+    return std::string(output.data());
 }
 int main() {
- auto v=prepare(NANOGL_SHADER_VERTEX,"#version 330 core\nvoid main() {}\n");
- assert(v.rfind("#version 300 es\nprecision highp float;\n",0)==0);
- auto f=prepare(NANOGL_SHADER_FRAGMENT,"out vec4 color;\n");
- assert(f.rfind("#version 300 es\nprecision highp float;\n",0)==0);
- size_t n=64; char out[64]{}; const char bad[]="#version 460 core\n";
- assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,bad,sizeof(bad)-1,out,&n));
- assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),bad,sizeof(bad)-1,out,&n));
+    const auto basic = prepare("#version 330 core\nvoid main() {}\n");
+    assert(basic.rfind("#version 300 es\nprecision highp float;\n", 0) == 0);
+
+    const auto extension = prepare(
+        "#version 330 core\n#extension GL_EXT_shader_texture_lod : enable\nvoid main() {}\n");
+    assert(extension.find("#extension GL_EXT_shader_texture_lod : enable\nprecision highp float;") != std::string::npos);
+
+    const auto existing = prepare(
+        "#version 330 core\nprecision mediump float;\nvoid main() {}\n");
+    assert(existing.find("precision highp float;") == std::string::npos);
+    assert(existing.find("precision highp int;") != std::string::npos);
+
+    size_t size = 64;
+    char output[64]{};
+    const char unsupported[] = "#version 460 core\n";
+    assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX, unsupported,
+        sizeof(unsupported) - 1, output, &size));
+    assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),
+        unsupported, sizeof(unsupported) - 1, output, &size));
 }
