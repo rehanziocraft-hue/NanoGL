@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cmath>
 #include <string>
+#include <atomic>
 
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "NanoGL", __VA_ARGS__)
 
@@ -24,7 +25,7 @@ GLuint renderTexture = 0;
 GLuint renderFramebuffer = 0;
 int targetWidth = 0;
 int targetHeight = 0;
-float renderScale = 1.0f;
+std::atomic<float> renderScale{0.75f};
 
 const char* vertexShader = "#version 300 es\n"
     "layout(location=0) in vec2 aPosition;\n"
@@ -170,7 +171,12 @@ Java_dev_nanogl_demo_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surf
 
 extern "C" JNIEXPORT void JNICALL
 Java_dev_nanogl_demo_MainActivity_nativeSetRenderScale(JNIEnv*, jobject, jfloat scale) {
-    renderScale = nanogl_core_set_scale(static_cast<float>(scale));
+    renderScale.store(nanogl_core_set_scale(static_cast<float>(scale)), std::memory_order_relaxed);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_dev_nanogl_demo_MainActivity_nativeSetAdaptive(JNIEnv*, jobject, jboolean enabled) {
+    nanogl_core_set_adaptive(enabled == JNI_TRUE);
 }
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -182,8 +188,8 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     EGLint width=0,height=0;
     eglQuerySurface(displayHandle,surfaceHandle,EGL_WIDTH,&width);
     eglQuerySurface(displayHandle,surfaceHandle,EGL_HEIGHT,&height);
-    const int scaledWidth=std::max(1,static_cast<int>(std::lround(width*renderScale)));
-    const int scaledHeight=std::max(1,static_cast<int>(std::lround(height*renderScale)));
+    const int scaledWidth=std::max(1,static_cast<int>(std::lround(width*renderScale.load(std::memory_order_relaxed))));
+    const int scaledHeight=std::max(1,static_cast<int>(std::lround(height*renderScale.load(std::memory_order_relaxed))));
     if (!ensureRenderTarget(scaledWidth,scaledHeight))
         return env->NewStringUTF("ERROR - render target unavailable");
 
@@ -217,7 +223,9 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     const auto frameEnd = std::chrono::steady_clock::now();
     const auto frameNs = std::chrono::duration_cast<std::chrono::nanoseconds>(frameEnd - frameStart).count();
-    nanogl_core_record_frame(static_cast<uint64_t>(std::max<int64_t>(0, frameNs)));
+    const auto safeFrameNs = static_cast<uint64_t>(std::max<int64_t>(0, frameNs));
+    nanogl_core_record_frame(safeFrameNs);
+    renderScale.store(nanogl_core_adaptive_update(safeFrameNs, 60), std::memory_order_relaxed);
     return env->NewStringUTF("NanoGL GLES3 + Rust Core preview");
 }
 
