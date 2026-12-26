@@ -73,6 +73,7 @@ add_library(nanogl_frontend SHARED
     app/src/main/cpp/nanogl_gles_frontend.cpp
     app/src/main/cpp/nanogl_gles_program.cpp
     app/src/main/cpp/nanogl_gles_resources.cpp
+    app/src/main/cpp/nanogl_gles_draw_fbo.cpp
     ../src/shader_compat.cpp
 )
 target_compile_features(nanogl_frontend PRIVATE cxx_std_17)
