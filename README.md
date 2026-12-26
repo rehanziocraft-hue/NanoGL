@@ -1,66 +1,68 @@
-# NanoGL
+# NanoGL Rust
 
-**An independent graphics-renderer foundation for Minecraft on Android.**
+**An independent Rust graphics-engine foundation for Android.**
 
-NanoGL is being developed as a standalone renderer project, with a long-term goal of supporting both OpenGL ES and Vulkan through a selectable backend architecture. It is intended to be usable by TFN Launcher and, eventually, other compatible launchers.
+NanoGL Rust is being developed as a standalone native graphics project, with an Android-first architecture and a small JNI/EGL layer around its Rust core. It is intended to become a foundation for future launcher integration.
 
-> **Status: Early development — architecture scaffold only.**
+> **Status: Early development — standalone preview and core integration only.**
 >
-> This repository does not yet contain a working Minecraft renderer, shader pipeline, Vulkan implementation, automatic GPU-time-based scaling, or launcher integration. The performance controls currently apply to the standalone preview app only. The current code establishes a small, buildable C++ core so those pieces can be added and tested incrementally.
+> This repository does not yet contain a working Minecraft Java renderer, desktop OpenGL compatibility layer, Minecraft shader pipeline, Vulkan implementation, or verified launcher integration. The Android preview validates the current Rust/JNI/EGL/GLES path only.
 
 ## Project goals
 
-- Independent renderer core, not tied to one launcher.
-- Backend selection API for OpenGL ES and Vulkan.
-- Android-first design, with ARM32/ARM64 support to be validated on real devices.
-- Clear capability reporting and graceful handling of unavailable backends.
-- A testable, modular codebase before Minecraft integration.
+- Independent Rust renderer core.
+- Android-first design with ARM32 and ARM64 build targets.
+- Explicit graphics capability reporting and graceful handling of unavailable features.
+- Stable native API and modular architecture.
+- A testable foundation before Minecraft integration.
 
 ## Current foundation
 
-- C++17 static library and backend-selection API.
-- Android JNI/EGL OpenGL ES 3 preview application for ARM64 and ARM32.
-- Preview reports the actual GPU/driver string and measured preview-loop FPS.
-- Working Eco, Balanced, Extreme, and Unlimited preview profiles with FPS caps.
-- Working offscreen GLES render target with selectable render scale (preview only).
-- CMake and Gradle build configuration plus GitHub Actions workflows.
+- Rust static core in `rust-core/`.
+- Android JNI/EGL layer using OpenGL ES 3.
+- Standalone preview app that reports the GPU/driver string and preview-loop FPS.
+- Offscreen GLES render target with selectable render scale (preview only).
+- CMake and Gradle build configuration.
+- GitHub Actions build for ARM64 and ARM32.
 
 ## Planned development
 
-1. Core API, build system, and unit tests.
-2. Android platform layer and OpenGL ES context/device integration.
-3. Resource management, command submission, and frame lifecycle.
-4. Vulkan backend behind a build-time feature flag.
-5. Shader/resource compatibility and performance profiling.
-6. Integration adapter for TFN Launcher.
-7. Device testing across supported Android versions and ARM ABIs.
+1. Stabilize the Rust core API and unit tests.
+2. Improve Android EGL/GLES context and surface lifecycle handling.
+3. Add resource management and renderer command abstractions.
+4. Design a Minecraft-facing graphics compatibility interface.
+5. Add shader/resource compatibility tests after the runtime adapter exists.
+6. Integrate with a launcher only after its native renderer contract is implemented and verified.
+7. Test stability, memory use, and frame times on physical Android devices.
 
 ## Build the core
 
-Requires CMake 3.16+ and a C++17 compiler.
+Requires Rust, Cargo, and CMake.
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ```
 
-The root build is platform-independent and builds the C++ core/tests only. The separate `android/` project builds a GLES 3 EGL preview APK; it is a GPU smoke test, not a Minecraft renderer.
+The root build compiles the platform-independent C++ support layer and tests. The separate `android/` project builds the Rust core and Android GLES preview APK.
 
 ## Repository layout
 
 ```text
-include/nanogl/       Public C++ API
-src/                  Core implementation
+rust-core/            NanoGL Rust core
+include/nanogl/       Public native API
+src/                  Native support implementation
+android/              Android JNI/EGL preview app
 docs/                 Architecture and development notes
 ```
 
 ## Android preview test
 
-See [android/README.md](android/README.md) to build and install the test APK. A successful preview validates EGL/GLES 3 context creation and basic draw/present on the device. It does not validate Minecraft compatibility or Vulkan.
+See [android/README.md](android/README.md) to build and install the test APK. A successful preview validates Rust-core linkage, EGL/GLES 3 context creation, and basic draw/present on the device. It does not validate Minecraft compatibility or in-game performance.
 
 ## Contributing
 
-Please open an issue before proposing major API or architecture changes. Keep platform-specific graphics code behind backend interfaces and include build/test notes with pull requests.
+Please open an issue before proposing major API or architecture changes. Keep Android-specific code behind clear interfaces and include build/test notes with pull requests.
 
 ## License
 
