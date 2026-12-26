@@ -46,6 +46,7 @@ jobs:
             --output /tmp/nanogl-source.tar.gz
           tar -xzf /tmp/nanogl-source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
           echo "Testing exact commit: $GITHUB_SHA"
+          echo "Launcher adapter ABI: v1"
 
       - name: Test NanoGL Rust core
         run: cargo test --manifest-path rust-core/Cargo.toml
