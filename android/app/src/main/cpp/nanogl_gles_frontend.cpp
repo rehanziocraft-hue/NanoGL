@@ -1,5 +1,6 @@
 #include "nanogl/gles_frontend.h"
 #include <GLES2/gl2.h>
+#include <vector>
 
 namespace {
 bool valid(const NanoGLGLESDispatch* gl) {
@@ -150,3 +151,124 @@ extern "C" int32_t nanogl_gles_blend_func(
     if (r > 0) g->BlendFunc(src, dst);
     return r;
 }
+
+
+namespace {
+template <typename GenFn>
+int32_t generate_objects(NanoGLContext* c, int32_t count, uint32_t* output,
+                         NanoGLObjectKind kind, GenFn gen) {
+    if (!c || count < 0 || (count > 0 && !output) || !gen) return 0;
+    if (count == 0) return 1;
+    std::vector<GLuint> native(static_cast<size_t>(count), 0);
+    gen(count, native.data());
+    std::vector<uint32_t> virtual_names(static_cast<size_t>(count), 0);
+    for (int32_t i = 0; i < count; ++i) {
+        if (native[static_cast<size_t>(i)] == 0) continue;
+        if (nanogl_object_register(c, kind, native[static_cast<size_t>(i)],
+                                   &virtual_names[static_cast<size_t>(i)]) != 1) {
+            for (int32_t j = 0; j < i; ++j)
+                if (virtual_names[static_cast<size_t>(j)] != 0)
+                    nanogl_object_delete(c, kind, virtual_names[static_cast<size_t>(j)]);
+            return 0;
+        }
+    }
+    for (int32_t i = 0; i < count; ++i)
+        output[static_cast<size_t>(i)] = virtual_names[static_cast<size_t>(i)];
+    return 1;
+}
+
+template <typename DeleteFn>
+int32_t delete_objects(NanoGLContext* c, int32_t count, const uint32_t* names,
+                       NanoGLObjectKind kind, DeleteFn del) {
+    if (!c || count < 0 || (count > 0 && !names) || !del) return 0;
+    if (count == 0) return 1;
+    std::vector<GLuint> native(static_cast<size_t>(count), 0);
+    for (int32_t i = 0; i < count; ++i) {
+        if (names[i] == 0) continue;
+        if (nanogl_object_resolve(c, kind, names[i],
+                                  &native[static_cast<size_t>(i)]) != 1) return 0;
+    }
+    del(count, native.data());
+    for (int32_t i = 0; i < count; ++i)
+        if (names[i] != 0) nanogl_object_delete(c, kind, names[i]);
+    nanogl_context_invalidate_state(c);
+    return 1;
+}
+
+int32_t register_created(NanoGLContext* c, NanoGLObjectKind kind, GLuint native) {
+    if (!c || native == 0) return 0;
+    uint32_t frontend = 0;
+    if (nanogl_object_register(c, kind, native, &frontend) != 1) return 0;
+    return static_cast<int32_t>(frontend);
+}
+}
+
+extern "C" int32_t nanogl_gles_gen_buffers(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) {
+    if (!valid(g) || !g->GenBuffers) return 0;
+    return generate_objects(c, n, out, NANOGL_OBJECT_BUFFER, g->GenBuffers);
+}
+extern "C" int32_t nanogl_gles_delete_buffers(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) {
+    if (!valid(g) || !g->DeleteBuffers) return 0;
+    return delete_objects(c, n, names, NANOGL_OBJECT_BUFFER, g->DeleteBuffers);
+}
+extern "C" int32_t nanogl_gles_gen_textures(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) {
+    if (!valid(g) || !g->GenTextures) return 0;
+    return generate_objects(c, n, out, NANOGL_OBJECT_TEXTURE, g->GenTextures);
+}
+extern "C" int32_t nanogl_gles_delete_textures(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) {
+    if (!valid(g) || !g->DeleteTextures) return 0;
+    return delete_objects(c, n, names, NANOGL_OBJECT_TEXTURE, g->DeleteTextures);
+}
+extern "C" int32_t nanogl_gles_create_shader(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t type) {
+    if (!c || !valid(g) || !g->CreateShader) return 0;
+    const GLuint native = g->CreateShader(type);
+    const int32_t frontend = register_created(c, NANOGL_OBJECT_SHADER, native);
+    if (frontend == 0 && native && g->DeleteShader) g->DeleteShader(native);
+    return frontend;
+}
+extern "C" int32_t nanogl_gles_delete_shader(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t name) {
+    uint32_t native = 0;
+    if (!c || !valid(g) || !g->DeleteShader ||
+        nanogl_object_resolve(c, NANOGL_OBJECT_SHADER, name, &native) != 1) return 0;
+    g->DeleteShader(native);
+    nanogl_object_delete(c, NANOGL_OBJECT_SHADER, name);
+    return 1;
+}
+extern "C" int32_t nanogl_gles_create_program(
+    NanoGLContext* c, const NanoGLGLESDispatch* g) {
+    if (!c || !valid(g) || !g->CreateProgram) return 0;
+    const GLuint native = g->CreateProgram();
+    const int32_t frontend = register_created(c, NANOGL_OBJECT_PROGRAM, native);
+    if (frontend == 0 && native && g->DeleteProgram) g->DeleteProgram(native);
+    return frontend;
+}
+extern "C" int32_t nanogl_gles_delete_program(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t name) {
+    uint32_t native = 0;
+    if (!c || !valid(g) || !g->DeleteProgram ||
+        nanogl_object_resolve(c, NANOGL_OBJECT_PROGRAM, name, &native) != 1) return 0;
+    g->DeleteProgram(native);
+    nanogl_object_delete(c, NANOGL_OBJECT_PROGRAM, name);
+    nanogl_context_invalidate_state(c);
+    return 1;
+}
+
+#define NANOGL_DEFINE_OBJECT_GROUP(label, kind, gen_member, delete_member) \
+extern "C" int32_t nanogl_gles_gen_##label(NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) { \
+    if (!valid(g) || !g->gen_member) return 0; \
+    return generate_objects(c, n, out, kind, g->gen_member); \
+} \
+extern "C" int32_t nanogl_gles_delete_##label(NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) { \
+    if (!valid(g) || !g->delete_member) return 0; \
+    return delete_objects(c, n, names, kind, g->delete_member); \
+}
+NANOGL_DEFINE_OBJECT_GROUP(vertex_arrays, NANOGL_OBJECT_VERTEX_ARRAY, GenVertexArrays, DeleteVertexArrays)
+NANOGL_DEFINE_OBJECT_GROUP(framebuffers, NANOGL_OBJECT_FRAMEBUFFER, GenFramebuffers, DeleteFramebuffers)
+NANOGL_DEFINE_OBJECT_GROUP(renderbuffers, NANOGL_OBJECT_RENDERBUFFER, GenRenderbuffers, DeleteRenderbuffers)
+#undef NANOGL_DEFINE_OBJECT_GROUP
