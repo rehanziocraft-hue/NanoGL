@@ -4,7 +4,7 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-#define NANOGL_GLES_DISPATCH_ABI_VERSION 5u
+#define NANOGL_GLES_DISPATCH_ABI_VERSION 6u
 #define NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE (1u << 0)
 #define NANOGL_GLES_DISPATCH_CAP_BUFFER_OBJECTS (1u << 1)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURES (1u << 2)
@@ -16,6 +16,7 @@ extern "C" {
 #define NANOGL_GLES_DISPATCH_CAP_VERTEX_ARRAYS (1u << 8)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURE_SUBIMAGE (1u << 9)
 #define NANOGL_GLES_DISPATCH_CAP_MIPMAP (1u << 10)
+#define NANOGL_GLES_DISPATCH_CAP_INSTANCED_DRAW (1u << 11)
 typedef struct NanoGLGLESDispatch {
  uint32_t struct_size, abi_version, capabilities;
  const GLubyte* (GL_APIENTRYP GetString)(GLenum);
@@ -79,6 +80,9 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP FramebufferRenderbuffer)(GLenum, GLenum, GLenum, GLuint);
  GLenum (GL_APIENTRYP CheckFramebufferStatus)(GLenum);
  void (GL_APIENTRYP RenderbufferStorage)(GLenum, GLenum, GLsizei, GLsizei);
+ void (GL_APIENTRYP DrawArraysInstanced)(GLenum, GLint, GLsizei, GLsizei);
+ void (GL_APIENTRYP DrawElementsInstanced)(GLenum, GLsizei, GLenum, const void*, GLsizei);
+ void (GL_APIENTRYP VertexAttribDivisor)(GLuint, GLuint);
 } NanoGLGLESDispatch;
 /* Call only with the launcher's EGL context current on this thread.
  * On failure, out_dispatch is unchanged. Optional groups have NULL pointers
