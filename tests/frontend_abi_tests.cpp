@@ -17,6 +17,18 @@ int main() {
     assert(nanogl_state_bind_renderbuffer(context, 3) == 1);
     assert(nanogl_state_active_texture(context, 4) == -1);
     assert(nanogl_state_viewport(context, 0, 0, -1, 10) == -1);
+    assert(nanogl_context_get_error(context) == 0);
+    assert(nanogl_context_record_error(context, 0x0500u) == 1);
+    assert(nanogl_context_record_error(context, 0x0500u) == 0);
+    assert(nanogl_context_record_error(context, 0x0501u) == 1);
+    assert(nanogl_context_record_error(context, 0x0504u) == -1);
+    assert(nanogl_context_get_error(context) == 0x0500u);
+    assert(nanogl_context_record_error(context, 0x0500u) == 1);
+    assert(nanogl_context_get_error(context) == 0x0501u);
+    assert(nanogl_context_get_error(context) == 0x0500u);
+    assert(nanogl_context_record_error(context, 0x0502u) == 1);
+    nanogl_context_clear_errors(context);
+    assert(nanogl_context_get_error(context) == 0);
 
     int32_t cross_thread_result = 0;
     std::thread wrong_thread([&] {
