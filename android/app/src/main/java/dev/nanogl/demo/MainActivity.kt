@@ -136,9 +136,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun updateStatus(fps: Double? = null) {
-        val rate = fps?.let { "\\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
+        val rate = fps?.let { "\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
         runOnUiThread {
-            status.text = "${deviceInfo}\\nNanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
+            status.text = "${deviceInfo}\nNanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
         }
     }
 
