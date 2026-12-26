@@ -154,10 +154,10 @@ extern "C" int32_t nanogl_gles_blend_func(
 
 
 namespace {
-template <typename GenFn>
+template <typename GenFn, typename DeleteFn>
 int32_t generate_objects(NanoGLContext* c, int32_t count, uint32_t* output,
-                         NanoGLObjectKind kind, GenFn gen) {
-    if (!c || count < 0 || (count > 0 && !output) || !gen) return 0;
+                         NanoGLObjectKind kind, GenFn gen, DeleteFn del) {
+    if (!c || count < 0 || (count > 0 && !output) || !gen || !del) return 0;
     if (count == 0) return 1;
     std::vector<GLuint> native(static_cast<size_t>(count), 0);
     gen(count, native.data());
@@ -169,6 +169,7 @@ int32_t generate_objects(NanoGLContext* c, int32_t count, uint32_t* output,
             for (int32_t j = 0; j < i; ++j)
                 if (virtual_names[static_cast<size_t>(j)] != 0)
                     nanogl_object_delete(c, kind, virtual_names[static_cast<size_t>(j)]);
+            del(count, native.data());
             return 0;
         }
     }
@@ -262,7 +263,7 @@ extern "C" int32_t nanogl_gles_delete_program(
 #define NANOGL_DEFINE_OBJECT_GROUP(label, kind, gen_member, delete_member) \
 extern "C" int32_t nanogl_gles_gen_##label(NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, uint32_t* out) { \
     if (!valid(g) || !g->gen_member) return 0; \
-    return generate_objects(c, n, out, kind, g->gen_member); \
+    return generate_objects(c, n, out, kind, g->gen_member, g->delete_member); \
 } \
 extern "C" int32_t nanogl_gles_delete_##label(NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t n, const uint32_t* names) { \
     if (!valid(g) || !g->delete_member) return 0; \
