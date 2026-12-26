@@ -12,7 +12,7 @@ The object lifecycle adapters now cover:
 - Vertex arrays, framebuffers and renderbuffers: generate, register, resolve on bind, delete and unregister.
 - Context loss: invalidate cached state and all registered virtual names.
 
-If registry allocation fails after the native driver generated a group of objects, the adapter unregisters any partial mappings and asks GLES to delete the generated native objects. Batch deletion validates every nonzero virtual name before deleting any native object, avoiding partial deletion on an invalid input name.
+If registry allocation fails after the native driver generated a group of objects, the adapter unregisters any partial mappings and asks GLES to delete the generated native objects. Batch deletion validates every nonzero virtual name before deleting any native object, avoiding partial deletion on an invalid input name. Object-generation and deletion batches are capped at 4096 entries per call to prevent unbounded temporary allocations from malformed callers. Deleting shader or program name zero is treated as a successful no-op, matching OpenGL semantics.
 
 ## Remaining compatibility work
 
