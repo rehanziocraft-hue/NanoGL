@@ -6,6 +6,8 @@ on:
     paths:
       - 'android/**'
       - 'include/**'
+      - 'src/**'
+      - 'tests/**'
       - 'rust-core/**'
       - '.github/workflows/nanogl-rust-android.yml'
   pull_request:
@@ -42,6 +44,12 @@ jobs:
 
       - name: Test NanoGL Rust core
         run: cargo test --manifest-path rust-core/Cargo.toml
+
+      - name: Build and test native compatibility core
+        run: |
+          cmake -S . -B build -DNANOGL_BUILD_TESTS=ON
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
 
       - name: Set up Rust Android targets
         uses: dtolnay/rust-toolchain@stable
