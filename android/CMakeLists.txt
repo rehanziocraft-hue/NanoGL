@@ -50,7 +50,7 @@ target_include_directories(nanogl_runtime PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../i
 target_link_libraries(nanogl_runtime PRIVATE EGL GLESv3 android log dl)
 target_compile_options(nanogl_runtime PRIVATE -Wall -Wextra -Wpedantic)
 
-# Versioned native GLES function table (dispatch ABI v5) for compatibility-layer consumers.
+# Versioned native GLES function table (dispatch ABI v6) for compatibility-layer consumers.
 add_library(nanogl_gles_dispatch SHARED app/src/main/cpp/nanogl_gles_dispatch.cpp)
 target_compile_features(nanogl_gles_dispatch PRIVATE cxx_std_17)
 target_include_directories(nanogl_gles_dispatch PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
