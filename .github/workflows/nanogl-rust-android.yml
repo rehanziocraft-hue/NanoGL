@@ -92,17 +92,21 @@ jobs:
             PREVIEW_SO="$TMP_DIR/libnanogl_android-$ABI.so"
             RUNTIME_SO="$TMP_DIR/libnanogl_runtime-$ABI.so"
             DISPATCH_SO="$TMP_DIR/libnanogl_gles_dispatch-$ABI.so"
+            SHADER_SO="$TMP_DIR/libnanogl_shader_compat-$ABI.so"
             unzip -p "$APK" "lib/$ABI/libnanogl_android.so" > "$PREVIEW_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_runtime.so" > "$RUNTIME_SO"
             test -s "$PREVIEW_SO"
             test -s "$RUNTIME_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_gles_dispatch.so" > "$DISPATCH_SO"
             test -s "$DISPATCH_SO"
+            unzip -p "$APK" "lib/$ABI/libnanogl_shader_compat.so" > "$SHADER_SO"
+            test -s "$SHADER_SO"
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_get_proc_address'
             readelf -Ws "$DISPATCH_SO" | grep -q 'nanogl_gles_dispatch_load'
+            readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_prepare_es300'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
