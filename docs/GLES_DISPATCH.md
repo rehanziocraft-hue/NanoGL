@@ -4,9 +4,9 @@ This versioned table collects native OpenGL ES function pointers for the EGL
 context already made current by a launcher. Load it on the context-owning
 thread.
 
-## ABI v4
+## ABI v6
 
-ABI v4 adds object lifecycle entrypoints for vertex arrays, framebuffers and
+ABI v4 added object lifecycle entrypoints for vertex arrays, framebuffers and
 renderbuffers, including OES fallbacks for vertex-array generation, binding and
 deletion. It retains shader/program diagnostics, buffer updates and deletion,
 texture creation/deletion and parameters, vertex attributes, common uniforms,
@@ -17,8 +17,7 @@ optional at load time. A capability bit is set only when every function in its
 group is available. Consumers must check both the capability bit and pointer
 before calling a function. The caller must initialize `struct_size` to
 `sizeof(NanoGLGLESDispatch)`. On failure, the caller's table remains unchanged.
-Consumers must check the exact ABI version and structure size before using the
-table; ABI v4 is not binary-compatible with earlier layouts.
+ABI v5 added explicit texture sub-image, mipmap, and framebuffer dispatch groups with OES fallbacks. ABI v6 adds GLES3 instanced draw and vertex attribute divisor entrypoints plus an instanced-draw capability bit. Consumers must check the exact ABI version and structure size before using the table; ABI v6 is not binary-compatible with earlier layouts.
 
 ## Frontend object names
 
