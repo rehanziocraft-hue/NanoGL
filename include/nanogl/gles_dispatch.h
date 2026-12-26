@@ -12,6 +12,10 @@ extern "C" {
 #define NANOGL_GLES_DISPATCH_CAP_UNIFORMS (1u << 4)
 #define NANOGL_GLES_DISPATCH_CAP_INDEXED_DRAW (1u << 5)
 #define NANOGL_GLES_DISPATCH_CAP_BLEND_SCISSOR (1u << 6)
+#define NANOGL_GLES_DISPATCH_CAP_FRAMEBUFFER (1u << 7)
+#define NANOGL_GLES_DISPATCH_CAP_VERTEX_ARRAYS (1u << 8)
+#define NANOGL_GLES_DISPATCH_CAP_TEXTURE_SUBIMAGE (1u << 9)
+#define NANOGL_GLES_DISPATCH_CAP_MIPMAP (1u << 10)
 typedef struct NanoGLGLESDispatch {
  uint32_t struct_size, abi_version, capabilities;
  const GLubyte* (GL_APIENTRYP GetString)(GLenum);
