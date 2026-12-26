@@ -10,13 +10,19 @@ bool valid(const NanoGLGLESDispatch* g) {
 }
 bool resolve_buffer(NanoGLContext* c, uint32_t name, GLuint* native) {
     if (!c || !native || name == 0) return false;
-    return nanogl_object_resolve(c, NANOGL_OBJECT_BUFFER, name,
-                                 reinterpret_cast<uint32_t*>(native)) == 1;
+    uint32_t backend = 0;
+    if (nanogl_object_resolve(c, NANOGL_OBJECT_BUFFER, name, &backend) != 1)
+        return false;
+    *native = static_cast<GLuint>(backend);
+    return true;
 }
 bool resolve_texture(NanoGLContext* c, uint32_t name, GLuint* native) {
     if (!c || !native || name == 0) return false;
-    return nanogl_object_resolve(c, NANOGL_OBJECT_TEXTURE, name,
-                                 reinterpret_cast<uint32_t*>(native)) == 1;
+    uint32_t backend = 0;
+    if (nanogl_object_resolve(c, NANOGL_OBJECT_TEXTURE, name, &backend) != 1)
+        return false;
+    *native = static_cast<GLuint>(backend);
+    return true;
 }
 bool buffer_target(GLenum target) {
     return target == GL_ARRAY_BUFFER || target == GL_ELEMENT_ARRAY_BUFFER;
@@ -25,9 +31,7 @@ bool bind_texture(NanoGLContext* c, const NanoGLGLESDispatch* g,
                   uint32_t unit, uint32_t name, GLuint* native) {
     if (!valid(g) || !g->ActiveTexture || !g->BindTexture ||
         !resolve_texture(c, name, native) || unit > 255) return false;
-    g->ActiveTexture(GL_TEXTURE0 + unit);
-    g->BindTexture(GL_TEXTURE_2D, *native);
-    return true;
+    return nanogl_gles_bind_texture_2d(c, g, unit, name) >= 0;
 }
 }
 
@@ -39,7 +43,7 @@ extern "C" int32_t nanogl_gles_buffer_data(
         size < 0 || static_cast<uint64_t>(size) >
             static_cast<uint64_t>(std::numeric_limits<GLsizeiptr>::max()) ||
         !resolve_buffer(c, buffer, &native)) return 0;
-    g->BindBuffer(target, native);
+    if (nanogl_gles_bind_buffer(c, g, target, buffer) < 0) return 0;
     g->BufferData(target, static_cast<GLsizeiptr>(size), data, usage);
     return 1;
 }
@@ -55,7 +59,7 @@ extern "C" int32_t nanogl_gles_buffer_sub_data(
         static_cast<uint64_t>(size) >
             static_cast<uint64_t>(std::numeric_limits<GLsizeiptr>::max()) ||
         !resolve_buffer(c, buffer, &native)) return 0;
-    g->BindBuffer(target, native);
+    if (nanogl_gles_bind_buffer(c, g, target, buffer) < 0) return 0;
     g->BufferSubData(target, static_cast<GLintptr>(offset),
                      static_cast<GLsizeiptr>(size), data);
     return 1;
