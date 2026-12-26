@@ -87,11 +87,19 @@ jobs:
           set -euo pipefail
           APK="$(find android/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
           test -n "$APK"
+          TMP_DIR="$(mktemp -d)"
           for ABI in arm64-v8a armeabi-v7a; do
-            unzip -Z1 "$APK" | grep -q "lib/$ABI/libnanogl_android.so"
-            unzip -Z1 "$APK" | grep -q "lib/$ABI/libnanogl_runtime.so"
+            PREVIEW_SO="$TMP_DIR/libnanogl_android-$ABI.so"
+            RUNTIME_SO="$TMP_DIR/libnanogl_runtime-$ABI.so"
+            unzip -p "$APK" "lib/$ABI/libnanogl_android.so" > "$PREVIEW_SO"
+            unzip -p "$APK" "lib/$ABI/libnanogl_runtime.so" > "$RUNTIME_SO"
+            test -s "$PREVIEW_SO"
+            test -s "$RUNTIME_SO"
+            readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
+            readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
+            readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
           done
-          echo "Verified preview and runtime bridge libraries for ARM64 and ARM32."
+          echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
       - name: Upload NanoGL Rust debug APK
         uses: actions/upload-artifact@v4
