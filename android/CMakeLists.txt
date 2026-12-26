@@ -58,7 +58,7 @@ target_link_libraries(nanogl_gles_dispatch PRIVATE nanogl_runtime EGL GLESv3)
 target_compile_options(nanogl_gles_dispatch PRIVATE -Wall -Wextra -Wpedantic)
 
 # Conservative GLSL ES 3.00 preamble adapter; not a full desktop GLSL translator.
-add_library(nanogl_shader_compat SHARED ../src/shader_compat.cpp)
+add_library(nanogl_shader_compat SHARED ../src/shader_compat.cpp app/src/main/cpp/nanogl_shader_compile.cpp)
 target_compile_features(nanogl_shader_compat PRIVATE cxx_std_17)
 target_include_directories(nanogl_shader_compat PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
 target_compile_options(nanogl_shader_compat PRIVATE -Wall -Wextra -Wpedantic)
