@@ -3,6 +3,7 @@
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 
+#include <dlfcn.h>
 #include <cstdlib>
 #include <cstring>
 
@@ -11,8 +12,6 @@ namespace {
 bool parse_gles_version(const char* version, int32_t* major, int32_t* minor) {
     if (version == nullptr || major == nullptr || minor == nullptr) return false;
 
-    // GLES version strings commonly look like:
-    // "OpenGL ES 3.2 ..." or "OpenGL ES-CM 1.1 ...".
     const char* cursor = std::strstr(version, "OpenGL ES");
     if (cursor != nullptr) {
         cursor += std::strlen("OpenGL ES");
@@ -67,7 +66,9 @@ extern "C" int32_t nanogl_runtime_attach_current_context(NanoGLRuntimeInfo* out_
     NanoGLRuntimeInfo info{};
     info.struct_size = sizeof(NanoGLRuntimeInfo);
     info.abi_version = NANOGL_RUNTIME_ABI_VERSION;
-    info.capabilities = NANOGL_RUNTIME_CAP_GLES | NANOGL_RUNTIME_CAP_EGL_CONTEXT_ATTACH;
+    info.capabilities = NANOGL_RUNTIME_CAP_GLES |
+                        NANOGL_RUNTIME_CAP_EGL_CONTEXT_ATTACH |
+                        NANOGL_RUNTIME_CAP_GL_PROC_RESOLVER;
     if (!parse_gles_version(reinterpret_cast<const char*>(version),
                             &info.gl_major, &info.gl_minor)) return 0;
 
@@ -80,5 +81,17 @@ extern "C" int32_t nanogl_runtime_attach_current_context(NanoGLRuntimeInfo* out_
 
 extern "C" void nanogl_runtime_detach(void) {
     // The host owns EGL. NanoGL must never unbind or destroy the host context.
-    // This ABI revision does not install hooks or retain EGL objects.
+}
+
+extern "C" void* nanogl_runtime_get_proc_address(const char* name) {
+    if (name == nullptr || name[0] == '\0') return nullptr;
+
+    // EGL is the preferred resolver for extension and driver entry points.
+    const auto egl_proc = eglGetProcAddress(name);
+    if (egl_proc != nullptr) return reinterpret_cast<void*>(egl_proc);
+
+    // Core GLES exports are also available from the system GLES library.
+    static void* gles_library = dlopen("libGLESv2.so", RTLD_NOW | RTLD_LOCAL);
+    if (gles_library == nullptr) return nullptr;
+    return dlsym(gles_library, name);
 }
