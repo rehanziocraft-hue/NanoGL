@@ -2,6 +2,7 @@
 #include "nanogl/gl_state.h"
 #include "nanogl/object_registry.h"
 #include <new>
+#include <array>
 #include <thread>
 
 struct NanoGLContext {
@@ -10,6 +11,10 @@ struct NanoGLContext {
     nanogl::GLState state;
     nanogl::ObjectRegistry objects;
     const std::thread::id owner;
+    std::array<bool, 5> error_pending{{false, false, false, false, false}};
+    std::array<uint32_t, 5> error_queue{{0, 0, 0, 0, 0}};
+    uint32_t error_head{0};
+    uint32_t error_count{0};
 };
 
 namespace {
@@ -42,7 +47,51 @@ extern "C" void nanogl_context_on_context_lost(NanoGLContext* context) {
     if (valid(context)) {
         context->state.invalidate();
         context->objects.clear_context();
+        context->error_pending.fill(false);
+        context->error_head = 0;
+        context->error_count = 0;
     }
+}
+namespace {
+int error_index(uint32_t error) {
+    switch (error) {
+        case 0x0500u: return 0;
+        case 0x0501u: return 1;
+        case 0x0502u: return 2;
+        case 0x0505u: return 3;
+        case 0x0506u: return 4;
+        default: return -1;
+    }
+}
+}
+extern "C" int32_t nanogl_context_record_error(NanoGLContext* context, uint32_t error) {
+    if (!valid(context)) return -1;
+    const int index = error_index(error);
+    if (index < 0) return -1;
+    if (context->error_pending[static_cast<size_t>(index)]) return 0;
+    if (context->error_count >= context->error_queue.size()) return 0;
+    const uint32_t tail = (context->error_head + context->error_count) %
+                          static_cast<uint32_t>(context->error_queue.size());
+    context->error_queue[tail] = error;
+    context->error_pending[static_cast<size_t>(index)] = true;
+    ++context->error_count;
+    return 1;
+}
+extern "C" uint32_t nanogl_context_get_error(NanoGLContext* context) {
+    if (!valid(context) || context->error_count == 0) return 0;
+    const uint32_t error = context->error_queue[context->error_head];
+    context->error_head = (context->error_head + 1u) %
+                          static_cast<uint32_t>(context->error_queue.size());
+    --context->error_count;
+    const int index = error_index(error);
+    if (index >= 0) context->error_pending[static_cast<size_t>(index)] = false;
+    return error;
+}
+extern "C" void nanogl_context_clear_errors(NanoGLContext* context) {
+    if (!valid(context)) return;
+    context->error_pending.fill(false);
+    context->error_head = 0;
+    context->error_count = 0;
 }
 
 #define STATE_CALL(function, expression) \
