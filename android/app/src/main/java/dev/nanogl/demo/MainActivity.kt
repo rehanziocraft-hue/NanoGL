@@ -29,13 +29,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val running = AtomicBoolean(false)
     private var renderThread: Thread? = null
     @Volatile private var renderScale = 0.75f
-    @Volatile private var deviceInfo = "NanoGL - waiting for surface"
-    private val mobileGluesLoaded: Boolean = try {
-        System.loadLibrary("mobileglues")
-        true
-    } catch (_: UnsatisfiedLinkError) {
-        false
-    }
+    @Volatile private var deviceInfo = "NanoGL Rust - waiting for surface"
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
@@ -74,8 +68,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         val header = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         header.addView(label("N A N O G L", 12f, 0xFF54E7F2.toInt(), true))
-        header.addView(label("Native Renderer Test", 25f, Color.WHITE, true))
-        header.addView(label("MobileGlues core + NanoGL Rust Core", 12f, 0xFF9CB5C9.toInt()))
+        header.addView(label("NanoGL Rust Renderer", 25f, Color.WHITE, true))
+        header.addView(label("Independent Rust Core • Android GLES", 12f, 0xFF9CB5C9.toInt()))
         root.addView(header, LinearLayout.LayoutParams(-1, dp(76)))
 
         val statusPanel = LinearLayout(this).apply {
@@ -83,7 +77,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             background = panel()
             setPadding(dp(14), dp(10), dp(14), dp(10))
         }
-        status = label("Checking native libraries…", 12f, 0xFFE5F7FF.toInt())
+        status = label("Checking NanoGL Rust Core…", 12f, 0xFFE5F7FF.toInt())
         statusPanel.addView(label("NATIVE STATUS", 10f, 0xFF55DFE9.toInt(), true))
         statusPanel.addView(status)
         root.addView(statusPanel, LinearLayout.LayoutParams(-1, dp(96)).apply {
@@ -126,7 +120,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         surface.holder.addCallback(this)
         previewPanel.addView(surface, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(previewPanel, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(label("CORE PACKAGE TEST • NOT YET A MINECRAFT RUNTIME", 9f,
+        root.addView(label("NANOGL RUST CORE TEST • NOT YET A MINECRAFT RUNTIME", 9f,
             0xFF6F8DA5.toInt()).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, 0)
@@ -142,10 +136,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun updateStatus(fps: Double? = null) {
-        val mg = if (mobileGluesLoaded) "MobileGlues: loaded" else "MobileGlues: NOT loaded"
-        val rate = fps?.let { "\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
+        val rate = fps?.let { "\\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
         runOnUiThread {
-            status.text = "${deviceInfo}\n$mg • NanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
+            status.text = "${deviceInfo}\\nNanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
         }
     }
 
@@ -175,7 +168,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 }
             }
             running.set(false)
-        }.apply { name = "NanoGL-Render-Test"; start() }
+        }.apply { name = "NanoGL-Rust-Render-Test"; start() }
     }
 
     override fun surfaceCreated(holder: SurfaceHolder) {
@@ -191,7 +184,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         renderThread?.join(1000)
         renderThread = null
         nativeStop()
-        deviceInfo = "NanoGL - surface stopped"
+        deviceInfo = "NanoGL Rust - surface stopped"
         updateStatus()
     }
 
