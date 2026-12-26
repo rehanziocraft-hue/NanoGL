@@ -1,14 +1,25 @@
-# NanoGL GLES dispatch foundation
+# NanoGL GLES dispatch table
 
-The nanogl_gles_dispatch_load function builds a versioned function table for a small GLES 2.0 baseline using the host's current EGL context and runtime procedure resolver.
+This versioned table collects native OpenGL ES function pointers for the EGL
+context already made current by a launcher. Load it on the context-owning
+thread.
 
-## Contract
+## ABI v2
 
-- Call only on a thread where the launcher's GLES context is current.
-- Initialize struct_size to sizeof(NanoGLGLESDispatch) before calling.
-- A failed load leaves the caller's output unchanged.
-- The table contains native GLES entry points. It does not implement desktop OpenGL, LWJGL's complete native surface, shader translation, missing desktop features, or Minecraft compatibility.
-- Function pointers are context/driver-specific. Reload after context recreation; do not cache across unrelated EGL contexts.
-- The host retains EGL ownership. NanoGL does not make, unbind, or destroy the host context.
+ABI v2 adds shader/program diagnostics, buffer updates and deletion, texture
+creation/deletion and parameters, vertex attributes, common uniforms, indexed
+drawing, and basic blend/scissor state functions.
 
-This is a loader foundation for the future compatibility layer, not a launcher-installable renderer yet.
+The loader requires only a minimal query/clear path. Other functions are
+optional at load time. A capability bit is set only when every function in its
+group is available. Consumers must check both the capability bit and pointer
+before calling a function. The caller must initialize struct_size to
+sizeof(NanoGLGLESDispatch). On failure, the caller's table remains unchanged.
+
+## Limitations
+
+This is a native GLES dispatch table, not a desktop OpenGL implementation.
+It does not provide desktop GL entry points, GL state emulation, GLSL desktop
+to ES translation, extension emulation, framebuffer compatibility, or an
+LWJGL/Minecraft runtime contract. Successful loading does not mean Minecraft
+can launch. Those remain separate compatibility-layer milestones.
