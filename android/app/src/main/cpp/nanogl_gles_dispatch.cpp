@@ -49,12 +49,16 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
  LOAD(DisableVertexAttribArray,"glDisableVertexAttribArray");
- LOAD(TexSubImage2D,"glTexSubImage2D"); LOAD(GenerateMipmap,"glGenerateMipmap");
- LOAD(FramebufferTexture2D,"glFramebufferTexture2D"); LOAD(FramebufferRenderbuffer,"glFramebufferRenderbuffer");
- LOAD(CheckFramebufferStatus,"glCheckFramebufferStatus"); LOAD(RenderbufferStorage,"glRenderbufferStorage");
+ LOAD(TexSubImage2D,"glTexSubImage2D");
+ d.GenerateMipmap=resolve_alias<decltype(d.GenerateMipmap)>("glGenerateMipmap","glGenerateMipmapOES");
+ d.FramebufferTexture2D=resolve_alias<decltype(d.FramebufferTexture2D)>("glFramebufferTexture2D","glFramebufferTexture2DOES");
+ d.FramebufferRenderbuffer=resolve_alias<decltype(d.FramebufferRenderbuffer)>("glFramebufferRenderbuffer","glFramebufferRenderbufferOES");
+ d.CheckFramebufferStatus=resolve_alias<decltype(d.CheckFramebufferStatus)>("glCheckFramebufferStatus","glCheckFramebufferStatusOES");
+ d.RenderbufferStorage=resolve_alias<decltype(d.RenderbufferStorage)>("glRenderbufferStorage","glRenderbufferStorageOES");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
  d.BindVertexArray=resolve_alias<decltype(d.BindVertexArray)>("glBindVertexArray","glBindVertexArrayOES");
- LOAD(BindFramebuffer,"glBindFramebuffer"); LOAD(BindRenderbuffer,"glBindRenderbuffer");
+ d.BindFramebuffer=resolve_alias<decltype(d.BindFramebuffer)>("glBindFramebuffer","glBindFramebufferOES");
+ d.BindRenderbuffer=resolve_alias<decltype(d.BindRenderbuffer)>("glBindRenderbuffer","glBindRenderbufferOES");
  d.GenVertexArrays=resolve_alias<decltype(d.GenVertexArrays)>("glGenVertexArrays","glGenVertexArraysOES");
  d.DeleteVertexArrays=resolve_alias<decltype(d.DeleteVertexArrays)>("glDeleteVertexArrays","glDeleteVertexArraysOES");
  d.GenFramebuffers=resolve_alias<decltype(d.GenFramebuffers)>("glGenFramebuffers","glGenFramebuffersOES");
@@ -68,7 +72,15 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  if (textures_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_TEXTURES;
  if (vertex_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_VERTEX_INPUT;
  if (uniforms_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_UNIFORMS;
- if (d.DrawElements) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_INDEXED_DRAW;
+ if (d.DrawArrays && d.DrawElements) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_INDEXED_DRAW;
+ if (d.BindVertexArray && d.GenVertexArrays && d.DeleteVertexArrays)
+  d.capabilities |= NANOGL_GLES_DISPATCH_CAP_VERTEX_ARRAYS;
+ if (d.TexSubImage2D) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_TEXTURE_SUBIMAGE;
+ if (d.GenerateMipmap) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_MIPMAP;
+ if (d.BindFramebuffer && d.BindRenderbuffer && d.FramebufferTexture2D &&
+     d.FramebufferRenderbuffer && d.CheckFramebufferStatus && d.RenderbufferStorage &&
+     d.GenFramebuffers && d.DeleteFramebuffers && d.GenRenderbuffers && d.DeleteRenderbuffers)
+  d.capabilities |= NANOGL_GLES_DISPATCH_CAP_FRAMEBUFFER;
  if (d.Enable && d.Disable && d.BlendFunc && d.Scissor) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_BLEND_SCISSOR;
  *out=d; return 1;
 }
