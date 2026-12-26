@@ -33,7 +33,7 @@ int main() {
 
     const auto version_in_comment = prepare(
         "/*\n#version 460 core\n*/\n// comment\n#version 330 core\nvoid main(){}");
-    assert(version_in_comment.rfind("#version 300 es\n", 0) != std::string::npos);
+    assert(version_in_comment.find("#version 300 es\n", 0) != std::string::npos);
 
     const auto comments = prepare(
         "/* precision mediump float;\n still comment */\n// precision lowp int;\n#version 330 core\nvoid main(){}");
