@@ -4,13 +4,16 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-#define NANOGL_GLES_DISPATCH_ABI_VERSION 1u
+#define NANOGL_GLES_DISPATCH_ABI_VERSION 2u
 #define NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE (1u << 0)
 #define NANOGL_GLES_DISPATCH_CAP_BUFFER_OBJECTS (1u << 1)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURES (1u << 2)
-#define NANOGL_GLES_DISPATCH_CAP_DRAW (1u << 3)
+#define NANOGL_GLES_DISPATCH_CAP_VERTEX_INPUT (1u << 3)
+#define NANOGL_GLES_DISPATCH_CAP_UNIFORMS (1u << 4)
+#define NANOGL_GLES_DISPATCH_CAP_INDEXED_DRAW (1u << 5)
+#define NANOGL_GLES_DISPATCH_CAP_BLEND_SCISSOR (1u << 6)
 typedef struct NanoGLGLESDispatch {
- uint32_t struct_size; uint32_t abi_version; uint32_t capabilities;
+ uint32_t struct_size, abi_version, capabilities;
  const GLubyte* (GL_APIENTRYP GetString)(GLenum);
  void (GL_APIENTRYP GetIntegerv)(GLenum, GLint*);
  GLenum (GL_APIENTRYP GetError)(void);
@@ -21,20 +24,45 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP ShaderSource)(GLuint, GLsizei, const GLchar* const*, const GLint*);
  void (GL_APIENTRYP CompileShader)(GLuint);
  void (GL_APIENTRYP GetShaderiv)(GLuint, GLenum, GLint*);
+ void (GL_APIENTRYP GetShaderInfoLog)(GLuint, GLsizei, GLsizei*, GLchar*);
+ void (GL_APIENTRYP DeleteShader)(GLuint);
  GLuint (GL_APIENTRYP CreateProgram)(void);
  void (GL_APIENTRYP AttachShader)(GLuint, GLuint);
+ void (GL_APIENTRYP BindAttribLocation)(GLuint, GLuint, const GLchar*);
  void (GL_APIENTRYP LinkProgram)(GLuint);
+ void (GL_APIENTRYP GetProgramiv)(GLuint, GLenum, GLint*);
+ void (GL_APIENTRYP GetProgramInfoLog)(GLuint, GLsizei, GLsizei*, GLchar*);
  void (GL_APIENTRYP UseProgram)(GLuint);
- void (GL_APIENTRYP DeleteShader)(GLuint);
  void (GL_APIENTRYP DeleteProgram)(GLuint);
  void (GL_APIENTRYP GenBuffers)(GLsizei, GLuint*);
  void (GL_APIENTRYP BindBuffer)(GLenum, GLuint);
  void (GL_APIENTRYP BufferData)(GLenum, GLsizeiptr, const void*, GLenum);
+ void (GL_APIENTRYP BufferSubData)(GLenum, GLintptr, GLsizeiptr, const void*);
+ void (GL_APIENTRYP DeleteBuffers)(GLsizei, const GLuint*);
+ void (GL_APIENTRYP GenTextures)(GLsizei, GLuint*);
  void (GL_APIENTRYP ActiveTexture)(GLenum);
  void (GL_APIENTRYP BindTexture)(GLenum, GLuint);
+ void (GL_APIENTRYP TexParameteri)(GLenum, GLenum, GLint);
  void (GL_APIENTRYP TexImage2D)(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
+ void (GL_APIENTRYP DeleteTextures)(GLsizei, const GLuint*);
+ void (GL_APIENTRYP PixelStorei)(GLenum, GLint);
+ GLint (GL_APIENTRYP GetAttribLocation)(GLuint, const GLchar*);
+ void (GL_APIENTRYP EnableVertexAttribArray)(GLuint);
+ void (GL_APIENTRYP VertexAttribPointer)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
+ GLint (GL_APIENTRYP GetUniformLocation)(GLuint, const GLchar*);
+ void (GL_APIENTRYP Uniform1i)(GLint, GLint);
+ void (GL_APIENTRYP Uniform1f)(GLint, GLfloat);
+ void (GL_APIENTRYP UniformMatrix4fv)(GLint, GLsizei, GLboolean, const GLfloat*);
  void (GL_APIENTRYP DrawArrays)(GLenum, GLint, GLsizei);
+ void (GL_APIENTRYP DrawElements)(GLenum, GLsizei, GLenum, const void*);
+ void (GL_APIENTRYP Enable)(GLenum);
+ void (GL_APIENTRYP Disable)(GLenum);
+ void (GL_APIENTRYP BlendFunc)(GLenum, GLenum);
+ void (GL_APIENTRYP Scissor)(GLint, GLint, GLsizei, GLsizei);
 } NanoGLGLESDispatch;
+/* Call only with the launcher's EGL context current on this thread.
+ * On failure, out_dispatch is unchanged. Optional groups have NULL pointers
+ * and a cleared capability bit when the driver does not expose every member. */
 int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out_dispatch);
 #if defined(__cplusplus)
 }
