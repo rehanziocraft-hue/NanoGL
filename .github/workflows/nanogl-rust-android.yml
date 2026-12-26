@@ -106,6 +106,7 @@ jobs:
             DISPATCH_SO="$TMP_DIR/libnanogl_gles_dispatch-$ABI.so"
             SHADER_SO="$TMP_DIR/libnanogl_shader_compat-$ABI.so"
             FRONTEND_SO="$TMP_DIR/libnanogl_frontend-$ABI.so"
+            ADAPTER_SO="$TMP_DIR/libnanogl_launcher_adapter-$ABI.so"
             unzip -p "$APK" "lib/$ABI/libnanogl_android.so" > "$PREVIEW_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_runtime.so" > "$RUNTIME_SO"
             test -s "$PREVIEW_SO"
@@ -116,6 +117,11 @@ jobs:
             test -s "$SHADER_SO"
             unzip -p "$APK" "lib/$ABI/libnanogl_frontend.so" > "$FRONTEND_SO"
             test -s "$FRONTEND_SO"
+            unzip -p "$APK" "lib/$ABI/libnanogl_launcher_adapter.so" > "$ADAPTER_SO"
+            test -s "$ADAPTER_SO"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_adapter_abi_version"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_attach"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_detach"
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
