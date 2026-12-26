@@ -179,19 +179,20 @@ Java_dev_nanogl_demo_MainActivity_nativeSetAdaptive(JNIEnv*, jobject, jboolean e
     nanogl_core_set_adaptive(enabled == JNI_TRUE);
 }
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
+extern "C" JNIEXPORT jboolean JNICALL
+Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv*, jobject) {
     const auto frameStart = std::chrono::steady_clock::now();
     if (displayHandle == EGL_NO_DISPLAY ||
         !eglMakeCurrent(displayHandle,surfaceHandle,surfaceHandle,contextHandle))
-        return env->NewStringUTF("ERROR - EGL context unavailable");
+        return JNI_FALSE;
     EGLint width=0,height=0;
     eglQuerySurface(displayHandle,surfaceHandle,EGL_WIDTH,&width);
     eglQuerySurface(displayHandle,surfaceHandle,EGL_HEIGHT,&height);
     const int scaledWidth=std::max(1,static_cast<int>(std::lround(width*renderScale.load(std::memory_order_relaxed))));
     const int scaledHeight=std::max(1,static_cast<int>(std::lround(height*renderScale.load(std::memory_order_relaxed))));
     if (!ensureRenderTarget(scaledWidth,scaledHeight))
-        return env->NewStringUTF("ERROR - render target unavailable");
+        eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        return JNI_FALSE;
 
     glBindFramebuffer(GL_FRAMEBUFFER,renderFramebuffer);
     glViewport(0,0,scaledWidth,scaledHeight);
@@ -216,7 +217,7 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
         const EGLint error = eglGetError();
         eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         LOGE("eglSwapBuffers failed: 0x%x", error);
-        return env->NewStringUTF("ERROR - eglSwapBuffers failed");
+        return JNI_FALSE;
     }
     // Release the context between frames so lifecycle cleanup can safely run
     // on the UI thread after the render loop has stopped.
@@ -226,7 +227,7 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv* env, jobject) {
     const auto safeFrameNs = static_cast<uint64_t>(std::max<int64_t>(0, frameNs));
     nanogl_core_record_frame(safeFrameNs);
     renderScale.store(nanogl_core_adaptive_update(safeFrameNs, 60), std::memory_order_relaxed);
-    return env->NewStringUTF("NanoGL GLES3 + Rust Core preview");
+    return JNI_TRUE;
 }
 
 extern "C" JNIEXPORT void JNICALL
