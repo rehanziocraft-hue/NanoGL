@@ -157,7 +157,7 @@ namespace {
 template <typename GenFn, typename DeleteFn>
 int32_t generate_objects(NanoGLContext* c, int32_t count, uint32_t* output,
                          NanoGLObjectKind kind, GenFn gen, DeleteFn del) {
-    if (!c || count < 0 || (count > 0 && !output) || !gen || !del) return 0;
+    if (!c || count < 0 || count > 4096 || (count > 0 && !output) || !gen || !del) return 0;
     if (count == 0) return 1;
     std::vector<GLuint> native(static_cast<size_t>(count), 0);
     gen(count, native.data());
@@ -181,7 +181,7 @@ int32_t generate_objects(NanoGLContext* c, int32_t count, uint32_t* output,
 template <typename DeleteFn>
 int32_t delete_objects(NanoGLContext* c, int32_t count, const uint32_t* names,
                        NanoGLObjectKind kind, DeleteFn del) {
-    if (!c || count < 0 || (count > 0 && !names) || !del) return 0;
+    if (!c || count < 0 || count > 4096 || (count > 0 && !names) || !del) return 0;
     if (count == 0) return 1;
     std::vector<GLuint> native(static_cast<size_t>(count), 0);
     for (int32_t i = 0; i < count; ++i) {
@@ -234,9 +234,10 @@ extern "C" int32_t nanogl_gles_create_shader(
 }
 extern "C" int32_t nanogl_gles_delete_shader(
     NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t name) {
+    if (!c || !valid(g) || !g->DeleteShader) return 0;
+    if (name == 0) return 1; // OpenGL deletion of name zero is a no-op.
     uint32_t native = 0;
-    if (!c || !valid(g) || !g->DeleteShader ||
-        nanogl_object_resolve(c, NANOGL_OBJECT_SHADER, name, &native) != 1) return 0;
+    if (nanogl_object_resolve(c, NANOGL_OBJECT_SHADER, name, &native) != 1) return 0;
     g->DeleteShader(native);
     nanogl_object_delete(c, NANOGL_OBJECT_SHADER, name);
     return 1;
@@ -251,9 +252,10 @@ extern "C" int32_t nanogl_gles_create_program(
 }
 extern "C" int32_t nanogl_gles_delete_program(
     NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t name) {
+    if (!c || !valid(g) || !g->DeleteProgram) return 0;
+    if (name == 0) return 1; // OpenGL deletion of name zero is a no-op.
     uint32_t native = 0;
-    if (!c || !valid(g) || !g->DeleteProgram ||
-        nanogl_object_resolve(c, NANOGL_OBJECT_PROGRAM, name, &native) != 1) return 0;
+    if (nanogl_object_resolve(c, NANOGL_OBJECT_PROGRAM, name, &native) != 1) return 0;
     g->DeleteProgram(native);
     nanogl_object_delete(c, NANOGL_OBJECT_PROGRAM, name);
     nanogl_context_invalidate_state(c);
