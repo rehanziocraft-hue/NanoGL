@@ -43,9 +43,9 @@ target_include_directories(nanogl_android PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../
 target_link_libraries(nanogl_android PRIVATE nanogl_rust_core EGL GLESv3 android log)
 target_compile_options(nanogl_android PRIVATE -Wall -Wextra -Wpedantic)
 
-# Runtime bridge is packaged separately from the preview JNI library.
+# Host-context bridge and GLES symbol resolver. The host retains EGL ownership.
 add_library(nanogl_runtime SHARED app/src/main/cpp/nanogl_runtime.cpp)
 target_compile_features(nanogl_runtime PRIVATE cxx_std_17)
 target_include_directories(nanogl_runtime PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
-target_link_libraries(nanogl_runtime PRIVATE EGL GLESv3 android log)
+target_link_libraries(nanogl_runtime PRIVATE EGL GLESv3 android log dl)
 target_compile_options(nanogl_runtime PRIVATE -Wall -Wextra -Wpedantic)
