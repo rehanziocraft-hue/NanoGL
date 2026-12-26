@@ -1,6 +1,8 @@
 #pragma once
 #include "nanogl/frontend_abi.h"
 #include "nanogl/gles_dispatch.h"
+#include "nanogl/shader_compat.h"
+#include <stddef.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
