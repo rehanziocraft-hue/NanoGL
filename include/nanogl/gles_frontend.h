@@ -38,6 +38,16 @@ int32_t nanogl_gles_buffer_data(NanoGLContext*, const NanoGLGLESDispatch*, uint3
 int32_t nanogl_gles_buffer_sub_data(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t target, uint32_t buffer, int64_t offset, int64_t size, const void* data);
 int32_t nanogl_gles_texture_parameter_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit, uint32_t texture, uint32_t pname, int32_t value);
 int32_t nanogl_gles_texture_image_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit, uint32_t texture, int32_t level, int32_t internal_format, int32_t width, int32_t height, int32_t border, uint32_t format, uint32_t type, const void* pixels);
+int32_t nanogl_gles_texture_sub_image_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit, uint32_t texture, int32_t level, int32_t x, int32_t y, int32_t width, int32_t height, uint32_t format, uint32_t type, const void* pixels);
+int32_t nanogl_gles_generate_mipmap_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit, uint32_t texture);
+int32_t nanogl_gles_vertex_attrib_array(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t index, int32_t enabled);
+int32_t nanogl_gles_vertex_attrib_pointer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t index, int32_t size, uint32_t type, int32_t normalized, int32_t stride, uint32_t array_buffer, uint64_t offset);
+int32_t nanogl_gles_draw_arrays(const NanoGLGLESDispatch*, uint32_t mode, int32_t first, int32_t count);
+int32_t nanogl_gles_draw_elements(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset);
+int32_t nanogl_gles_framebuffer_texture_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t framebuffer, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level);
+int32_t nanogl_gles_framebuffer_renderbuffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t framebuffer, uint32_t attachment, uint32_t renderbuffer);
+uint32_t nanogl_gles_check_framebuffer_status(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t framebuffer);
+int32_t nanogl_gles_renderbuffer_storage(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t renderbuffer, uint32_t internal_format, int32_t width, int32_t height);
 int32_t nanogl_gles_shader_source(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t shader, NanoGLShaderStage stage, const char* source, size_t source_size);
 int32_t nanogl_gles_compile_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t shader, char* info_log, size_t* inout_info_log_size);
 int32_t nanogl_gles_attach_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, uint32_t shader);
