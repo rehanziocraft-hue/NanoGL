@@ -71,3 +71,19 @@ The discovery metadata is now known, but the runtime library and plugin APK rema
 - Legacy plugin scanner: https://github.com/ItsVynzzzz/AmberLauncher/blob/main/app/src/main/java/com/israadev/nuxlauncher/core/renderer/NuxRendererPluginManager.kt
 - V2 plugin scanner/parser: https://github.com/ItsVynzzzz/AmberLauncher/blob/main/app/src/main/java/com/israadev/nuxlauncher/core/renderer/v2/NuxRendererV2Manager.kt
 - V2 config model: https://github.com/ItsVynzzzz/AmberLauncher/blob/main/app/src/main/java/com/israadev/nuxlauncher/core/renderer/v2/RendererV2Models.kt
+
+
+## New NanoGL host-session bridge
+
+The repository now contains `nanogl_launcher_adapter` ABI v1
+(`include/nanogl/launcher_adapter.h`). It can attach to an EGL context that
+the host has already made current, verify GLES 3.0+, load the dispatch table,
+and create NanoGL's context-scoped frontend state. It enforces same-thread
+session access and leaves EGL ownership with the launcher.
+
+This is useful groundwork for an eventual AmberLauncher adapter, but it is
+**not** the V2 renderer plugin itself. It does not provide desktop GL symbols
+or a working `rendererGLPath`, so no `fclPlugin_V2` metadata is published.
+The remaining launcher-specific work is to implement the desktop GL ABI,
+match the launcher's renderer initialization/shutdown callbacks, package a
+separate plugin APK, and validate an actual Minecraft process.
