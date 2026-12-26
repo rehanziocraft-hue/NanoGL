@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: nanogl-rust-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   ANDROID_NDK_VERSION: 27.2.12479018
@@ -133,6 +133,9 @@ jobs:
             readelf -Ws "$SHADER_SO" | grep -q 'nanogl_shader_compile_es300'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_frontend_abi_version'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_on_context_lost'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_record_error'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_get_error'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_clear_errors'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_object_register'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_viewport'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_context_create'
