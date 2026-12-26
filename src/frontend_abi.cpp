@@ -2,29 +2,113 @@
 #include "nanogl/gl_state.h"
 #include "nanogl/object_registry.h"
 #include <new>
-struct NanoGLContext{explicit NanoGLContext(uint32_t n):state(n){}nanogl::GLState state;nanogl::ObjectRegistry objects;};
-namespace{bool valid(const NanoGLContext*c){return c!=nullptr;}bool kind_ok(NanoGLObjectKind k){return k>=NANOGL_OBJECT_BUFFER&&k<=NANOGL_OBJECT_RENDERBUFFER;}nanogl::ObjectKind kind_of(NanoGLObjectKind k){return static_cast<nanogl::ObjectKind>(static_cast<uint8_t>(k));}int32_t changed(bool v){return v?1:0;}}
-extern "C" uint32_t nanogl_frontend_abi_version(){return NANOGL_FRONTEND_ABI_VERSION;}
-extern "C" NanoGLContext* nanogl_context_create(uint32_t n){try{return new(std::nothrow)NanoGLContext(n);}catch(...){return nullptr;}}
-extern "C" void nanogl_context_destroy(NanoGLContext*c){delete c;}
-extern "C" void nanogl_context_invalidate_state(NanoGLContext*c){if(valid(c))c->state.invalidate();}
-extern "C" void nanogl_context_on_context_lost(NanoGLContext*c){if(valid(c)){c->state.invalidate();c->objects.clear_context();}}
-#define STATE_CALL(fn,expr) extern "C" int32_t fn(NanoGLContext*c,uint32_t v){return valid(c)?changed(expr):-1;}
-STATE_CALL(nanogl_state_use_program,c->state.set_program(v))
-STATE_CALL(nanogl_state_bind_vertex_array,c->state.set_vertex_array(v))
-STATE_CALL(nanogl_state_bind_framebuffer,c->state.set_framebuffer(v))
-STATE_CALL(nanogl_state_bind_renderbuffer,c->state.set_renderbuffer(v))
-STATE_CALL(nanogl_state_bind_array_buffer,c->state.set_array_buffer(v))
-STATE_CALL(nanogl_state_bind_element_array_buffer,c->state.set_element_array_buffer(v))
-extern "C" int32_t nanogl_state_active_texture(NanoGLContext*c,uint32_t v){return !valid(c)||v>=c->state.texture_unit_count()?-1:changed(c->state.set_active_texture(v));}
+#include <thread>
+
+struct NanoGLContext {
+    explicit NanoGLContext(uint32_t units)
+        : state(units), owner(std::this_thread::get_id()) {}
+    nanogl::GLState state;
+    nanogl::ObjectRegistry objects;
+    const std::thread::id owner;
+};
+
+namespace {
+bool valid(const NanoGLContext* context) {
+    return context != nullptr && context->owner == std::this_thread::get_id();
+}
+bool kind_ok(NanoGLObjectKind kind) {
+    return kind >= NANOGL_OBJECT_BUFFER && kind <= NANOGL_OBJECT_RENDERBUFFER;
+}
+nanogl::ObjectKind kind_of(NanoGLObjectKind kind) {
+    return static_cast<nanogl::ObjectKind>(static_cast<uint8_t>(kind));
+}
+int32_t changed(bool value) { return value ? 1 : 0; }
+}
+
+extern "C" uint32_t nanogl_frontend_abi_version() {
+    return NANOGL_FRONTEND_ABI_VERSION;
+}
+extern "C" NanoGLContext* nanogl_context_create(uint32_t units) {
+    try { return new (std::nothrow) NanoGLContext(units); }
+    catch (...) { return nullptr; }
+}
+extern "C" void nanogl_context_destroy(NanoGLContext* context) {
+    if (valid(context)) delete context;
+}
+extern "C" void nanogl_context_invalidate_state(NanoGLContext* context) {
+    if (valid(context)) context->state.invalidate();
+}
+extern "C" void nanogl_context_on_context_lost(NanoGLContext* context) {
+    if (valid(context)) {
+        context->state.invalidate();
+        context->objects.clear_context();
+    }
+}
+
+#define STATE_CALL(function, expression) \
+extern "C" int32_t function(NanoGLContext* context, uint32_t value) { \
+    return valid(context) ? changed(expression) : -1; \
+}
+STATE_CALL(nanogl_state_use_program, context->state.set_program(value))
+STATE_CALL(nanogl_state_bind_vertex_array, context->state.set_vertex_array(value))
+STATE_CALL(nanogl_state_bind_framebuffer, context->state.set_framebuffer(value))
+STATE_CALL(nanogl_state_bind_renderbuffer, context->state.set_renderbuffer(value))
+STATE_CALL(nanogl_state_bind_array_buffer, context->state.set_array_buffer(value))
+STATE_CALL(nanogl_state_bind_element_array_buffer, context->state.set_element_array_buffer(value))
 #undef STATE_CALL
-extern "C" int32_t nanogl_state_bind_texture(NanoGLContext*c,uint32_t u,uint32_t t){return !valid(c)||u>=c->state.texture_unit_count()?-1:changed(c->state.set_texture_binding(u,t));}
-extern "C" int32_t nanogl_state_viewport(NanoGLContext*c,int32_t x,int32_t y,int32_t w,int32_t h){return !valid(c)||w<0||h<0?-1:changed(c->state.set_viewport({x,y,w,h}));}
-extern "C" int32_t nanogl_state_scissor(NanoGLContext*c,int32_t x,int32_t y,int32_t w,int32_t h){return !valid(c)||w<0||h<0?-1:changed(c->state.set_scissor({x,y,w,h}));}
-extern "C" int32_t nanogl_state_blend_enabled(NanoGLContext*c,int32_t v){return !valid(c)||(v!=0&&v!=1)?-1:changed(c->state.set_blend_enabled(v!=0));}
-extern "C" int32_t nanogl_state_depth_test(NanoGLContext*c,int32_t v){return !valid(c)||(v!=0&&v!=1)?-1:changed(c->state.set_depth_test(v!=0));}
-extern "C" int32_t nanogl_state_cull_face(NanoGLContext*c,int32_t v){return !valid(c)||(v!=0&&v!=1)?-1:changed(c->state.set_cull_face(v!=0));}
-extern "C" int32_t nanogl_state_blend_factors(NanoGLContext*c,uint32_t a,uint32_t b,uint32_t d,uint32_t e){return valid(c)?changed(c->state.set_blend_factors(a,b,d,e)):-1;}
-extern "C" int32_t nanogl_object_register(NanoGLContext*c,NanoGLObjectKind k,uint32_t b,uint32_t*out){if(!valid(c)||!out||!kind_ok(k)||!b)return 0;auto h=c->objects.insert(kind_of(k),b);if(!h)return 0;*out=h.virtual_name;return 1;}
-extern "C" int32_t nanogl_object_resolve(NanoGLContext*c,NanoGLObjectKind k,uint32_t n,uint32_t*out){if(!valid(c)||!out||!kind_ok(k)||!n)return 0;return c->objects.resolve({kind_of(k),n,c->objects.context_generation()},out)?1:0;}
-extern "C" int32_t nanogl_object_delete(NanoGLContext*c,NanoGLObjectKind k,uint32_t n){if(!valid(c)||!kind_ok(k)||!n)return 0;return c->objects.erase({kind_of(k),n,c->objects.context_generation()})?1:0;}
+
+extern "C" int32_t nanogl_state_active_texture(NanoGLContext* context, uint32_t unit) {
+    return !valid(context) || unit >= context->state.texture_unit_count()
+        ? -1 : changed(context->state.set_active_texture(unit));
+}
+extern "C" int32_t nanogl_state_bind_texture(NanoGLContext* context, uint32_t unit, uint32_t texture) {
+    return !valid(context) || unit >= context->state.texture_unit_count()
+        ? -1 : changed(context->state.set_texture_binding(unit, texture));
+}
+extern "C" int32_t nanogl_state_viewport(NanoGLContext* context, int32_t x, int32_t y, int32_t width, int32_t height) {
+    return !valid(context) || width < 0 || height < 0
+        ? -1 : changed(context->state.set_viewport({x, y, width, height}));
+}
+extern "C" int32_t nanogl_state_scissor(NanoGLContext* context, int32_t x, int32_t y, int32_t width, int32_t height) {
+    return !valid(context) || width < 0 || height < 0
+        ? -1 : changed(context->state.set_scissor({x, y, width, height}));
+}
+extern "C" int32_t nanogl_state_blend_enabled(NanoGLContext* context, int32_t enabled) {
+    return !valid(context) || (enabled != 0 && enabled != 1)
+        ? -1 : changed(context->state.set_blend_enabled(enabled != 0));
+}
+extern "C" int32_t nanogl_state_depth_test(NanoGLContext* context, int32_t enabled) {
+    return !valid(context) || (enabled != 0 && enabled != 1)
+        ? -1 : changed(context->state.set_depth_test(enabled != 0));
+}
+extern "C" int32_t nanogl_state_cull_face(NanoGLContext* context, int32_t enabled) {
+    return !valid(context) || (enabled != 0 && enabled != 1)
+        ? -1 : changed(context->state.set_cull_face(enabled != 0));
+}
+extern "C" int32_t nanogl_state_blend_factors(
+    NanoGLContext* context, uint32_t src_rgb, uint32_t dst_rgb,
+    uint32_t src_alpha, uint32_t dst_alpha) {
+    return valid(context)
+        ? changed(context->state.set_blend_factors(src_rgb, dst_rgb, src_alpha, dst_alpha))
+        : -1;
+}
+extern "C" int32_t nanogl_object_register(
+    NanoGLContext* context, NanoGLObjectKind kind, uint32_t backend, uint32_t* output) {
+    if (!valid(context) || !output || !kind_ok(kind) || backend == 0) return 0;
+    const auto handle = context->objects.insert(kind_of(kind), backend);
+    if (!handle) return 0;
+    *output = handle.virtual_name;
+    return 1;
+}
+extern "C" int32_t nanogl_object_resolve(
+    NanoGLContext* context, NanoGLObjectKind kind, uint32_t name, uint32_t* output) {
+    if (!valid(context) || !output || !kind_ok(kind) || name == 0) return 0;
+    return context->objects.resolve(
+        {kind_of(kind), name, context->objects.context_generation()}, output) ? 1 : 0;
+}
+extern "C" int32_t nanogl_object_delete(
+    NanoGLContext* context, NanoGLObjectKind kind, uint32_t name) {
+    if (!valid(context) || !kind_ok(kind) || name == 0) return 0;
+    return context->objects.erase(
+        {kind_of(kind), name, context->objects.context_generation()}) ? 1 : 0;
+}
