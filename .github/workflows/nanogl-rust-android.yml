@@ -46,7 +46,7 @@ jobs:
             --output /tmp/nanogl-source.tar.gz
           tar -xzf /tmp/nanogl-source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
           echo "Testing exact commit: $GITHUB_SHA"
-          echo "Launcher adapter ABI: v1"
+          echo "Launcher adapter ABI: v2"
 
       - name: Test NanoGL Rust core
         run: cargo test --manifest-path rust-core/Cargo.toml
@@ -124,6 +124,10 @@ jobs:
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_adapter_abi_version"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_attach"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_detach"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_validate"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_context_lost"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_rebind_current_context"
+            readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_get_proc_address"
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_abi_version'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_attach_current_context'
             readelf -Ws "$RUNTIME_SO" | grep -q 'nanogl_runtime_detach'
