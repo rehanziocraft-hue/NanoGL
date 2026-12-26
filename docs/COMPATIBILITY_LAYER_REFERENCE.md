@@ -76,3 +76,6 @@ through the dispatch table when finished.
 This still does not translate desktop-only GLSL constructs, create/link
 programs, emulate desktop OpenGL state, or validate a Minecraft shader pack.
 The caller must ensure the correct EGL context is current on the same thread.
+
+
+The portable `nanogl_shader_prepare_es300` API is now separated from the Android-only `nanogl_shader_compile_es300` helper. This keeps the root CMake unit-test target independent of Android GLES headers. The Android helper consumes the host-provided dispatch table and is built into the Android shader compatibility library. It compiles on the current GLES context and returns the driver log; it is not a desktop GLSL translator.
