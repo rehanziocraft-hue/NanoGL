@@ -26,7 +26,7 @@ int main() {
     assert(!registry.resolve(texture, &native));
 
     const auto recreated = registry.insert(nanogl::ObjectKind::Buffer, 9);
-    assert(recreated);
+    assert(recreated);\n    assert(recreated.virtual_name != texture.virtual_name);
     assert(registry.resolve(recreated, &native) && native == 9);
     assert(!registry.resolve({}, &native));
     assert(!registry.resolve(recreated, nullptr));
