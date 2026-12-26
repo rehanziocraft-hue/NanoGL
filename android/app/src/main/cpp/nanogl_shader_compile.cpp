@@ -1,4 +1,4 @@
-#include "nanogl/shader_compat.h"
+#include "nanogl/gles_shader_compile.h"
 #include "nanogl/gles_dispatch.h"
 #include <string>
 #include <vector>
