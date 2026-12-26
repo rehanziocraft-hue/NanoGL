@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(NanoGL VERSION 0.1.0 LANGUAGES CXX)
 
+find_package(Threads REQUIRED)
+
 option(NANOGL_BUILD_TESTS "Build NanoGL tests" ON)
 
 add_library(nanogl STATIC
@@ -18,6 +20,7 @@ target_include_directories(nanogl
         $<INSTALL_INTERFACE:include>
 )
 target_compile_features(nanogl PUBLIC cxx_std_17)
+target_link_libraries(nanogl PUBLIC Threads::Threads)
 set_target_properties(nanogl PROPERTIES
     CXX_EXTENSIONS OFF
     POSITION_INDEPENDENT_CODE ON
