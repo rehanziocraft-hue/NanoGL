@@ -7,6 +7,7 @@ add_library(nanogl STATIC
     src/renderer.cpp
     src/shader_compat.cpp
     src/object_registry.cpp
+    src/gl_state.cpp
 )
 add_library(NanoGL::NanoGL ALIAS nanogl)
 
@@ -40,4 +41,8 @@ if(NANOGL_BUILD_TESTS)
     add_executable(nanogl_object_registry_tests tests/object_registry_tests.cpp)
     target_link_libraries(nanogl_object_registry_tests PRIVATE NanoGL::NanoGL)
     add_test(NAME nanogl_object_registry_tests COMMAND nanogl_object_registry_tests)
+
+    add_executable(nanogl_gl_state_tests tests/gl_state_tests.cpp)
+    target_link_libraries(nanogl_gl_state_tests PRIVATE NanoGL::NanoGL)
+    add_test(NAME nanogl_gl_state_tests COMMAND nanogl_gl_state_tests)
 endif()
