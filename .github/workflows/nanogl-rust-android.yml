@@ -42,9 +42,10 @@ jobs:
       - name: Download NanoGL source snapshot
         run: |
           curl --fail --location --retry 3 \
-            https://github.com/rehanziocraft-hue/NanoGL/archive/refs/heads/integration/mobilegl-hybrid-foundation.tar.gz \
+            https://github.com/rehanziocraft-hue/NanoGL/archive/${GITHUB_SHA}.tar.gz \
             --output /tmp/nanogl-source.tar.gz
           tar -xzf /tmp/nanogl-source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
+          echo "Testing exact commit: $GITHUB_SHA"
 
       - name: Test NanoGL Rust core
         run: cargo test --manifest-path rust-core/Cargo.toml
