@@ -2,6 +2,8 @@
 
 #include <cassert>
 
+// Native regression coverage for the context-local GL state cache.
+
 int main() {
     nanogl::GLState state(4);
     assert(!state.valid());
