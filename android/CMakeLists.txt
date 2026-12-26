@@ -71,6 +71,8 @@ add_library(nanogl_frontend SHARED
     ../src/object_registry.cpp
     ../src/frontend_abi.cpp
     app/src/main/cpp/nanogl_gles_frontend.cpp
+    app/src/main/cpp/nanogl_gles_program.cpp
+    ../src/shader_compat.cpp
 )
 target_compile_features(nanogl_frontend PRIVATE cxx_std_17)
 target_include_directories(nanogl_frontend PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
