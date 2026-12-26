@@ -14,6 +14,9 @@ extern "C" NanoGLContext* nanogl_gles_context_create(const NanoGLGLESDispatch* g
  if (units<1 || units>256) return nullptr;
  return nanogl_context_create(static_cast<uint32_t>(units));
 }
+extern "C" int32_t nanogl_gles_bind_vertex_array(NanoGLContext*c,const NanoGLGLESDispatch*g,uint32_t v) { if(!c||!valid(g)||!g->BindVertexArray)return -1;const int32_t r=nanogl_state_bind_vertex_array(c,v);if(r>0)g->BindVertexArray(v);return r; }
+extern "C" int32_t nanogl_gles_bind_framebuffer(NanoGLContext*c,const NanoGLGLESDispatch*g,uint32_t v) { if(!c||!valid(g)||!g->BindFramebuffer)return -1;const int32_t r=nanogl_state_bind_framebuffer(c,v);if(r>0)g->BindFramebuffer(GL_FRAMEBUFFER,v);return r; }
+extern "C" int32_t nanogl_gles_bind_renderbuffer(NanoGLContext*c,const NanoGLGLESDispatch*g,uint32_t v) { if(!c||!valid(g)||!g->BindRenderbuffer)return -1;const int32_t r=nanogl_state_bind_renderbuffer(c,v);if(r>0)g->BindRenderbuffer(GL_RENDERBUFFER,v);return r; }
 extern "C" int32_t nanogl_gles_use_program(NanoGLContext*c,const NanoGLGLESDispatch*g,uint32_t p) {
  if(!c||!valid(g)||!g->UseProgram)return -1;
  const int32_t r=nanogl_state_use_program(c,p);if(r>0)g->UseProgram(p);return r;

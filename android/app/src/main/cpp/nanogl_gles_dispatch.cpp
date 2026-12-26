@@ -45,6 +45,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
+ LOAD(BindVertexArray,"glBindVertexArray"); LOAD(BindFramebuffer,"glBindFramebuffer"); LOAD(BindRenderbuffer,"glBindRenderbuffer");
 #undef LOAD
  if (!d.GetString || !d.GetIntegerv || !d.GetError || !d.Viewport || !d.ClearColor || !d.Clear) return 0;
  if (shader_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE;

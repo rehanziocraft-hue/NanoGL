@@ -10,6 +10,9 @@ extern "C" {
  * explicitly invalidate the cache after external GL calls. */
 NanoGLContext* nanogl_gles_context_create(const NanoGLGLESDispatch* gl);
 int32_t nanogl_gles_use_program(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_bind_vertex_array(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_bind_framebuffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_bind_renderbuffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
 int32_t nanogl_gles_bind_buffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t target, uint32_t buffer);
 int32_t nanogl_gles_active_texture(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit);
 int32_t nanogl_gles_bind_texture_2d(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t unit, uint32_t texture);

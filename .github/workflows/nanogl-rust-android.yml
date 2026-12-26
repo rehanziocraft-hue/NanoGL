@@ -129,6 +129,9 @@ jobs:
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_viewport'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_context_create'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_texture_2d'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_vertex_array'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_framebuffer'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_renderbuffer'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
