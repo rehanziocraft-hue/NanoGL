@@ -17,6 +17,17 @@ plugin. It is deliberately separate from launcher-specific discovery metadata.
 - The dispatch capability bitmask describes native GLES entrypoint groups; it
   does not claim desktop OpenGL or LWJGL compatibility.
 
+## Lifecycle additions (ABI v2)
+
+- `nanogl_launcher_session_validate` verifies that the exact EGL display,
+  context, and draw surface captured by the session are still current.
+- Call `nanogl_launcher_session_context_lost` when the host reports context loss.
+- Once the launcher makes a replacement GLES 3.x context current, call
+  `nanogl_launcher_session_rebind_current_context`. It builds a new dispatch
+  and frontend first, then swaps them into the session only on success.
+- `nanogl_launcher_session_get_proc_address` exposes native GLES symbol lookup
+  only while the captured context is current; it is not a desktop GL resolver.
+
 ## Current hard boundary
 
 This ABI does not export a desktop `gl* ` function table, does not translate
@@ -27,6 +38,6 @@ implemented and verified. Other launchers need separate adapters.
 
 ## Status
 
-ABI v1 is an integration foundation only. Minecraft runtime loading, game
+ABI v2 is an integration foundation only. Minecraft runtime loading, game
 rendering, shader-pack validation, context recreation, and launcher-specific
 plugin packaging remain unimplemented.
