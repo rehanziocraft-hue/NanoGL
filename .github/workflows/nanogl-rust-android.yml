@@ -141,6 +141,15 @@ jobs:
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_gen_vertex_arrays'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_gen_framebuffers'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_gen_renderbuffers'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_shader_source'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_compile_shader'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_attach_shader'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_attrib_location'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_link_program'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_get_uniform_location'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_uniform1i'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_uniform1f'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_uniform_matrix4fv'
           done
           echo "Verified ARM32/ARM64 libraries and exported NanoGL runtime ABI symbols."
 
