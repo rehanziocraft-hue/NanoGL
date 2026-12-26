@@ -56,7 +56,7 @@ extern "C" int32_t nanogl_gles_generate_mipmap_2d(
 extern "C" int32_t nanogl_gles_vertex_attrib_array(
     NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t index,
     int32_t enabled) {
-    if (!c || !valid(g) || (enabled != 0 && enabled != 1) ||
+    if (!c || !valid(g) || !g->GetIntegerv || (enabled != 0 && enabled != 1) ||
         (enabled ? !g->EnableVertexAttribArray : !g->DisableVertexAttribArray))
         return 0;
     GLint max_attributes = 0;
@@ -71,7 +71,7 @@ extern "C" int32_t nanogl_gles_vertex_attrib_pointer(
     NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t index,
     int32_t size, uint32_t type, int32_t normalized, int32_t stride,
     uint32_t array_buffer, uint64_t offset) {
-    if (!c || !valid(g) || !g->VertexAttribPointer ||
+    if (!c || !valid(g) || !g->GetIntegerv || !g->VertexAttribPointer ||
         (size < 1 || size > 4) || (normalized != 0 && normalized != 1) ||
         stride < 0 || offset > static_cast<uint64_t>(
             std::numeric_limits<uintptr_t>::max()) ||
