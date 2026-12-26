@@ -190,9 +190,10 @@ Java_dev_nanogl_demo_MainActivity_nativeDraw(JNIEnv*, jobject) {
     eglQuerySurface(displayHandle,surfaceHandle,EGL_HEIGHT,&height);
     const int scaledWidth=std::max(1,static_cast<int>(std::lround(width*renderScale.load(std::memory_order_relaxed))));
     const int scaledHeight=std::max(1,static_cast<int>(std::lround(height*renderScale.load(std::memory_order_relaxed))));
-    if (!ensureRenderTarget(scaledWidth,scaledHeight))
+    if (!ensureRenderTarget(scaledWidth,scaledHeight)) {
         eglMakeCurrent(displayHandle, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
         return JNI_FALSE;
+    }
 
     glBindFramebuffer(GL_FRAMEBUFFER,renderFramebuffer);
     glViewport(0,0,scaledWidth,scaledHeight);
