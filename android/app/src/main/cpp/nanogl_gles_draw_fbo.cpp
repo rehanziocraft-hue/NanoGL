@@ -159,3 +159,42 @@ extern "C" int32_t nanogl_gles_renderbuffer_storage(
     g->RenderbufferStorage(GL_RENDERBUFFER, internal_format, width, height);
     return 1;
 }
+
+extern "C" int32_t nanogl_gles_draw_arrays_instanced(
+    const NanoGLGLESDispatch* g, uint32_t mode, int32_t first,
+    int32_t count, int32_t instances) {
+    if (!valid(g) || !g->DrawArraysInstanced || first < 0 ||
+        count < 0 || instances < 0) return 0;
+    g->DrawArraysInstanced(mode, first, count, instances);
+    return 1;
+}
+
+extern "C" int32_t nanogl_gles_draw_elements_instanced(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t mode,
+    int32_t count, uint32_t type, uint32_t element_buffer,
+    uint64_t offset, int32_t instances) {
+    uint32_t alignment = 0;
+    if (!valid(g) || !g->DrawElementsInstanced || count < 0 ||
+        instances < 0 || element_buffer == 0 ||
+        !index_type(type, &alignment) || offset % alignment != 0 ||
+        offset > static_cast<uint64_t>(std::numeric_limits<uintptr_t>::max()) ||
+        nanogl_gles_bind_buffer(c, g, GL_ELEMENT_ARRAY_BUFFER,
+                                element_buffer) < 0) return 0;
+    const void* indices = reinterpret_cast<const void*>(
+        static_cast<uintptr_t>(offset));
+    g->DrawElementsInstanced(mode, count, type, indices, instances);
+    return 1;
+}
+
+extern "C" int32_t nanogl_gles_vertex_attrib_divisor(
+    NanoGLContext* c, const NanoGLGLESDispatch* g, uint32_t index,
+    uint32_t divisor) {
+    if (!c || !valid(g) || !g->GetIntegerv || !g->VertexAttribDivisor)
+        return 0;
+    GLint max_attributes = 0;
+    g->GetIntegerv(GL_MAX_VERTEX_ATTRIBS, &max_attributes);
+    if (max_attributes <= 0 || index >= static_cast<uint32_t>(max_attributes))
+        return 0;
+    g->VertexAttribDivisor(index, divisor);
+    return 1;
+}
