@@ -9,6 +9,21 @@ extern "C" {
  * context-owning render thread. Route state changes through this adapter or
  * explicitly invalidate the cache after external GL calls. */
 NanoGLContext* nanogl_gles_context_create(const NanoGLGLESDispatch* gl);
+/* Object lifecycle adapters return frontend virtual names, never backend IDs. */
+int32_t nanogl_gles_gen_buffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, uint32_t*);
+int32_t nanogl_gles_delete_buffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, const uint32_t*);
+int32_t nanogl_gles_gen_textures(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, uint32_t*);
+int32_t nanogl_gles_delete_textures(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, const uint32_t*);
+int32_t nanogl_gles_create_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_delete_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_create_program(NanoGLContext*, const NanoGLGLESDispatch*);
+int32_t nanogl_gles_delete_program(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
+int32_t nanogl_gles_gen_vertex_arrays(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, uint32_t*);
+int32_t nanogl_gles_gen_framebuffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, uint32_t*);
+int32_t nanogl_gles_gen_renderbuffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, uint32_t*);
+int32_t nanogl_gles_delete_vertex_arrays(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, const uint32_t*);
+int32_t nanogl_gles_delete_framebuffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, const uint32_t*);
+int32_t nanogl_gles_delete_renderbuffers(NanoGLContext*, const NanoGLGLESDispatch*, int32_t, const uint32_t*);
 int32_t nanogl_gles_use_program(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
 int32_t nanogl_gles_bind_vertex_array(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
 int32_t nanogl_gles_bind_framebuffer(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t);
