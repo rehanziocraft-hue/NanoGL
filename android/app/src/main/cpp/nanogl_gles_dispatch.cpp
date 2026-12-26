@@ -1,5 +1,6 @@
 #include "nanogl/gles_dispatch.h"
 #include "nanogl/runtime_abi.h"
+// Dispatch ABI v6: native GLES3 core entrypoints plus explicitly resolved OES fallbacks.
 namespace {
 template <typename T> T resolve(const char* name) {
  return reinterpret_cast<T>(nanogl_runtime_get_proc_address(name));
