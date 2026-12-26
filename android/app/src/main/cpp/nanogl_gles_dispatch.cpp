@@ -4,6 +4,10 @@ namespace {
 template <typename T> T resolve(const char* name) {
  return reinterpret_cast<T>(nanogl_runtime_get_proc_address(name));
 }
+template <typename T> T resolve_alias(const char* core, const char* extension) {
+ T value = resolve<T>(core);
+ return value ? value : resolve<T>(extension);
+}
 bool shader_ok(const NanoGLGLESDispatch& d) {
  return d.CreateShader && d.ShaderSource && d.CompileShader && d.GetShaderiv &&
  d.GetShaderInfoLog && d.DeleteShader && d.CreateProgram && d.AttachShader &&
@@ -46,6 +50,12 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
  LOAD(BindVertexArray,"glBindVertexArray"); LOAD(BindFramebuffer,"glBindFramebuffer"); LOAD(BindRenderbuffer,"glBindRenderbuffer");
+ d.GenVertexArrays=resolve_alias<decltype(d.GenVertexArrays)>("glGenVertexArrays","glGenVertexArraysOES");
+ d.DeleteVertexArrays=resolve_alias<decltype(d.DeleteVertexArrays)>("glDeleteVertexArrays","glDeleteVertexArraysOES");
+ d.GenFramebuffers=resolve_alias<decltype(d.GenFramebuffers)>("glGenFramebuffers","glGenFramebuffersOES");
+ d.DeleteFramebuffers=resolve_alias<decltype(d.DeleteFramebuffers)>("glDeleteFramebuffers","glDeleteFramebuffersOES");
+ d.GenRenderbuffers=resolve_alias<decltype(d.GenRenderbuffers)>("glGenRenderbuffers","glGenRenderbuffersOES");
+ d.DeleteRenderbuffers=resolve_alias<decltype(d.DeleteRenderbuffers)>("glDeleteRenderbuffers","glDeleteRenderbuffersOES");
 #undef LOAD
  if (!d.GetString || !d.GetIntegerv || !d.GetError || !d.Viewport || !d.ClearColor || !d.Clear) return 0;
  if (shader_ok(d)) d.capabilities |= NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE;
