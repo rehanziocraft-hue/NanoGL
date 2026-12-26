@@ -23,12 +23,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private external fun nativeStart(surface: Surface): String
     private external fun nativeDraw(): String
     private external fun nativeSetRenderScale(scale: Float)
+    private external fun nativeSetAdaptive(enabled: Boolean)
     private external fun nativeStop()
 
     private lateinit var status: TextView
     private val running = AtomicBoolean(false)
     private var renderThread: Thread? = null
     @Volatile private var renderScale = 0.75f
+    @Volatile private var adaptiveEnabled = true
     @Volatile private var deviceInfo = "NanoGL Rust - waiting for surface"
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -99,12 +101,26 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 isAllCaps = false
                 setOnClickListener {
                     renderScale = scale
+                    adaptiveEnabled = false
+                    nativeSetAdaptive(false)
                     nativeSetRenderScale(scale)
                     updateStatus()
                 }
             }
             controls.addView(button, LinearLayout.LayoutParams(dp(72), dp(44)))
         }
+        val autoButton = Button(this).apply {
+            text = "AUTO ON"
+            textSize = 11f
+            isAllCaps = false
+            setOnClickListener {
+                adaptiveEnabled = !adaptiveEnabled
+                nativeSetAdaptive(adaptiveEnabled)
+                text = if (adaptiveEnabled) "AUTO ON" else "AUTO OFF"
+                updateStatus()
+            }
+        }
+        controls.addView(autoButton, LinearLayout.LayoutParams(dp(76), dp(44)))
         root.addView(controls, LinearLayout.LayoutParams(-1, dp(60)).apply {
             bottomMargin = dp(10)
         })
@@ -128,6 +144,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
         setContentView(root)
         nativeSetRenderScale(renderScale)
+        nativeSetAdaptive(true)
         updateStatus()
         enter(header, 0)
         enter(statusPanel, 60)
@@ -138,7 +155,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun updateStatus(fps: Double? = null) {
         val rate = fps?.let { "\nPreview: ${String.format("%.1f", it)} FPS" } ?: ""
         runOnUiThread {
-            status.text = "${deviceInfo}\nNanoGL Rust Core • ${(renderScale * 100).toInt()}% scale$rate"
+            status.text = "${deviceInfo}\nNanoGL Rust Core • ${if (adaptiveEnabled) "Adaptive 60 FPS target" else "Manual ${(renderScale * 100).toInt()}% scale"}$rate"
         }
     }
 
