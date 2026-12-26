@@ -18,14 +18,15 @@ namespace {
 bool on_owner(const NanoGLLauncherSession* s) {
  return s && s->owner == std::this_thread::get_id();
 }
-bool build_context(NanoGLRuntimeInfo* info, NanoGLGLESDispatch* dispatch,
+NanoGLLauncherStatus build_context(NanoGLRuntimeInfo* info, NanoGLGLESDispatch* dispatch,
                    NanoGLContext** frontend) {
  info->struct_size = sizeof(*info);
- if (!nanogl_runtime_attach_current_context(info) || info->gl_major < 3) return false;
+ if (!nanogl_runtime_attach_current_context(info)) return NANOGL_LAUNCHER_NO_CURRENT_CONTEXT;
+ if (info->gl_major < 3) return NANOGL_LAUNCHER_GLES_TOO_OLD;
  dispatch->struct_size = sizeof(*dispatch);
- if (!nanogl_gles_dispatch_load(dispatch)) return false;
+ if (!nanogl_gles_dispatch_load(dispatch)) return NANOGL_LAUNCHER_DISPATCH_UNAVAILABLE;
  *frontend = nanogl_gles_context_create(dispatch);
- return *frontend != nullptr;
+ return *frontend ? NANOGL_LAUNCHER_OK : NANOGL_LAUNCHER_FRONTEND_UNAVAILABLE;
 }
 }
 extern "C" uint32_t nanogl_launcher_adapter_abi_version(void) {
@@ -76,7 +77,7 @@ extern "C" NanoGLLauncherStatus nanogl_launcher_session_rebind_current_context(N
  NanoGLRuntimeInfo info{};
  NanoGLGLESDispatch dispatch{};
  NanoGLContext* frontend = nullptr;
- if (!build_context(&info,&dispatch,&frontend)) return NANOGL_LAUNCHER_REBIND_FAILED;
+ const NanoGLLauncherStatus build_status = build_context(&info,&dispatch,&frontend);\n if (build_status != NANOGL_LAUNCHER_OK) return build_status;
  NanoGLContext* old = s->frontend;
  s->runtime=info; s->dispatch=dispatch; s->frontend=frontend;
  s->display=display; s->context=context; s->draw_surface=surface;
