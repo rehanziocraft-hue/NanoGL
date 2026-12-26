@@ -2,7 +2,7 @@
 
 #include <limits>
 
-namespace nanogl {
+namespace nanogl {\n\n// Names are frontend-owned and never expose backend GLES object IDs directly.
 
 ObjectHandle ObjectRegistry::insert(ObjectKind kind, std::uint32_t backend_name) {
     if (backend_name == 0) return {kind, 0, context_generation()};
