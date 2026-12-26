@@ -9,8 +9,9 @@
 - [ ] Add GPU-timed adaptive render scale, frame-time percentile telemetry, and thermal-aware policy.
 - [ ] Extract a reusable Android surface/context module from the preview.
 - [x] Define versioned host-context runtime ABI and GLES procedure-address resolver (bridge foundation only).
-- [x] Add a versioned GLES 2.0 dispatch-table loader for core shader, buffer, texture, and draw entry points (native GLES only).
-- [ ] Implement the Minecraft-facing OpenGL compatibility/translation ABI.
+- [x] Add a versioned GLES dispatch table with grouped capability reporting for shader/program, buffers, textures, vertex input, uniforms, and draw/state functions (native GLES only).
+- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI.
+- [ ] Implement desktop GLSL-to-GLES translation and shader validation.
 - [ ] Implement and validate OpenGL ES feature coverage against target Minecraft versions.
 - [ ] Add Vulkan backend after defining a real consumer/API contract.
 - [ ] Package verified ARM32/ARM64 runtime libraries and dependencies for launcher consumption.
