@@ -9,6 +9,9 @@ typedef enum NanoGLObjectKind{NANOGL_OBJECT_BUFFER=1,NANOGL_OBJECT_TEXTURE=2,NAN
 uint32_t nanogl_frontend_abi_version(void);
 NanoGLContext* nanogl_context_create(uint32_t);void nanogl_context_destroy(NanoGLContext*);
 void nanogl_context_invalidate_state(NanoGLContext*);void nanogl_context_on_context_lost(NanoGLContext*);
+int32_t nanogl_context_record_error(NanoGLContext*,uint32_t gl_error);
+uint32_t nanogl_context_get_error(NanoGLContext*);
+void nanogl_context_clear_errors(NanoGLContext*);
 int32_t nanogl_state_use_program(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_vertex_array(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_framebuffer(NanoGLContext*,uint32_t);
