@@ -13,12 +13,6 @@ struct Rect {
     }
 };
 
-struct BlendState {
-    bool enabled{false};
-    std::uint32_t src_rgb{1}, dst_rgb{0}, src_alpha{1}, dst_alpha{0};
-    std::uint32_t equation_rgb{0x8006}, equation_alpha{0x8006};
-};
-
 class GLState final {
 public:
     explicit GLState(std::uint32_t texture_units = 8);
@@ -44,23 +38,29 @@ public:
     std::uint32_t texture_binding(std::uint32_t unit) const noexcept;
     Rect viewport() const noexcept { return viewport_; }
     Rect scissor() const noexcept { return scissor_; }
-    bool blend_enabled() const noexcept { return blend_.enabled; }
+    bool blend_enabled() const noexcept { return blend_enabled_; }
     bool depth_test() const noexcept { return depth_test_; }
     bool cull_face() const noexcept { return cull_face_; }
-    bool valid() const noexcept { return valid_; }
+    bool valid() const noexcept;
 
 private:
-    std::uint32_t program_{0};
-    std::uint32_t array_buffer_{0};
-    std::uint32_t element_array_buffer_{0};
+    enum Known : std::uint32_t {
+        Program = 1u << 0, ArrayBuffer = 1u << 1, ElementBuffer = 1u << 2,
+        ActiveTexture = 1u << 3, Viewport = 1u << 4, Scissor = 1u << 5,
+        BlendEnabled = 1u << 6, DepthTest = 1u << 7, CullFace = 1u << 8,
+        BlendFactors = 1u << 9,
+    };
+    bool known(Known bit) const noexcept { return (known_mask_ & bit) != 0; }
+    void mark(Known bit) noexcept { known_mask_ |= bit; }
+
+    std::uint32_t known_mask_{0};
+    std::uint32_t program_{0}, array_buffer_{0}, element_array_buffer_{0};
     std::uint32_t active_texture_{0};
     std::vector<std::uint32_t> texture_bindings_;
-    Rect viewport_{};
-    Rect scissor_{};
-    BlendState blend_{};
-    bool depth_test_{false};
-    bool cull_face_{false};
-    bool valid_{false};
+    std::vector<bool> texture_known_;
+    Rect viewport_{}, scissor_{};
+    bool blend_enabled_{false}, depth_test_{false}, cull_face_{false};
+    std::array<std::uint32_t, 4> blend_factors_{{1, 0, 1, 0}};
 };
 
 } // namespace nanogl
