@@ -30,7 +30,7 @@ Keep launcher-specific discovery and packaging outside the NanoGL core. Each ada
 | Host | Current evidence | Status |
 |---|---|---|
 | TFN Launcher family | Existing project notes describe a NuxRendererPluginManager metadata convention (fclPlugin / zalithRendererPlugin, renderer, des, pojavEnv). | Metadata discovery is documented; runtime GL ABI is not implemented or verified. |
-| AmberLauncher | No verified renderer-plugin contract is present in this repository. | Requires source/API inspection and a test host. |
+| AmberLauncher (NUX/Zalith family) | Public source confirms legacy metadata and Renderer Plugin V2 via `fclPlugin_V2` string-resource JSON. | Discovery contract verified; NanoGL graphics runtime and game launch remain unimplemented. See `AMBERLAUNCHER_ADAPTER.md`. |
 | Other Android launchers | Contracts vary; no universal plugin standard is established. | Must be handled through individual adapters after discovery. |
 
 The TFN metadata convention must not be copied blindly to unrelated launchers.
