@@ -16,7 +16,7 @@ STATE_CALL(nanogl_state_bind_framebuffer,c->state.set_framebuffer(v))
 STATE_CALL(nanogl_state_bind_renderbuffer,c->state.set_renderbuffer(v))
 STATE_CALL(nanogl_state_bind_array_buffer,c->state.set_array_buffer(v))
 STATE_CALL(nanogl_state_bind_element_array_buffer,c->state.set_element_array_buffer(v))
-STATE_CALL(nanogl_state_active_texture,c->state.set_active_texture(v))
+extern "C" int32_t nanogl_state_active_texture(NanoGLContext*c,uint32_t v){return !valid(c)||v>=c->state.texture_unit_count()?-1:changed(c->state.set_active_texture(v));}
 #undef STATE_CALL
 extern "C" int32_t nanogl_state_bind_texture(NanoGLContext*c,uint32_t u,uint32_t t){return !valid(c)||u>=c->state.texture_unit_count()?-1:changed(c->state.set_texture_binding(u,t));}
 extern "C" int32_t nanogl_state_viewport(NanoGLContext*c,int32_t x,int32_t y,int32_t w,int32_t h){return !valid(c)||w<0||h<0?-1:changed(c->state.set_viewport({x,y,w,h}));}
