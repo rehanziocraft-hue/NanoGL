@@ -9,7 +9,7 @@
 - [ ] Add GPU-timed adaptive render scale, frame-time percentile telemetry, and thermal-aware policy.
 - [ ] Extract a reusable Android surface/context module from the preview.
 - [x] Define versioned host-context runtime ABI and GLES procedure-address resolver (bridge foundation only).
-- [x] Add a versioned GLES dispatch table ABI v5 with explicit framebuffer, VAO, texture sub-image, mipmap, draw, shader, buffer, and state capability groups (native GLES only).
+- [x] Add a versioned GLES dispatch table ABI v6 with explicit framebuffer, VAO, texture sub-image, mipmap, instanced draw, shader, buffer, and state capability groups (native GLES only).
 - [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI (not implemented; blocking Minecraft readiness).
 - [x] Add a conservative GLSL ES 3.00 version/precision preamble adapter (not full translation).
 - [x] Add a context-scoped GL object-name registry with generation invalidation on context loss (foundation only).
