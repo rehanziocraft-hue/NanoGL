@@ -62,3 +62,17 @@ unsupported layout qualifiers, or prove that a shader will compile on a given
 GPU. A real Minecraft renderer still requires a complete shader translator,
 GL state virtualization, desktop OpenGL entry-point coverage, and runtime
 integration. Do not register this library as a Minecraft renderer yet.
+
+
+## Driver-backed shader compilation increment
+
+The shader compatibility ABI is now version 2 and includes
+`nanogl_shader_compile_es300`. It accepts a populated GLES dispatch table,
+prepares the supported ES 3.00 source, compiles it on the caller's current
+GLES context, returns the shader object on success, and exposes the driver's
+compile log. The caller owns a successfully returned shader and must delete it
+through the dispatch table when finished.
+
+This still does not translate desktop-only GLSL constructs, create/link
+programs, emulate desktop OpenGL state, or validate a Minecraft shader pack.
+The caller must ensure the correct EGL context is current on the same thread.
