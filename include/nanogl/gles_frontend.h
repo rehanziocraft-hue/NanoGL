@@ -37,6 +37,25 @@ int32_t nanogl_gles_enable_blend(NanoGLContext*, const NanoGLGLESDispatch*, int3
 int32_t nanogl_gles_enable_depth_test(NanoGLContext*, const NanoGLGLESDispatch*, int32_t enabled);
 int32_t nanogl_gles_enable_cull_face(NanoGLContext*, const NanoGLGLESDispatch*, int32_t enabled);
 int32_t nanogl_gles_blend_func(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t src, uint32_t dst);
+
+/* Shader/program operations translate supported desktop GLSL version headers
+ * to the conservative ES 3.00 subset before forwarding to the host driver. */
+int32_t nanogl_gles_shader_source(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t shader,
+                                  NanoGLShaderStage stage, const char* source, size_t source_size);
+int32_t nanogl_gles_compile_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t shader,
+                                   char* info_log, size_t* inout_info_log_size);
+int32_t nanogl_gles_attach_shader(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, uint32_t shader);
+int32_t nanogl_gles_bind_attrib_location(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program,
+                                         uint32_t index, const char* name);
+int32_t nanogl_gles_link_program(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program,
+                                char* info_log, size_t* inout_info_log_size);
+int32_t nanogl_gles_get_uniform_location(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program,
+                                         const char* name);
+int32_t nanogl_gles_uniform1i(const NanoGLGLESDispatch*, int32_t location, int32_t value);
+int32_t nanogl_gles_uniform1f(const NanoGLGLESDispatch*, int32_t location, float value);
+int32_t nanogl_gles_uniform_matrix4fv(const NanoGLGLESDispatch*, int32_t location, int32_t count,
+                                      int32_t transpose, const float* value);
+
 #ifdef __cplusplus
 }
 #endif
