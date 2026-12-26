@@ -3,6 +3,7 @@
 #include "nanogl/object_registry.h"
 #include <new>
 #include <array>
+#include <cstddef>
 #include <thread>
 
 struct NanoGLContext {
