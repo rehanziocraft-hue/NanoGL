@@ -82,7 +82,7 @@ target_link_libraries(nanogl_frontend PRIVATE GLESv3)
 target_compile_options(nanogl_frontend PRIVATE -Wall -Wextra -Wpedantic)
 
 # Portable desktop-GL backend registration ABI. This is an interface foundation, not a GL translator.
-add_library(nanogl_desktop_gl_abi SHARED ../src/desktop_gl_abi.cpp)
+add_library(nanogl_desktop_gl_abi SHARED ../src/desktop_gl_abi.cpp ../src/typed_desktop_gl_dispatch.cpp)
 target_compile_features(nanogl_desktop_gl_abi PRIVATE cxx_std_17)
 target_include_directories(nanogl_desktop_gl_abi PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
 target_compile_options(nanogl_desktop_gl_abi PRIVATE -Wall -Wextra -Wpedantic)
