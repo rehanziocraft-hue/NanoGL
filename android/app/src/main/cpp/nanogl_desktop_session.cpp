@@ -197,6 +197,15 @@ extern "C" int32_t nanogl_desktop_gl_get_vertex_attribiv(uint32_t index,uint32_t
  }
  GLint result=0;current.gl->GetVertexAttribiv(index,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
+extern "C" int32_t nanogl_desktop_gl_get_vertex_attribfv(uint32_t index,uint32_t pname,float* values){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!values||!current.gl->GetVertexAttribfv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(pname!=GL_CURRENT_VERTEX_ATTRIB)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ GLfloat result[4]={0.f,0.f,0.f,1.f};
+ current.gl->GetVertexAttribfv(index,pname,result);
+ for(uint32_t i=0;i<4;++i)values[i]=result[i];
+ return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" int32_t nanogl_desktop_gl_get_vertex_attrib_pointerv(uint32_t index,uint32_t pname,void** pointer){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!pointer||!current.gl->GetVertexAttribPointerv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
