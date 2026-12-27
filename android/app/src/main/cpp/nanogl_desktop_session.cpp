@@ -163,3 +163,24 @@ extern "C" int32_t nanogl_desktop_gl_renderbuffer_storage(uint32_t r,uint32_t f,
 extern "C" int32_t nanogl_desktop_gl_framebuffer_renderbuffer(uint32_t f,uint32_t a,uint32_t r){return ready()?nanogl_gles_framebuffer_renderbuffer(current.context,current.gl,f,a,r):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t m,int32_t f,int32_t n,int32_t i){return ready()?nanogl_gles_draw_arrays_instanced(current.gl,m,f,n,i):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t m,int32_t n,uint32_t t,uint32_t b,uint64_t o,int32_t i){return ready()?nanogl_gles_draw_elements_instanced(current.context,current.gl,m,n,t,b,o,i):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+
+extern "C" int32_t nanogl_desktop_gl_get_vertex_attribiv(uint32_t index,uint32_t pname,int32_t* value){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!value||!current.gl->GetVertexAttribiv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ switch(pname){
+  case GL_VERTEX_ATTRIB_ARRAY_ENABLED:
+  case GL_VERTEX_ATTRIB_ARRAY_SIZE:
+  case GL_VERTEX_ATTRIB_ARRAY_STRIDE:
+  case GL_VERTEX_ATTRIB_ARRAY_TYPE:
+  case GL_VERTEX_ATTRIB_ARRAY_NORMALIZED:
+   break;
+  default:return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ }
+ GLint result=0;current.gl->GetVertexAttribiv(index,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+}
+extern "C" int32_t nanogl_desktop_gl_get_vertex_attrib_pointerv(uint32_t index,uint32_t pname,void** pointer){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!pointer||!current.gl->GetVertexAttribPointerv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(pname!=GL_VERTEX_ATTRIB_ARRAY_POINTER)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ void* result=nullptr;current.gl->GetVertexAttribPointerv(index,pname,&result);*pointer=result;return NANOGL_DESKTOP_SESSION_OK;
+}
