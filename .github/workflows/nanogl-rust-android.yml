@@ -48,7 +48,7 @@ jobs:
           echo "Testing exact commit: $GITHUB_SHA"
           echo "Launcher adapter ABI: v2"
           echo "Frontend ABI: v2"
-          echo "GLES dispatch ABI: v7"
+          echo "GLES dispatch ABI: v8"
           echo "Desktop GL registration ABI: v1"
           echo "Typed desktop GL dispatch ABI: v1"
 
