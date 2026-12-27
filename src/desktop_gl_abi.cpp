@@ -68,5 +68,9 @@ extern "C" NanoGLGLProc nanogl_desktop_gl_get_proc_address(
     const NanoGLDesktopGL* context, const char* name) {
     if (!context || !valid_name(name)) return nullptr;
     // Resolver ownership and semantic correctness belong to the registered backend.
-    return context->backend.resolve_proc(context->backend.user_data, name);
+    try {
+        return context->backend.resolve_proc(context->backend.user_data, name);
+    } catch (...) {
+        return nullptr;
+    }
 }
