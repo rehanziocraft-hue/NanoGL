@@ -36,6 +36,9 @@ int main() {
     assert(nanogl_state_bind_vertex_array(context, 2) == 1);
     assert(nanogl_state_get_vertex_attrib(context, 2, &attrib) == 0);
     assert(nanogl_state_vertex_attrib_enabled(context, 2, 0) == 1);
+    assert(nanogl_state_vertex_attrib_enabled(context, 2, 0) == 0);
+    assert(nanogl_state_vertex_attrib_divisor(context, 2, 0) == 1);
+    assert(nanogl_state_vertex_attrib_divisor(context, 2, 0) == 0);
     assert(nanogl_state_bind_vertex_array(context, 1) == 1);
     assert(nanogl_state_get_vertex_attrib(context, 2, &attrib) == 1 && attrib.enabled == 1);
     assert(nanogl_state_vertex_attrib_enabled(context, 2, 1) == 0);
