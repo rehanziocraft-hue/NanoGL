@@ -9,11 +9,11 @@ class GLState final {
 public:
  explicit GLState(std::uint32_t texture_units=8);
  bool set_program(std::uint32_t) noexcept;
- bool set_vertex_array(std::uint32_t) noexcept;
+ bool set_vertex_array(std::uint32_t);
  bool set_framebuffer(std::uint32_t) noexcept;
  bool set_renderbuffer(std::uint32_t) noexcept;
  bool set_array_buffer(std::uint32_t) noexcept;
- bool set_element_array_buffer(std::uint32_t) noexcept;
+ bool set_element_array_buffer(std::uint32_t);
  bool set_active_texture(std::uint32_t) noexcept;
  bool set_texture_binding(std::uint32_t,std::uint32_t) noexcept;
  bool set_viewport(Rect) noexcept; bool set_scissor(Rect) noexcept;
