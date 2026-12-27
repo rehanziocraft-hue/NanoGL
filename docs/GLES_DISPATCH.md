@@ -42,3 +42,8 @@ full GLSL desktop-to-ES translation, extension emulation, complete framebuffer
 compatibility, or an LWJGL/Minecraft runtime contract. Successful loading does
 not mean Minecraft can launch. Those remain separate compatibility-layer
 milestones.
+
+
+## Frontend ABI v2
+
+The frontend C ABI is version 2. Uniform locations returned by the GLES frontend are context-owned opaque tokens scoped to their program. Uniform updates resolve tokens against the currently bound frontend program; stale tokens are invalidated when a program is relinked or deleted and when the EGL context is lost. Vertex attribute enable, pointer format, captured array-buffer name, offset, and divisor are recorded per VAO in the context state cache. These features do not constitute desktop OpenGL entrypoint interception.
