@@ -292,8 +292,7 @@ void GL_APIENTRY nglShaderSource(GLuint shader, GLsizei count,
 void GL_APIENTRY nglCompileShader(GLuint shader) {
     uint64_t log_size = 0;
     const int32_t status = nanogl_desktop_gl_compile_shader(shader, nullptr, &log_size);
-    if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
-    else if (status != NANOGL_DESKTOP_SESSION_OK && status != 0 && status != 1) set_error(GL_INVALID_OPERATION);
+    if (status != 0 && status != 1) set_error(GL_INVALID_OPERATION);
 }
 void GL_APIENTRY nglGetShaderiv(GLuint shader, GLenum pname, GLint* value) {
     if (!value) { set_error(GL_INVALID_VALUE); return; }
