@@ -168,7 +168,8 @@ extern "C" int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t m,int32_t 
 extern "C" int32_t nanogl_desktop_gl_get_uniformfv(uint32_t program,int32_t location,float* values){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  uint32_t native_program=0;int32_t native_location=-1;
- if(!values||!current.gl->GetUniformfv||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
+ if(!current.gl->GetUniformfv)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ if(!values||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
     !nanogl_context_uniform_location_resolve(current.context,location,program,&native_location))
   return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  current.gl->GetUniformfv(native_program,native_location,values);return NANOGL_DESKTOP_SESSION_OK;
@@ -176,7 +177,8 @@ extern "C" int32_t nanogl_desktop_gl_get_uniformfv(uint32_t program,int32_t loca
 extern "C" int32_t nanogl_desktop_gl_get_uniformiv(uint32_t program,int32_t location,int32_t* values){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  uint32_t native_program=0;int32_t native_location=-1;
- if(!values||!current.gl->GetUniformiv||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
+ if(!current.gl->GetUniformiv)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ if(!values||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
     !nanogl_context_uniform_location_resolve(current.context,location,program,&native_location))
   return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  current.gl->GetUniformiv(native_program,native_location,values);return NANOGL_DESKTOP_SESSION_OK;
