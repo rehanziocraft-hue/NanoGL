@@ -94,3 +94,4 @@ int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t mode, int32_t count, 
 #ifdef __cplusplus
 }
 #endif
+\nint32_t nanogl_desktop_gl_get_vertex_attribiv(uint32_t index, uint32_t pname, int32_t* value);\nint32_t nanogl_desktop_gl_get_vertex_attrib_pointerv(uint32_t index, uint32_t pname, void** pointer);\n
