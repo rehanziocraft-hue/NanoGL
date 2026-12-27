@@ -41,6 +41,23 @@ int main() {
     assert(nanogl_desktop_gl_get_proc_address(context, "gl NanoGL") == nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNanoGLTestMarker") != nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNotProvided") == nullptr);
+    const char* available_set[] = {"glNanoGLTestMarker"};
+    uint32_t missing_index = 99;
+    assert(nanogl_desktop_gl_validate_proc_set(context, available_set, 1, &missing_index)
+           == NANOGL_DESKTOP_GL_OK);
+    assert(missing_index == UINT32_MAX);
+    const char* missing_set[] = {"glNanoGLTestMarker", "glMissingEntry"};
+    assert(nanogl_desktop_gl_validate_proc_set(context, missing_set, 2, &missing_index)
+           == NANOGL_DESKTOP_GL_NOT_READY);
+    assert(missing_index == 1);
+    const char* invalid_set[] = {"glNanoGLTestMarker", "bad name"};
+    assert(nanogl_desktop_gl_validate_proc_set(context, invalid_set, 2, &missing_index)
+           == NANOGL_DESKTOP_GL_INVALID_ARGUMENT);
+    assert(missing_index == 1);
+    assert(nanogl_desktop_gl_validate_proc_set(context, nullptr, 1, &missing_index)
+           == NANOGL_DESKTOP_GL_INVALID_ARGUMENT);
+    assert(nanogl_desktop_gl_validate_proc_set(context, nullptr, 0, &missing_index)
+           == NANOGL_DESKTOP_GL_OK);
     assert(nanogl_desktop_gl_supports_feature(context, 0x1u) == 1);
     assert(nanogl_desktop_gl_supports_feature(context, 0x5u) == 1);
     assert(nanogl_desktop_gl_supports_feature(context, 0x3u) == 0);
