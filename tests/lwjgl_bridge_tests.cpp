@@ -15,6 +15,11 @@ int main() {
     assert(nanogl_lwjgl_bridge_create(nullptr, &bridge) == NANOGL_LWJGL_BACKEND_UNAVAILABLE);
     assert(bridge == nullptr);
     assert(nanogl_lwjgl_bridge_create(nullptr, nullptr) == NANOGL_LWJGL_INVALID_ARGUMENT);
+    assert(nanogl_lwjgl_bridge_get_proc_address(nullptr, "glNanoGLLWJGLMarker") == nullptr);
+    assert(nanogl_lwjgl_bridge_function_provider() != nullptr);
+    assert(nanogl_lwjgl_bridge_supports_feature(nullptr, 0x1u) == 0);
+    NanoGLDesktopGLCapabilities invalid_caps{};
+    assert(nanogl_lwjgl_bridge_get_capabilities(nullptr, &invalid_caps) == NANOGL_LWJGL_INVALID_ARGUMENT);
 
     NanoGLDesktopGLBackend backend{};
     backend.struct_size = sizeof(backend);
@@ -38,12 +43,20 @@ int main() {
     assert(nanogl_lwjgl_bridge_function_provider() == &nanogl_lwjgl_function_provider_get_proc_address);
     assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0x1u) == 1);
     assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0x3u) == 0);
+    assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0u) == 0);
+    assert(nanogl_lwjgl_bridge_get_proc_address(bridge, nullptr) == nullptr);
+    assert(nanogl_lwjgl_bridge_get_proc_address(bridge, "") == nullptr);
 
     NanoGLDesktopGLCapabilities caps{};
     caps.struct_size = sizeof(caps);
     assert(nanogl_lwjgl_bridge_get_capabilities(bridge, &caps) == NANOGL_LWJGL_OK);
     assert(caps.gl_major == 3 && caps.gl_minor == 3);
     assert(caps.max_texture_size == 2048);
+
+    NanoGLDesktopGLCapabilities undersized_caps{};
+    undersized_caps.struct_size = 1;
+    assert(nanogl_lwjgl_bridge_get_capabilities(bridge, &undersized_caps)
+           == NANOGL_LWJGL_BACKEND_UNAVAILABLE);
 
     nanogl_lwjgl_bridge_destroy(bridge);
     nanogl_desktop_gl_destroy(desktop);
