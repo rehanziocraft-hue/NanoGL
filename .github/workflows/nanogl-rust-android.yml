@@ -2,7 +2,7 @@ name: Build NanoGL Rust Android APK
 
 on:
   push:
-    branches: [integration/mobilegl-hybrid-foundation]
+    branches: [integration/mobilegl-hybrid-foundation, integration/nanogl-query-typed-batch]
     paths:
       - 'android/**'
       - 'include/**'
@@ -149,7 +149,7 @@ jobs:
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_clear"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_error"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_string"
-            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_integer"
+            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_integer"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attribiv"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attrib_pointerv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attribiv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attrib_pointerv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_gen_buffers"
