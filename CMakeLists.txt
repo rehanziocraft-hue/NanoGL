@@ -8,6 +8,7 @@ option(NANOGL_BUILD_TESTS "Build NanoGL tests" ON)
 add_library(nanogl STATIC
     src/renderer.cpp
     src/desktop_gl_abi.cpp
+    src/lwjgl_bridge.cpp
     src/shader_compat.cpp
     src/object_registry.cpp
     src/gl_state.cpp
