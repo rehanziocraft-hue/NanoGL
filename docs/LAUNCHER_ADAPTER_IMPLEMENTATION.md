@@ -66,4 +66,11 @@ The native CMake test target now compiles `src/lwjgl_bridge.cpp` into the shared
 
 Android packaging keeps `nanogl_lwjgl_bridge` as a separate shared library linked to `nanogl_desktop_gl_abi`. CI verifies the bridge's public ABI symbols and its dynamic dependency on the desktop backend-registration library for both Android ABIs.
 
-The native compatibility-core step passed on workflow run 233 after the CMake correction. The complete Android build and packaging step was still running when this note was prepared; do not treat that partial result as an APK build pass.
+The native compatibility-core step passed on workflow run 233 after the CMake correction. Workflow #233 subsequently completed successfully, including native compatibility tests, Android ARM32/ARM64 build, APK library verification, and artifact upload. Workflow #235 also completed successfully with the expanded bridge symbol and dependency checks.
+
+
+## LWJGL startup proc-set validation
+
+The desktop GL ABI and LWJGL bridge now expose a proc-set validation operation. A launcher integration can provide the exact function names required by its LWJGL/Minecraft version and receive either success or the index of the first missing/invalid function. The call rejects null argument combinations and excessively large lists, and it reports missing symbols without pretending to synthesize them.
+
+This is a startup capability check only. It does not implement the missing OpenGL functions, translate GLES semantics, or define a universal required-symbol list. The selected launcher/LWJGL version must supply its own tested function list. CI checks that the validation entrypoint is exported, while native tests cover complete, incomplete, and invalid sets.
