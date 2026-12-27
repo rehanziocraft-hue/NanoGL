@@ -10,7 +10,7 @@
 - [ ] Extract a reusable Android surface/context module from the preview.
 - [x] Define versioned host-context runtime ABI and GLES procedure-address resolver (bridge foundation only).
 - [x] Add a versioned GLES dispatch table ABI v6 with explicit framebuffer, VAO, texture sub-image, mipmap, instanced draw, shader, buffer, and state capability groups (native GLES only).
-- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI (not implemented; blocking Minecraft readiness).
+- [x] Add portable desktop OpenGL backend registration ABI v1 with capability validation and backend-owned proc resolver (registration foundation only; no GL translation).
 - [x] Add a conservative GLSL ES 3.00 version/precision preamble adapter (not full translation).
 - [x] Add a context-scoped GL object-name registry with generation invalidation on context loss (foundation only).
 - [x] Add C frontend ABI for context state caching and virtual object-name mapping (foundation only).
@@ -24,5 +24,5 @@
 - [ ] Add Vulkan backend after defining a real consumer/API contract.
 - [ ] Package verified ARM32/ARM64 runtime libraries and dependencies for launcher consumption.
 - [x] Add adapter-neutral host EGL session ABI v2 with thread-affinity checks, EGL identity validation, context-loss notification, and transactional rebind (bridge only; not a renderer plugin).
-- [ ] Implement the Minecraft-facing desktop OpenGL compatibility/translation ABI and connect it to launcher renderer loading.
+- [ ] Implement the actual desktop OpenGL entrypoints/semantics required by LWJGL and connect a completed backend to launcher renderer loading.
 - [ ] Integrate through each launcher's verified renderer plugin/runtime contract.
