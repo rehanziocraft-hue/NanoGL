@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstring>
 #include <stdexcept>
+#include <string>
 
 namespace {
 void marker_proc() {}
@@ -19,6 +20,7 @@ NanoGLDesktopGLBackend make_backend() {
     backend.capabilities.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION;
     backend.capabilities.gl_major = 3;
     backend.capabilities.gl_minor = 3;
+    backend.capabilities.feature_bits = 0x5u;
     backend.capabilities.max_texture_size = 4096;
     backend.capabilities.max_vertex_attributes = 16;
     return backend;
@@ -39,6 +41,12 @@ int main() {
     assert(nanogl_desktop_gl_get_proc_address(context, "gl NanoGL") == nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNanoGLTestMarker") != nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNotProvided") == nullptr);
+    assert(nanogl_desktop_gl_supports_feature(context, 0x1u) == 1);
+    assert(nanogl_desktop_gl_supports_feature(context, 0x5u) == 1);
+    assert(nanogl_desktop_gl_supports_feature(context, 0x3u) == 0);
+    assert(nanogl_desktop_gl_supports_feature(context, 0u) == 0);
+    const std::string too_long_name(256, 'x');
+    assert(nanogl_desktop_gl_get_proc_address(context, too_long_name.c_str()) == nullptr);
     backend.resolve_proc = throwing_resolve;
     NanoGLDesktopGL* throwing_context = nullptr;
     assert(nanogl_desktop_gl_create(&backend, &throwing_context) == NANOGL_DESKTOP_GL_OK);
