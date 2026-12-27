@@ -38,6 +38,8 @@ void GL_APIENTRY nglScissor(GLint x,GLint y,GLsizei w,GLsizei h) { if(w<0||h<0){
 
 thread_local GLuint bound_array_buffer = 0;
 thread_local GLuint bound_vertex_array = 0;
+thread_local GLuint bound_framebuffer = 0;
+thread_local GLuint bound_renderbuffer = 0;
 struct VaoElementBinding { GLuint vao; GLuint element; bool used; };
 thread_local std::array<VaoElementBinding, 256> vao_element_bindings{};
 GLuint current_element_buffer() {
@@ -186,6 +188,72 @@ void GL_APIENTRY nglBindVertexArray(GLuint name) {
     if (!ok_state(nanogl_desktop_gl_bind_vertex_array(name))) return;
     bound_vertex_array = name;
 }
+void GL_APIENTRY nglVertexAttribDivisor(GLuint index, GLuint divisor) {
+    ok_bool(nanogl_desktop_gl_vertex_attrib_divisor(index, divisor));
+}
+void GL_APIENTRY nglDrawArraysInstanced(GLenum mode, GLint first, GLsizei count, GLsizei instances) {
+    if (first < 0 || count < 0 || instances < 0) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_draw_arrays_instanced(mode, first, count, instances));
+}
+void GL_APIENTRY nglDrawElementsInstanced(GLenum mode, GLsizei count, GLenum type,
+                                          const void* indices, GLsizei instances) {
+    if (count < 0 || instances < 0) { set_error(GL_INVALID_VALUE); return; }
+    const GLuint element_buffer = current_element_buffer();
+    if (!element_buffer) { set_error(GL_INVALID_OPERATION); return; }
+    const uintptr_t offset = reinterpret_cast<uintptr_t>(indices);
+    ok_bool(nanogl_desktop_gl_draw_elements_instanced(mode, count, type,
+        element_buffer, offset, instances));
+}
+void GL_APIENTRY nglGenFramebuffers(GLsizei count, GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_gen_framebuffers(count, names));
+}
+void GL_APIENTRY nglDeleteFramebuffers(GLsizei count, const GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    if (!ok_bool(nanogl_desktop_gl_delete_framebuffers(count, names))) return;
+    for (GLsizei i=0;i<count;++i) if (bound_framebuffer == names[i]) bound_framebuffer = 0;
+}
+void GL_APIENTRY nglBindFramebuffer(GLenum target, GLuint name) {
+    if (target != GL_FRAMEBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (ok_state(nanogl_desktop_gl_bind_framebuffer(name))) bound_framebuffer = name;
+}
+void GL_APIENTRY nglFramebufferTexture2D(GLenum target, GLenum attachment,
+                                         GLenum textarget, GLuint texture, GLint level) {
+    if (target != GL_FRAMEBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (bound_framebuffer == 0) { set_error(GL_INVALID_OPERATION); return; }
+    if (level < 0) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_framebuffer_texture_2d(
+        bound_framebuffer, attachment, textarget, texture, level));
+}
+GLenum GL_APIENTRY nglCheckFramebufferStatus(GLenum target) {
+    if (target != GL_FRAMEBUFFER) { set_error(GL_INVALID_ENUM); return 0; }
+    return static_cast<GLenum>(nanogl_desktop_gl_check_framebuffer_status(bound_framebuffer));
+}
+void GL_APIENTRY nglGenRenderbuffers(GLsizei count, GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_gen_renderbuffers(count, names));
+}
+void GL_APIENTRY nglDeleteRenderbuffers(GLsizei count, const GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    if (!ok_bool(nanogl_desktop_gl_delete_renderbuffers(count, names))) return;
+    for (GLsizei i=0;i<count;++i) if (bound_renderbuffer == names[i]) bound_renderbuffer = 0;
+}
+void GL_APIENTRY nglBindRenderbuffer(GLenum target, GLuint name) {
+    if (target != GL_RENDERBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (ok_state(nanogl_desktop_gl_bind_renderbuffer(name))) bound_renderbuffer = name;
+}
+void GL_APIENTRY nglRenderbufferStorage(GLenum target, GLenum format, GLsizei width, GLsizei height) {
+    if (target != GL_RENDERBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (width < 0 || height < 0) { set_error(GL_INVALID_VALUE); return; }
+    if (!bound_renderbuffer) { set_error(GL_INVALID_OPERATION); return; }
+    ok_bool(nanogl_desktop_gl_renderbuffer_storage(bound_renderbuffer, format, width, height));
+}
+void GL_APIENTRY nglFramebufferRenderbuffer(GLenum target, GLenum attachment,
+                                            GLenum renderbuffer_target, GLuint renderbuffer) {
+    if (target != GL_FRAMEBUFFER || renderbuffer_target != GL_RENDERBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (!bound_framebuffer) { set_error(GL_INVALID_OPERATION); return; }
+    ok_bool(nanogl_desktop_gl_framebuffer_renderbuffer(bound_framebuffer, attachment, renderbuffer));
+}
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
@@ -220,6 +288,19 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGenVertexArrays",nglGenVertexArrays);
     MAP("glDeleteVertexArrays",nglDeleteVertexArrays);
     MAP("glBindVertexArray",nglBindVertexArray);
+    MAP("glVertexAttribDivisor",nglVertexAttribDivisor);
+    MAP("glDrawArraysInstanced",nglDrawArraysInstanced);
+    MAP("glDrawElementsInstanced",nglDrawElementsInstanced);
+    MAP("glGenFramebuffers",nglGenFramebuffers);
+    MAP("glDeleteFramebuffers",nglDeleteFramebuffers);
+    MAP("glBindFramebuffer",nglBindFramebuffer);
+    MAP("glFramebufferTexture2D",nglFramebufferTexture2D);
+    MAP("glCheckFramebufferStatus",nglCheckFramebufferStatus);
+    MAP("glGenRenderbuffers",nglGenRenderbuffers);
+    MAP("glDeleteRenderbuffers",nglDeleteRenderbuffers);
+    MAP("glBindRenderbuffer",nglBindRenderbuffer);
+    MAP("glRenderbufferStorage",nglRenderbufferStorage);
+    MAP("glFramebufferRenderbuffer",nglFramebufferRenderbuffer);
 #undef MAP
     return nullptr;
 }
