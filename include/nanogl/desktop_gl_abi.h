@@ -9,7 +9,7 @@ extern "C" {
 #define NANOGL_DESKTOP_GL_ABI_VERSION 1u
 
 typedef void (*NanoGLGLProc)(void);
-typedef void* (*NanoGLDesktopGLUserResolver)(void* user_data, const char* name);
+typedef NanoGLGLProc (*NanoGLDesktopGLUserResolver)(void* user_data, const char* name);
 
 typedef enum NanoGLDesktopGLStatus {
     NANOGL_DESKTOP_GL_OK = 0,
