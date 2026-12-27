@@ -112,6 +112,10 @@ extern "C" int32_t nanogl_state_bind_vertex_array(NanoGLContext* context, uint32
     try { return changed(context->state.set_vertex_array(value)); }
     catch (...) { return -1; }
 }
+extern "C" int32_t nanogl_state_vertex_attrib_enabled(NanoGLContext* c,uint32_t i,int32_t v){if(!valid(c)||(v!=0&&v!=1))return -1;try{return changed(c->state.set_vertex_attrib_enabled(i,v!=0));}catch(...){return -1;}}
+extern "C" int32_t nanogl_state_vertex_attrib_pointer(NanoGLContext* c,uint32_t i,int32_t size,uint32_t type,int32_t normalized,int32_t stride,uint32_t buffer,uint64_t offset){if(!valid(c)||(normalized!=0&&normalized!=1))return -1;try{return changed(c->state.set_vertex_attrib_pointer(i,size,type,normalized!=0,stride,buffer,offset));}catch(...){return -1;}}
+extern "C" int32_t nanogl_state_vertex_attrib_divisor(NanoGLContext* c,uint32_t i,uint32_t v){if(!valid(c))return -1;try{return changed(c->state.set_vertex_attrib_divisor(i,v));}catch(...){return -1;}}
+extern "C" int32_t nanogl_state_get_vertex_attrib(NanoGLContext* c,uint32_t i,NanoGLVertexAttribState* out){if(!valid(c)||!out)return -1;nanogl::VertexAttribState a;if(!c->state.get_vertex_attrib(i,&a))return 0;*out={a.enabled?1:0,a.pointer_known?1:0,a.size,a.type,a.normalized?1:0,a.stride,a.array_buffer,a.offset,a.divisor};return 1;}
 extern "C" int32_t nanogl_state_bind_element_array_buffer(NanoGLContext* context, uint32_t value) {
     if (!valid(context)) return -1;
     try { return changed(context->state.set_element_array_buffer(value)); }
