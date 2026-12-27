@@ -53,8 +53,12 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP PixelStorei)(GLenum, GLint);
  GLint (GL_APIENTRYP GetAttribLocation)(GLuint, const GLchar*);
  void (GL_APIENTRYP EnableVertexAttribArray)(GLuint);
- void (GL_APIENTRYP VertexAttribPointer)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);\n void (GL_APIENTRYP GetVertexAttribiv)(GLuint, GLenum, GLint*);\n void (GL_APIENTRYP GetVertexAttribPointerv)(GLuint, GLenum, void**);
- GLint (GL_APIENTRYP GetUniformLocation)(GLuint, const GLchar*);\n void (GL_APIENTRYP GetUniformfv)(GLuint, GLint, GLfloat*);\n void (GL_APIENTRYP GetUniformiv)(GLuint, GLint, GLint*);
+ void (GL_APIENTRYP VertexAttribPointer)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
+ void (GL_APIENTRYP GetVertexAttribiv)(GLuint, GLenum, GLint*);
+ void (GL_APIENTRYP GetVertexAttribPointerv)(GLuint, GLenum, void**);
+ GLint (GL_APIENTRYP GetUniformLocation)(GLuint, const GLchar*);
+ void (GL_APIENTRYP GetUniformfv)(GLuint, GLint, GLfloat*);
+ void (GL_APIENTRYP GetUniformiv)(GLuint, GLint, GLint*);
  void (GL_APIENTRYP Uniform1i)(GLint, GLint);
  void (GL_APIENTRYP Uniform1f)(GLint, GLfloat);
  void (GL_APIENTRYP Uniform2f)(GLint, GLfloat, GLfloat);
