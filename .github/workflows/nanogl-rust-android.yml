@@ -50,6 +50,7 @@ jobs:
           echo "Frontend ABI: v2"
           echo "GLES dispatch ABI: v7"
           echo "Desktop GL registration ABI: v1"
+          echo "Typed desktop GL dispatch ABI: v1"
 
       - name: Test NanoGL Rust core
         run: cargo test --manifest-path rust-core/Cargo.toml
@@ -134,6 +135,8 @@ jobs:
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_create"
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_get_proc_address"
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_supports_feature"
+            readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_typed_desktop_gl_dispatch_abi_version"
+            readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_typed_desktop_gl_dispatch_init"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_abi_version"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_create"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_get_proc_address"
