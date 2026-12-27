@@ -5,7 +5,7 @@
 #include <unordered_map>
 #include <cstdint>
 namespace nanogl {
-struct VertexAttribState { bool enabled{false}; bool pointer_known{false}; std::int32_t size{4}; std::uint32_t type{0x1406u}; bool normalized{false}; std::int32_t stride{0}; std::uint32_t array_buffer{0}; std::uint64_t offset{0}; std::uint32_t divisor{0}; };
+struct VertexAttribState { bool enabled{false}; bool enabled_known{false}; bool pointer_known{false}; std::int32_t size{4}; std::uint32_t type{0x1406u}; bool normalized{false}; std::int32_t stride{0}; std::uint32_t array_buffer{0}; std::uint64_t offset{0}; std::uint32_t divisor{0}; bool divisor_known{false}; };
 }
 namespace nanogl {
 struct Rect { std::int32_t x{0},y{0},width{0},height{0}; bool operator==(const Rect&o)const noexcept{return x==o.x&&y==o.y&&width==o.width&&height==o.height;} };
