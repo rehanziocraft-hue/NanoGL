@@ -61,7 +61,9 @@ extern "C" int32_t nanogl_gles_vertex_attrib_array(
     g->GetIntegerv(GL_MAX_VERTEX_ATTRIBS, &max_attributes);
     if (max_attributes <= 0 || index >= static_cast<uint32_t>(max_attributes))
         return 0;
-    (enabled ? g->EnableVertexAttribArray : g->DisableVertexAttribArray)(index);
+    const int32_t changed = nanogl_state_vertex_attrib_enabled(c, index, enabled);
+    if (changed < 0) return 0;
+    if (changed > 0) (enabled ? g->EnableVertexAttribArray : g->DisableVertexAttribArray)(index);
     return 1;
 }
 
@@ -82,7 +84,10 @@ extern "C" int32_t nanogl_gles_vertex_attrib_pointer(
         return 0;
     const void* pointer = reinterpret_cast<const void*>(
         static_cast<uintptr_t>(offset));
-    g->VertexAttribPointer(index, size, type,
+    const int32_t changed = nanogl_state_vertex_attrib_pointer(
+        c, index, size, type, normalized, stride, array_buffer, offset);
+    if (changed < 0) return 0;
+    if (changed > 0) g->VertexAttribPointer(index, size, type,
         normalized ? GL_TRUE : GL_FALSE, stride, pointer);
     return 1;
 }
@@ -195,6 +200,8 @@ extern "C" int32_t nanogl_gles_vertex_attrib_divisor(
     g->GetIntegerv(GL_MAX_VERTEX_ATTRIBS, &max_attributes);
     if (max_attributes <= 0 || index >= static_cast<uint32_t>(max_attributes))
         return 0;
-    g->VertexAttribDivisor(index, divisor);
+    const int32_t changed = nanogl_state_vertex_attrib_divisor(c, index, divisor);
+    if (changed < 0) return 0;
+    if (changed > 0) g->VertexAttribDivisor(index, divisor);
     return 1;
 }
