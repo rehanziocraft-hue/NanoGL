@@ -61,6 +61,63 @@ void GL_APIENTRY nglBufferSubData(GLenum target, GLintptr offset, GLsizeiptr siz
     if (offset < 0 || size < 0 || (size > 0 && !data)) { set_error(GL_INVALID_VALUE); return; }
     ok_zero(nanogl_desktop_gl_buffer_sub_data(target, name, static_cast<int64_t>(offset), static_cast<int64_t>(size), data));
 }
+
+constexpr GLuint kTrackedTextureUnits = 32;
+thread_local GLuint active_texture_unit = 0;
+thread_local GLuint bound_textures_2d[kTrackedTextureUnits] = {};
+void GL_APIENTRY nglActiveTexture(GLenum texture) {
+    if (texture < GL_TEXTURE0 || texture >= GL_TEXTURE0 + kTrackedTextureUnits) { set_error(GL_INVALID_ENUM); return; }
+    const GLuint unit = texture - GL_TEXTURE0;
+    if (ok_zero(nanogl_desktop_gl_active_texture(unit))) active_texture_unit = unit;
+}
+void GL_APIENTRY nglGenTextures(GLsizei count, GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_gen_textures(count, names));
+}
+void GL_APIENTRY nglDeleteTextures(GLsizei count, const GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    if (!ok_zero(nanogl_desktop_gl_delete_textures(count, names))) return;
+    for (GLsizei i=0; i<count; ++i)
+        for (GLuint unit=0; unit<kTrackedTextureUnits; ++unit)
+            if (bound_textures_2d[unit] == names[i]) bound_textures_2d[unit] = 0;
+}
+void GL_APIENTRY nglBindTexture(GLenum target, GLuint name) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    if (ok_zero(nanogl_desktop_gl_bind_texture_2d(active_texture_unit, name)))
+        bound_textures_2d[active_texture_unit] = name;
+}
+void GL_APIENTRY nglTexParameteri(GLenum target, GLenum pname, GLint value) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    const GLuint name = bound_textures_2d[active_texture_unit];
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    ok_zero(nanogl_desktop_gl_texture_parameter_2d(active_texture_unit, name, pname, value));
+}
+void GL_APIENTRY nglTexImage2D(GLenum target, GLint level, GLint internal_format,
+                               GLsizei width, GLsizei height, GLint border,
+                               GLenum format, GLenum type, const void* pixels) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    if (width < 0 || height < 0 || level < 0 || border != 0) { set_error(GL_INVALID_VALUE); return; }
+    const GLuint name = bound_textures_2d[active_texture_unit];
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    ok_zero(nanogl_desktop_gl_texture_image_2d(active_texture_unit, name, level,
+        internal_format, width, height, border, format, type, pixels));
+}
+void GL_APIENTRY nglTexSubImage2D(GLenum target, GLint level, GLint x, GLint y,
+                                  GLsizei width, GLsizei height, GLenum format,
+                                  GLenum type, const void* pixels) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    if (level < 0 || x < 0 || y < 0 || width < 0 || height < 0) { set_error(GL_INVALID_VALUE); return; }
+    const GLuint name = bound_textures_2d[active_texture_unit];
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    ok_zero(nanogl_desktop_gl_texture_sub_image_2d(active_texture_unit, name,
+        level, x, y, width, height, format, type, pixels));
+}
+void GL_APIENTRY nglGenerateMipmap(GLenum target) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    const GLuint name = bound_textures_2d[active_texture_unit];
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    ok_zero(nanogl_desktop_gl_generate_mipmap_2d(active_texture_unit, name));
+}
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
@@ -79,6 +136,14 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glBindBuffer",nglBindBuffer);
     MAP("glBufferData",nglBufferData);
     MAP("glBufferSubData",nglBufferSubData);
+    MAP("glActiveTexture",nglActiveTexture);
+    MAP("glGenTextures",nglGenTextures);
+    MAP("glDeleteTextures",nglDeleteTextures);
+    MAP("glBindTexture",nglBindTexture);
+    MAP("glTexParameteri",nglTexParameteri);
+    MAP("glTexImage2D",nglTexImage2D);
+    MAP("glTexSubImage2D",nglTexSubImage2D);
+    MAP("glGenerateMipmap",nglGenerateMipmap);
 #undef MAP
     return nullptr;
 }
