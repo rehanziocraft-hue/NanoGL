@@ -1,5 +1,6 @@
 #include "nanogl/gl_entrypoints.h"
 #include <cstring>
+#include <array>
 
 namespace {
 thread_local GLenum pending_error = GL_NO_ERROR;
@@ -36,7 +37,24 @@ void GL_APIENTRY nglBlendFunc(GLenum src,GLenum dst) { ok_state(nanogl_desktop_g
 void GL_APIENTRY nglScissor(GLint x,GLint y,GLsizei w,GLsizei h) { if(w<0||h<0){set_error(GL_INVALID_VALUE);return;} ok_state(nanogl_desktop_gl_scissor(x,y,w,h)); }
 
 thread_local GLuint bound_array_buffer = 0;
-thread_local GLuint bound_element_buffer = 0;
+thread_local GLuint bound_vertex_array = 0;
+struct VaoElementBinding { GLuint vao; GLuint element; bool used; };
+thread_local std::array<VaoElementBinding, 256> vao_element_bindings{};
+GLuint current_element_buffer() {
+    for (const auto& slot : vao_element_bindings)
+        if (slot.used && slot.vao == bound_vertex_array) return slot.element;
+    return 0;
+}
+bool set_current_element_buffer(GLuint element) {
+    for (auto& slot : vao_element_bindings) {
+        if (slot.used && slot.vao == bound_vertex_array) { slot.element = element; return true; }
+    }
+    for (auto& slot : vao_element_bindings) {
+        if (!slot.used) { slot = {bound_vertex_array, element, true}; return true; }
+    }
+    set_error(GL_OUT_OF_MEMORY);
+    return false;
+}
 void GL_APIENTRY nglGenBuffers(GLsizei count, GLuint* names) {
     if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
     ok_bool(nanogl_desktop_gl_gen_buffers(count, names));
@@ -46,17 +64,17 @@ void GL_APIENTRY nglDeleteBuffers(GLsizei count, const GLuint* names) {
     if (!ok_bool(nanogl_desktop_gl_delete_buffers(count, names))) return;
     for (GLsizei i=0; i<count; ++i) {
         if (names[i] == bound_array_buffer) bound_array_buffer = 0;
-        if (names[i] == bound_element_buffer) bound_element_buffer = 0;
+        for (auto& slot : vao_element_bindings) if (slot.used && slot.element == names[i]) slot.element = 0;
     }
 }
 void GL_APIENTRY nglBindBuffer(GLenum target, GLuint name) {
     if (target != GL_ARRAY_BUFFER && target != GL_ELEMENT_ARRAY_BUFFER) { set_error(GL_INVALID_ENUM); return; }
     if (!ok_bool(nanogl_desktop_gl_bind_buffer(target, name))) return;
     if (target == GL_ARRAY_BUFFER) bound_array_buffer = name;
-    else bound_element_buffer = name;
+    else (void)set_current_element_buffer(name);
 }
 void GL_APIENTRY nglBufferData(GLenum target, GLsizeiptr size, const void* data, GLenum usage) {
-    GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : target == GL_ELEMENT_ARRAY_BUFFER ? bound_element_buffer : 0;
+    GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : target == GL_ELEMENT_ARRAY_BUFFER ? current_element_buffer() : 0;
     if (!name) { set_error(target == GL_ARRAY_BUFFER || target == GL_ELEMENT_ARRAY_BUFFER ? GL_INVALID_OPERATION : GL_INVALID_ENUM); return; }
     if (size < 0) { set_error(GL_INVALID_VALUE); return; }
     if (usage != GL_STREAM_DRAW && usage != GL_STATIC_DRAW && usage != GL_DYNAMIC_DRAW) { set_error(GL_INVALID_ENUM); return; }
@@ -146,9 +164,27 @@ void GL_APIENTRY nglDrawArrays(GLenum mode, GLint first, GLsizei count) {
 }
 void GL_APIENTRY nglDrawElements(GLenum mode, GLsizei count, GLenum type, const void* indices) {
     if (count < 0) { set_error(GL_INVALID_VALUE); return; }
-    if (!bound_element_buffer) { set_error(GL_INVALID_OPERATION); return; }
+    const GLuint element_buffer = current_element_buffer();
+    if (!element_buffer) { set_error(GL_INVALID_OPERATION); return; }
     const uintptr_t offset = reinterpret_cast<uintptr_t>(indices);
-    ok_bool(nanogl_desktop_gl_draw_elements(mode, count, type, bound_element_buffer, offset));
+    ok_bool(nanogl_desktop_gl_draw_elements(mode, count, type, element_buffer, offset));
+}
+void GL_APIENTRY nglGenVertexArrays(GLsizei count, GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_gen_vertex_arrays(count, names));
+}
+void GL_APIENTRY nglDeleteVertexArrays(GLsizei count, const GLuint* names) {
+    if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
+    if (!ok_bool(nanogl_desktop_gl_delete_vertex_arrays(count, names))) return;
+    for (GLsizei i=0;i<count;++i) {
+        if (bound_vertex_array == names[i]) bound_vertex_array = 0;
+        for (auto& slot : vao_element_bindings)
+            if (slot.used && slot.vao == names[i]) slot = {};
+    }
+}
+void GL_APIENTRY nglBindVertexArray(GLuint name) {
+    if (!ok_state(nanogl_desktop_gl_bind_vertex_array(name))) return;
+    bound_vertex_array = name;
 }
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
@@ -181,6 +217,9 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glVertexAttribPointer",nglVertexAttribPointer);
     MAP("glDrawArrays",nglDrawArrays);
     MAP("glDrawElements",nglDrawElements);
+    MAP("glGenVertexArrays",nglGenVertexArrays);
+    MAP("glDeleteVertexArrays",nglDeleteVertexArrays);
+    MAP("glBindVertexArray",nglBindVertexArray);
 #undef MAP
     return nullptr;
 }
