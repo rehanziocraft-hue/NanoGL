@@ -29,6 +29,7 @@ public:
  bool set_blend_enabled(bool) noexcept; bool set_depth_test(bool) noexcept; bool set_cull_face(bool) noexcept;
  bool set_blend_factors(std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t) noexcept;
  void invalidate() noexcept;
+ void reset_context() noexcept;
  std::uint32_t texture_unit_count()const noexcept{return static_cast<std::uint32_t>(texture_bindings_.size());}
  std::uint32_t texture_binding(std::uint32_t unit)const noexcept;
  bool valid()const noexcept;
