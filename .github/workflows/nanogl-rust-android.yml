@@ -148,6 +148,8 @@ jobs:
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_viewport"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_clear"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_error"
+            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_string"
+            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_integer"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_gen_buffers"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_buffer_data"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_texture_image_2d"
