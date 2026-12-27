@@ -11,18 +11,6 @@ bool ok(int32_t status) {
     else set_error(GL_INVALID_OPERATION);
     return false;
 }
-const GLubyte* GL_APIENTRY nglGetString(GLenum name) {
-    // The session API deliberately exposes only operations with validated semantics.
-    if (name != GL_VERSION && name != GL_VENDOR && name != GL_RENDERER && name != GL_EXTENSIONS) {
-        set_error(GL_INVALID_ENUM); return nullptr;
-    }
-    set_error(GL_INVALID_OPERATION);
-    return nullptr; // A truthful desktop identity requires a real compatibility backend.
-}
-void GL_APIENTRY nglGetIntegerv(GLenum, GLint* value) {
-    if (!value) { set_error(GL_INVALID_VALUE); return; }
-    set_error(GL_INVALID_OPERATION);
-}
 GLenum GL_APIENTRY nglGetError(void) {
     if (pending_error != GL_NO_ERROR) { GLenum e=pending_error; pending_error=GL_NO_ERROR; return e; }
     return static_cast<GLenum>(nanogl_desktop_gl_get_error());
@@ -39,8 +27,6 @@ extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     if (!n || !n[0] || std::strlen(n)>255) return nullptr;
 #define MAP(name, fn) if (std::strcmp(n,name)==0) return reinterpret_cast<NanoGLGLProc>(&fn)
-    MAP("glGetString",nglGetString);
-    MAP("glGetIntegerv",nglGetIntegerv);
     MAP("glGetError",nglGetError);
     MAP("glViewport",nglViewport);
     MAP("glClearColor",nglClearColor);
