@@ -83,6 +83,65 @@ bool has_precision(const std::string& text, const char* type) {
     return false;
 }
 
+bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool& uses_frag_color) {
+    std::string out;
+    out.reserve(source.size() + 32u);
+    bool line_comment = false, block_comment = false, preprocessor = false;
+    for (size_t i = 0; i < source.size();) {
+        const char ch = source[i];
+        if (line_comment) {
+            out += ch; ++i;
+            if (ch == '\n') { line_comment = false; preprocessor = false; }
+            continue;
+        }
+        if (block_comment) {
+            out += ch; ++i;
+            if (ch == '*' && i < source.size() && source[i] == '/') {
+                out += source[i++]; block_comment = false;
+            }
+            continue;
+        }
+        if (ch == '/' && i + 1 < source.size() && source[i + 1] == '/') {
+            out += "//"; i += 2; line_comment = true; continue;
+        }
+        if (ch == '/' && i + 1 < source.size() && source[i + 1] == '*') {
+            out += "/*"; i += 2; block_comment = true; continue;
+        }
+        if (ch == '\n') { out += ch; ++i; preprocessor = false; continue; }
+        if (ch == '#' && (i == 0 || source[i - 1] == '\n')) preprocessor = true;
+        if (!preprocessor && ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == '_')) {
+            const size_t begin = i++;
+            while (i < source.size()) {
+                const char c = source[i];
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                      (c >= '0' && c <= '9') || c == '_')) break;
+                ++i;
+            }
+            const std::string token = source.substr(begin, i - begin);
+            if (token == "attribute") {
+                if (stage != NANOGL_SHADER_VERTEX) return false;
+                out += "in";
+            } else if (token == "varying") {
+                out += stage == NANOGL_SHADER_VERTEX ? "out" : "in";
+            } else if (token == "texture2D" || token == "textureCube") {
+                out += "texture";
+            } else if (token == "gl_FragColor") {
+                if (stage != NANOGL_SHADER_FRAGMENT) return false;
+                uses_frag_color = true;
+                out += "nanogl_FragColor";
+            } else if (token == "gl_FragData") {
+                return false;
+            } else {
+                out += token;
+            }
+            continue;
+        }
+        out += ch; ++i;
+    }
+    source.swap(out);
+    return true;
+}
+
 bool prepare_source(const std::string& body, std::string& result) {
     const std::string clean_body = strip_comments(body);
     std::string content;
@@ -112,19 +171,37 @@ bool prepare_source(const std::string& body, std::string& result) {
     std::string precision;
     if (!has_precision(result, "float")) precision += "precision highp float;\n";
     if (!has_precision(result, "int")) precision += "precision highp int;\n";
-    if (!precision.empty()) {
-        size_t cursor = result.find('\n') + 1;
-        const std::string clean_result = strip_comments(result);
-        while (cursor < result.size()) {
-            const size_t end = result.find('\n', cursor);
-            const size_t count = (end == std::string::npos ? result.size() : end) - cursor;
-            const std::string directive = trim_left(clean_result.substr(cursor, count));
-            // Comments/blank lines and extension directives may legally precede
-            // precision declarations; do not insert precision inside comments.
-            if (!directive.empty() && directive.rfind("#extension", 0) != 0) break;
-            cursor = end == std::string::npos ? result.size() : end + 1;
+    size_t preamble_cursor = result.find('\n') + 1;
+    const std::string clean_result = strip_comments(result);
+    while (preamble_cursor < result.size()) {
+        const size_t end = result.find('\n', preamble_cursor);
+        const size_t count = (end == std::string::npos ? result.size() : end) - preamble_cursor;
+        const std::string directive = trim_left(clean_result.substr(preamble_cursor, count));
+        if (!directive.empty() && directive.rfind("#extension", 0) != 0) break;
+        preamble_cursor = end == std::string::npos ? result.size() : end + 1;
+    }
+    if (!precision.empty()) result.insert(preamble_cursor, precision);
+
+    bool uses_frag_color = false;
+    if (!transform_legacy_tokens(result, NANOGL_SHADER_FRAGMENT, uses_frag_color)) return false;
+    if (uses_frag_color) {
+        const size_t version_end = result.find('\n');
+        if (version_end == std::string::npos) return false;
+        // Place the output after the version and any extension directives.
+        size_t insert_at = version_end + 1;
+        const std::string clean = strip_comments(result);
+        while (insert_at < result.size()) {
+            const size_t end = result.find('\n', insert_at);
+            const size_t count = (end == std::string::npos ? result.size() : end) - insert_at;
+            const std::string line = trim_left(clean.substr(insert_at, count));
+            if (line.empty() || line.rfind("#extension", 0) == 0 ||
+                line.rfind("precision ", 0) == 0) {
+                insert_at = end == std::string::npos ? result.size() : end + 1;
+                continue;
+            }
+            break;
         }
-        result.insert(cursor, precision);
+        result.insert(insert_at, "out vec4 nanogl_FragColor;\\n");
     }
     return true;
 }
