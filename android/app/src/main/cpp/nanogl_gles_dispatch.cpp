@@ -46,7 +46,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(GenTextures,"glGenTextures"); LOAD(ActiveTexture,"glActiveTexture"); LOAD(BindTexture,"glBindTexture");
  LOAD(TexParameteri,"glTexParameteri"); LOAD(TexImage2D,"glTexImage2D"); LOAD(DeleteTextures,"glDeleteTextures");
  LOAD(PixelStorei,"glPixelStorei"); LOAD(GetAttribLocation,"glGetAttribLocation");
- LOAD(EnableVertexAttribArray,"glEnableVertexAttribArray"); LOAD(VertexAttribPointer,"glVertexAttribPointer");
+ LOAD(EnableVertexAttribArray,"glEnableVertexAttribArray"); LOAD(VertexAttribPointer,"glVertexAttribPointer");\n LOAD(GetVertexAttribiv,"glGetVertexAttribiv"); LOAD(GetVertexAttribPointerv,"glGetVertexAttribPointerv");
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(Uniform2f,"glUniform2f"); LOAD(Uniform3f,"glUniform3f"); LOAD(Uniform4f,"glUniform4f");
  LOAD(Uniform2i,"glUniform2i"); LOAD(Uniform3i,"glUniform3i"); LOAD(Uniform4i,"glUniform4i");
