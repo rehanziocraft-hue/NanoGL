@@ -60,3 +60,17 @@ extern "C" int32_t nanogl_lwjgl_bridge_supports_feature(
     if (!bridge || !bridge->desktop_context) return 0;
     return nanogl_desktop_gl_supports_feature(bridge->desktop_context, feature_mask);
 }
+
+extern "C" NanoGLLWJGLStatus nanogl_lwjgl_bridge_validate_proc_set(
+    const NanoGLLWJGLBridge* bridge, const char* const* names,
+    uint32_t name_count, uint32_t* missing_index) {
+    if (missing_index) *missing_index = UINT32_MAX;
+    if (!bridge || !bridge->desktop_context || (name_count != 0 && !names) ||
+        name_count > 4096u)
+        return NANOGL_LWJGL_INVALID_ARGUMENT;
+    const NanoGLDesktopGLStatus status = nanogl_desktop_gl_validate_proc_set(
+        bridge->desktop_context, names, name_count, missing_index);
+    if (status == NANOGL_DESKTOP_GL_OK) return NANOGL_LWJGL_OK;
+    if (status == NANOGL_DESKTOP_GL_INVALID_ARGUMENT) return NANOGL_LWJGL_INVALID_ARGUMENT;
+    return NANOGL_LWJGL_UNSUPPORTED_FUNCTION;
+}
