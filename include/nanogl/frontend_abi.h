@@ -16,6 +16,7 @@ typedef enum NanoGLFrontendError {
     NANOGL_GL_OUT_OF_MEMORY = 0x0505u,
     NANOGL_GL_INVALID_FRAMEBUFFER_OPERATION = 0x0506u
 } NanoGLFrontendError;
+typedef struct NanoGLVertexAttribState { int32_t enabled; int32_t pointer_known; int32_t size; uint32_t type; int32_t normalized; int32_t stride; uint32_t array_buffer; uint64_t offset; uint32_t divisor; } NanoGLVertexAttribState;
 uint32_t nanogl_frontend_abi_version(void);
 NanoGLContext* nanogl_context_create(uint32_t);void nanogl_context_destroy(NanoGLContext*);
 void nanogl_context_invalidate_state(NanoGLContext*);void nanogl_context_on_context_lost(NanoGLContext*);
@@ -28,6 +29,10 @@ int32_t nanogl_state_bind_framebuffer(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_renderbuffer(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_array_buffer(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_element_array_buffer(NanoGLContext*,uint32_t);
+int32_t nanogl_state_vertex_attrib_enabled(NanoGLContext*,uint32_t,int32_t);
+int32_t nanogl_state_vertex_attrib_pointer(NanoGLContext*,uint32_t,int32_t,uint32_t,int32_t,int32_t,uint32_t,uint64_t);
+int32_t nanogl_state_vertex_attrib_divisor(NanoGLContext*,uint32_t,uint32_t);
+int32_t nanogl_state_get_vertex_attrib(NanoGLContext*,uint32_t,NanoGLVertexAttribState*);
 int32_t nanogl_state_active_texture(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_texture(NanoGLContext*,uint32_t,uint32_t);
 int32_t nanogl_state_viewport(NanoGLContext*,int32_t,int32_t,int32_t,int32_t);
