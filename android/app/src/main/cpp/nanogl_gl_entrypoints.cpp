@@ -413,6 +413,22 @@ void GL_APIENTRY nglUniform4i(GLint location, GLint x, GLint y, GLint z, GLint w
 void GL_APIENTRY nglUniformMatrix2fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix2fv(location,count,transpose==GL_TRUE?1:0,value)); }
 void GL_APIENTRY nglUniformMatrix3fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix3fv(location,count,transpose==GL_TRUE?1:0,value)); }
 void GL_APIENTRY nglUniformMatrix4fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix4fv(location,count,transpose==GL_TRUE?1:0,value)); }
+
+void GL_APIENTRY nglGetVertexAttribiv(GLuint index, GLenum pname, GLint* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    const int32_t status = nanogl_desktop_gl_get_vertex_attribiv(index, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
+void GL_APIENTRY nglGetVertexAttribPointerv(GLuint index, GLenum pname, void** pointer) {
+    if (!pointer) { set_error(GL_INVALID_VALUE); return; }
+    const int32_t status = nanogl_desktop_gl_get_vertex_attrib_pointerv(index, pname, pointer);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
+
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
@@ -422,7 +438,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetString",nglGetString);
     MAP("glGetIntegerv",nglGetIntegerv);
     MAP("glGetFloatv",nglGetFloatv);
-    MAP("glGetBooleanv",nglGetBooleanv);
+    MAP("glGetBooleanv",nglGetBooleanv);\n    MAP("glGetVertexAttribiv",nglGetVertexAttribiv);\n    MAP("glGetVertexAttribPointerv",nglGetVertexAttribPointerv);
     MAP("glViewport",nglViewport);
     MAP("glClearColor",nglClearColor);
     MAP("glClear",nglClear);
