@@ -47,3 +47,6 @@ Android CMake packages `libnanogl_gl_entrypoints.so` for supported ABIs. CI chec
 ### Conservative context queries
 
 The shim exposes `glGetString` only for `GL_VENDOR` and `GL_RENDERER`, returning the actual GLES driver strings. It deliberately rejects `GL_VERSION` and `GL_EXTENSIONS` rather than misrepresenting an ES context as desktop OpenGL. `glGetIntegerv` currently supports a small allowlist of GLES-backed limits (`GL_MAX_TEXTURE_SIZE`, cube-map size, texture units, vertex attributes, renderbuffer size, and viewport dimensions). Unsupported pnames return `GL_INVALID_ENUM`; this is not a complete desktop query implementation.
+
+
+The query shim also exposes `glGetFloatv` and `glGetBooleanv` for the same small allowlist of numeric limit pnames. These are conversions of the actual integer limit values, not general state queries. Boolean state queries such as `GL_BLEND` remain unsupported until NanoGL tracks and reports those states accurately.
