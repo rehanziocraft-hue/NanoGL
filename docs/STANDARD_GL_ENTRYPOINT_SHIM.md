@@ -53,3 +53,6 @@ The query shim also exposes `glGetFloatv` and `glGetBooleanv` for the same small
 
 
 Vertex input query coverage includes `glGetVertexAttribiv` for enabled, size, stride, type, and normalized state, and `glGetVertexAttribPointerv` for the attribute pointer. Buffer-binding identity and current generic attribute values are intentionally not exposed yet because NanoGL does not currently provide complete virtual-object/value semantics for those queries.
+
+
+The current attribute-query subset includes `glGetVertexAttribiv` for `GL_VERTEX_ATTRIB_ARRAY_ENABLED`, `SIZE`, `STRIDE`, `TYPE`, and `NORMALIZED`, and `glGetVertexAttribPointerv` for `GL_VERTEX_ATTRIB_ARRAY_POINTER`. `GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING` and `GL_CURRENT_VERTEX_ATTRIB` are not reported yet; returning native buffer names or fabricated current values would violate NanoGL's virtual-object boundary.
