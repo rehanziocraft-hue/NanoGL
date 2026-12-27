@@ -12,6 +12,8 @@ The resolver currently returns function pointers for:
 - `glEnable` and `glDisable` (only BLEND, DEPTH_TEST, CULL_FACE)
 - `glBlendFunc`
 - `glScissor`
+- `glGenBuffers`, `glDeleteBuffers`, `glBindBuffer`
+- `glBufferData`, `glBufferSubData`
 
 Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
 
