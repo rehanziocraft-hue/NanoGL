@@ -48,7 +48,7 @@ jobs:
           echo "Testing exact commit: $GITHUB_SHA"
           echo "Launcher adapter ABI: v2"
           echo "Frontend ABI: v2"
-          echo "GLES dispatch ABI: v8"
+          echo "GLES dispatch ABI: v9"
           echo "Desktop GL registration ABI: v1"
           echo "Typed desktop GL dispatch ABI: v1"
 
@@ -149,7 +149,7 @@ jobs:
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_clear"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_error"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_string"
-            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_integer"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attribiv"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attrib_pointerv"
+            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_integer"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attribiv"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attrib_pointerv"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_uniformfv"\n            readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_uniformiv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attribiv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_get_vertex_attrib_pointerv"
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_gen_buffers"
