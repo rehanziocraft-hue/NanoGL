@@ -54,6 +54,10 @@ NanoGLDesktopGLStatus nanogl_desktop_gl_get_capabilities(
 int32_t nanogl_desktop_gl_supports_feature(const NanoGLDesktopGL* context, uint64_t feature_mask);
 NanoGLGLProc nanogl_desktop_gl_get_proc_address(
     const NanoGLDesktopGL* context, const char* name);
+/* Validates a caller-supplied function set; missing_index receives the first missing entry. */
+NanoGLDesktopGLStatus nanogl_desktop_gl_validate_proc_set(
+    const NanoGLDesktopGL* context, const char* const* names,
+    uint32_t name_count, uint32_t* missing_index);
 uint32_t nanogl_desktop_gl_abi_version(void);
 
 #ifdef __cplusplus
