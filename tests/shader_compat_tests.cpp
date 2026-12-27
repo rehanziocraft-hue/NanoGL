@@ -8,14 +8,14 @@ static std::string prepare(const std::string& input, NanoGLShaderStage stage=NAN
  return std::string(out.data());
 }
 int main(){
- const auto legacy_vertex=prepare("#version 130\\nattribute vec3 Position;\\nvarying vec2 uv;\\nvoid main(){ uv=Position.xy; gl_Position=vec4(Position,1.0); }",NANOGL_SHADER_VERTEX);
+ const auto legacy_vertex=prepare("#version 130\nattribute vec3 Position;\nvarying vec2 uv;\nvoid main(){ uv=Position.xy; gl_Position=vec4(Position,1.0); }",NANOGL_SHADER_VERTEX);
  assert(legacy_vertex.find("in vec3 Position;")!=std::string::npos);
  assert(legacy_vertex.find("out vec2 uv;")!=std::string::npos);
- const auto legacy_fragment=prepare("#version 130\\nvarying vec2 uv;\\nvoid main(){ gl_FragColor=texture2D(tex,uv); }");
+ const auto legacy_fragment=prepare("#version 130\nvarying vec2 uv;\nvoid main(){ gl_FragColor=texture2D(tex,uv); }");
  assert(legacy_fragment.find("in vec2 uv;")!=std::string::npos);
  assert(legacy_fragment.find("out vec4 nanogl_FragColor;")!=std::string::npos);
  assert(legacy_fragment.find("nanogl_FragColor=texture(tex,uv)")!=std::string::npos);
- const auto comment_safe=prepare("#version 330 core\\n// texture2D and varying remain comments\\nvoid main(){}");
+ const auto comment_safe=prepare("#version 330 core\n// texture2D and varying remain comments\nvoid main(){}");
  assert(comment_safe.find("// texture2D and varying remain comments")!=std::string::npos);
  const auto basic=prepare("#version 330 core\nvoid main() {}\n");
  assert(basic.rfind("#version 300 es\nprecision highp float;\n",0)==0);
@@ -41,13 +41,13 @@ int main(){
  size_t size=64;char output[64]{};const char unsupported[]="#version 460 core\n";
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,unsupported,sizeof(unsupported)-1,output,&size));
  assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),unsupported,sizeof(unsupported)-1,output,&size));
- const char multiple_outputs[]="#version 330 core\\nvoid main(){ gl_FragData[0]=vec4(1.0); }";
+ const char multiple_outputs[]="#version 330 core\nvoid main(){ gl_FragData[0]=vec4(1.0); }";
  size=sizeof(output);
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,multiple_outputs,sizeof(multiple_outputs)-1,output,&size));
- const char fragment_output_in_vertex[]="#version 330 core\\nvoid main(){ gl_FragColor=vec4(1.0); }";
+ const char fragment_output_in_vertex[]="#version 330 core\nvoid main(){ gl_FragColor=vec4(1.0); }";
  size=sizeof(output);
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,fragment_output_in_vertex,sizeof(fragment_output_in_vertex)-1,output,&size));
- const auto macro_preserved=prepare("#version 330 core\\n  #define LEGACY_SAMPLE texture2D\\nvoid main(){}");
+ const auto macro_preserved=prepare("#version 330 core\n  #define LEGACY_SAMPLE texture2D\nvoid main(){}");
  assert(macro_preserved.find("#define LEGACY_SAMPLE texture2D")!=std::string::npos);
  const char invalid_profile[]="#version 330 potato\nvoid main(){}";
  size=sizeof(output);
