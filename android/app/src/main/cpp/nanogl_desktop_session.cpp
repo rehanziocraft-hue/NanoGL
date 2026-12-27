@@ -74,6 +74,39 @@ extern "C" int32_t nanogl_desktop_gl_bind_attrib_location(uint32_t p,uint32_t i,
 extern "C" int32_t nanogl_desktop_gl_link_program(uint32_t p,char* l,uint64_t* z){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(!z||*z>SIZE_MAX)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;size_t n=static_cast<size_t>(*z);int32_t r=nanogl_gles_link_program(current.context,current.gl,p,l,&n);*z=n;return r;}
 extern "C" int32_t nanogl_desktop_gl_use_program(uint32_t p){return ready()?nanogl_gles_use_program(current.context,current.gl,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_get_uniform_location(uint32_t p,const char* n){return ready()?nanogl_gles_get_uniform_location(current.context,current.gl,p,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+namespace {
+bool resolve_session_object(NanoGLObjectKind kind, uint32_t name, GLuint* native) {
+ if (!ready() || !native || name == 0) return false;
+ uint32_t value = 0;
+ if (nanogl_object_resolve(current.context, kind, name, &value) != 1) return false;
+ *native = static_cast<GLuint>(value);
+ return true;
+}
+}
+extern "C" int32_t nanogl_desktop_gl_get_shader_iv(uint32_t shader,uint32_t pname,int32_t* value){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ GLuint native=0;
+ if(!value||!current.gl->GetShaderiv||!resolve_session_object(NANOGL_OBJECT_SHADER,shader,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint result=0;current.gl->GetShaderiv(native,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+}
+extern "C" int32_t nanogl_desktop_gl_get_program_iv(uint32_t program,uint32_t pname,int32_t* value){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ GLuint native=0;
+ if(!value||!current.gl->GetProgramiv||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint result=0;current.gl->GetProgramiv(native,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+}
+extern "C" int32_t nanogl_desktop_gl_get_shader_info_log(uint32_t shader,int32_t capacity,int32_t* length,char* output){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ GLuint native=0;
+ if(capacity<0||(capacity>0&&!output)||!current.gl->GetShaderInfoLog||!resolve_session_object(NANOGL_OBJECT_SHADER,shader,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLsizei written=0;current.gl->GetShaderInfoLog(native,capacity,&written,output);if(length)*length=written;return NANOGL_DESKTOP_SESSION_OK;
+}
+extern "C" int32_t nanogl_desktop_gl_get_program_info_log(uint32_t program,int32_t capacity,int32_t* length,char* output){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ GLuint native=0;
+ if(capacity<0||(capacity>0&&!output)||!current.gl->GetProgramInfoLog||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLsizei written=0;current.gl->GetProgramInfoLog(native,capacity,&written,output);if(length)*length=written;return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" int32_t nanogl_desktop_gl_uniform1i(int32_t l,int32_t v){return ready()?nanogl_gles_uniform1i(current.context,current.gl,l,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_uniform1f(int32_t l,float v){return ready()?nanogl_gles_uniform1f(current.context,current.gl,l,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_uniform2f(int32_t l,float x,float y){return ready()?nanogl_gles_uniform2f(current.context,current.gl,l,x,y):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
