@@ -4,7 +4,7 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-#define NANOGL_GLES_DISPATCH_ABI_VERSION 9u
+#define NANOGL_GLES_DISPATCH_ABI_VERSION 10u
 #define NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE (1u << 0)
 #define NANOGL_GLES_DISPATCH_CAP_BUFFER_OBJECTS (1u << 1)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURES (1u << 2)
@@ -55,6 +55,7 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP EnableVertexAttribArray)(GLuint);
  void (GL_APIENTRYP VertexAttribPointer)(GLuint, GLint, GLenum, GLboolean, GLsizei, const void*);
  void (GL_APIENTRYP GetVertexAttribiv)(GLuint, GLenum, GLint*);
+ void (GL_APIENTRYP GetVertexAttribfv)(GLuint, GLenum, GLfloat*);
  void (GL_APIENTRYP GetVertexAttribPointerv)(GLuint, GLenum, void**);
  GLint (GL_APIENTRYP GetUniformLocation)(GLuint, const GLchar*);
  void (GL_APIENTRYP GetUniformfv)(GLuint, GLint, GLfloat*);
