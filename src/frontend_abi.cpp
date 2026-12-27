@@ -100,12 +100,21 @@ extern "C" int32_t function(NanoGLContext* context, uint32_t value) { \
     return valid(context) ? changed(expression) : -1; \
 }
 STATE_CALL(nanogl_state_use_program, context->state.set_program(value))
-STATE_CALL(nanogl_state_bind_vertex_array, context->state.set_vertex_array(value))
 STATE_CALL(nanogl_state_bind_framebuffer, context->state.set_framebuffer(value))
 STATE_CALL(nanogl_state_bind_renderbuffer, context->state.set_renderbuffer(value))
 STATE_CALL(nanogl_state_bind_array_buffer, context->state.set_array_buffer(value))
-STATE_CALL(nanogl_state_bind_element_array_buffer, context->state.set_element_array_buffer(value))
 #undef STATE_CALL
+
+extern "C" int32_t nanogl_state_bind_vertex_array(NanoGLContext* context, uint32_t value) {
+    if (!valid(context)) return -1;
+    try { return changed(context->state.set_vertex_array(value)); }
+    catch (...) { return -1; }
+}
+extern "C" int32_t nanogl_state_bind_element_array_buffer(NanoGLContext* context, uint32_t value) {
+    if (!valid(context)) return -1;
+    try { return changed(context->state.set_element_array_buffer(value)); }
+    catch (...) { return -1; }
+}
 
 extern "C" int32_t nanogl_state_active_texture(NanoGLContext* context, uint32_t unit) {
     return !valid(context) || unit >= context->state.texture_unit_count()
