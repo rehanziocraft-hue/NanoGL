@@ -93,6 +93,7 @@ int main() {
     assert(backend == 91);
 
     nanogl_context_on_context_lost(context);
+    assert(nanogl_state_get_vertex_attrib(context, 2, &attrib) == 0);
     assert(nanogl_object_resolve(context, NANOGL_OBJECT_TEXTURE, frontend, &backend) == 0);
     nanogl_context_destroy(context);
 }
