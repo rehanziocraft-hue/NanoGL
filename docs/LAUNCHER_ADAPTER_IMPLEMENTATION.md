@@ -24,3 +24,13 @@ The bridge is deliberately conservative: a launcher must provide a current EGL c
 3. Add host-specific plugin metadata and native packaging.
 4. Run native symbol-load tests and lifecycle tests.
 5. Only then enable discovery metadata for that launcher and perform in-game smoke tests.
+
+ 
+## Adapter boundary clarification (ABI v2)
+
+- `nanogl_launcher_session_get_gles_proc_address` is the explicitly named GLES symbol resolver.
+- The legacy `nanogl_launcher_session_get_proc_address` remains as an ABI-v2 compatibility alias and has **GLES-only** semantics.
+- Neither function is a desktop OpenGL resolver and neither may be passed to LWJGL as a substitute for Minecraft's desktop GL function table.
+- Session attach, validation, access, context-loss notification, and rebind are thread-affine to the thread owning the launcher's current EGL context.
+- The session validates the exact current EGL display, context, and draw surface before returning runtime/dispatch/frontend handles.
+- This does not implement AmberLauncher Renderer V2 callbacks or plugin discovery packaging. Those require the launcher's actual plugin contract and a real desktop-GL compatibility backend; registering the current GLES bridge as a renderer would be incorrect.
