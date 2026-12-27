@@ -47,3 +47,49 @@ extern "C" uint32_t nanogl_desktop_gl_get_error(){
  if(frontend!=NANOGL_GL_NO_ERROR)return frontend;
  return current.gl->GetError();
 }
+
+/* Shader/program and resource entrypoints. Every operation is scoped to the
+ * EGL context attached to this thread and uses frontend virtual object names. */
+extern "C" int32_t nanogl_desktop_gl_gen_buffers(int32_t n,uint32_t* p){return ready()?nanogl_gles_gen_buffers(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_delete_buffers(int32_t n,const uint32_t* p){return ready()?nanogl_gles_delete_buffers(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_bind_buffer(uint32_t t,uint32_t n){return ready()?nanogl_gles_bind_buffer(current.context,current.gl,t,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_buffer_data(uint32_t t,uint32_t n,int64_t z,const void* d,uint32_t u){return ready()?nanogl_gles_buffer_data(current.context,current.gl,t,n,z,d,u):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_buffer_sub_data(uint32_t t,uint32_t n,int64_t o,int64_t z,const void* d){return ready()?nanogl_gles_buffer_sub_data(current.context,current.gl,t,n,o,z,d):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_gen_textures(int32_t n,uint32_t* p){return ready()?nanogl_gles_gen_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_delete_textures(int32_t n,const uint32_t* p){return ready()?nanogl_gles_delete_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_active_texture(uint32_t u){return ready()?nanogl_gles_active_texture(current.context,current.gl,u):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_bind_texture_2d(uint32_t u,uint32_t n){return ready()?nanogl_gles_bind_texture_2d(current.context,current.gl,u,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_texture_parameter_2d(uint32_t u,uint32_t n,uint32_t p,int32_t v){return ready()?nanogl_gles_texture_parameter_2d(current.context,current.gl,u,n,p,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_texture_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t i,int32_t w,int32_t h,int32_t b,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_image_2d(current.context,current.gl,u,n,l,i,w,h,b,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_texture_sub_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t x,int32_t y,int32_t w,int32_t h,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_sub_image_2d(current.context,current.gl,u,n,l,x,y,w,h,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_generate_mipmap_2d(uint32_t u,uint32_t n){return ready()?nanogl_gles_generate_mipmap_2d(current.context,current.gl,u,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_create_shader(uint32_t t){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(t==GL_VERTEX_SHADER)return nanogl_gles_create_shader(current.context,current.gl,GL_VERTEX_SHADER);if(t==GL_FRAGMENT_SHADER)return nanogl_gles_create_shader(current.context,current.gl,GL_FRAGMENT_SHADER);return NANOGL_DESKTOP_SESSION_UNSUPPORTED;}
+extern "C" int32_t nanogl_desktop_gl_delete_shader(uint32_t s){return ready()?nanogl_gles_delete_shader(current.context,current.gl,s):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_shader_source(uint32_t s,uint32_t t,const char* p,uint64_t z){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(z>SIZE_MAX)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;NanoGLShaderStage stage;if(t==GL_VERTEX_SHADER)stage=NANOGL_SHADER_STAGE_VERTEX;else if(t==GL_FRAGMENT_SHADER)stage=NANOGL_SHADER_STAGE_FRAGMENT;else return NANOGL_DESKTOP_SESSION_UNSUPPORTED;return nanogl_gles_shader_source(current.context,current.gl,s,stage,p,static_cast<size_t>(z));}
+extern "C" int32_t nanogl_desktop_gl_compile_shader(uint32_t s,char* p,uint64_t* z){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(!z||*z>SIZE_MAX)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;size_t n=static_cast<size_t>(*z);int32_t r=nanogl_gles_compile_shader(current.context,current.gl,s,p,&n);*z=n;return r;}
+extern "C" int32_t nanogl_desktop_gl_create_program(){return ready()?nanogl_gles_create_program(current.context,current.gl):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_delete_program(uint32_t p){return ready()?nanogl_gles_delete_program(current.context,current.gl,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_attach_shader(uint32_t p,uint32_t s){return ready()?nanogl_gles_attach_shader(current.context,current.gl,p,s):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_bind_attrib_location(uint32_t p,uint32_t i,const char* n){return ready()?nanogl_gles_bind_attrib_location(current.context,current.gl,p,i,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_link_program(uint32_t p,char* l,uint64_t* z){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(!z||*z>SIZE_MAX)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;size_t n=static_cast<size_t>(*z);int32_t r=nanogl_gles_link_program(current.context,current.gl,p,l,&n);*z=n;return r;}
+extern "C" int32_t nanogl_desktop_gl_use_program(uint32_t p){return ready()?nanogl_gles_use_program(current.context,current.gl,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_get_uniform_location(uint32_t p,const char* n){return ready()?nanogl_gles_get_uniform_location(current.context,current.gl,p,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform1i(int32_t l,int32_t v){return ready()?nanogl_gles_uniform1i(current.context,current.gl,l,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform1f(int32_t l,float v){return ready()?nanogl_gles_uniform1f(current.context,current.gl,l,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform2f(int32_t l,float x,float y){return ready()?nanogl_gles_uniform2f(current.context,current.gl,l,x,y):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform3f(int32_t l,float x,float y,float z){return ready()?nanogl_gles_uniform3f(current.context,current.gl,l,x,y,z):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform4f(int32_t l,float x,float y,float z,float w){return ready()?nanogl_gles_uniform4f(current.context,current.gl,l,x,y,z,w):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform2i(int32_t l,int32_t x,int32_t y){return ready()?nanogl_gles_uniform2i(current.context,current.gl,l,x,y):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform3i(int32_t l,int32_t x,int32_t y,int32_t z){return ready()?nanogl_gles_uniform3i(current.context,current.gl,l,x,y,z):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform4i(int32_t l,int32_t x,int32_t y,int32_t z,int32_t w){return ready()?nanogl_gles_uniform4i(current.context,current.gl,l,x,y,z,w):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform_matrix2fv(int32_t l,int32_t n,int32_t t,const float* v){return ready()?nanogl_gles_uniform_matrix2fv(current.context,current.gl,l,n,t,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform_matrix3fv(int32_t l,int32_t n,int32_t t,const float* v){return ready()?nanogl_gles_uniform_matrix3fv(current.context,current.gl,l,n,t,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_uniform_matrix4fv(int32_t l,int32_t n,int32_t t,const float* v){return ready()?nanogl_gles_uniform_matrix4fv(current.context,current.gl,l,n,t,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_enable_vertex_attrib_array(uint32_t i){return ready()?nanogl_gles_vertex_attrib_array(current.context,current.gl,i,1):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_disable_vertex_attrib_array(uint32_t i){return ready()?nanogl_gles_vertex_attrib_array(current.context,current.gl,i,0):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_vertex_attrib_pointer(uint32_t i,int32_t s,uint32_t t,int32_t n,int32_t stride,uint32_t b,uint64_t o){return ready()?nanogl_gles_vertex_attrib_pointer(current.context,current.gl,i,s,t,n,stride,b,o):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_vertex_attrib_divisor(uint32_t i,uint32_t d){return ready()?nanogl_gles_vertex_attrib_divisor(current.context,current.gl,i,d):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_draw_arrays(uint32_t m,int32_t f,int32_t n){return ready()?nanogl_gles_draw_arrays(current.gl,m,f,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_draw_elements(uint32_t m,int32_t n,uint32_t t,uint32_t b,uint64_t o){return ready()?nanogl_gles_draw_elements(current.context,current.gl,m,n,t,b,o):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_blend_func(uint32_t s,uint32_t d){return ready()?nanogl_gles_blend_func(current.context,current.gl,s,d):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_scissor(int32_t x,int32_t y,int32_t w,int32_t h){return ready()?nanogl_gles_scissor(current.context,current.gl,x,y,w,h):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
