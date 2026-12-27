@@ -94,3 +94,10 @@ target_include_directories(nanogl_launcher_adapter PUBLIC "${CMAKE_CURRENT_LIST_
 target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles_dispatch nanogl_frontend EGL)
 target_compile_options(nanogl_launcher_adapter PRIVATE -Wall -Wextra -Wpedantic)
 
+
+# LWJGL FunctionProvider proc-address bridge; desktop backend only.
+add_library(nanogl_lwjgl_bridge SHARED ../src/lwjgl_bridge.cpp)
+target_compile_features(nanogl_lwjgl_bridge PRIVATE cxx_std_17)
+target_include_directories(nanogl_lwjgl_bridge PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_link_libraries(nanogl_lwjgl_bridge PRIVATE nanogl_desktop_gl_abi)
+target_compile_options(nanogl_lwjgl_bridge PRIVATE -Wall -Wextra -Wpedantic)
