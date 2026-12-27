@@ -86,7 +86,7 @@ bool has_precision(const std::string& text, const char* type) {
 bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool& uses_frag_color) {
     std::string out;
     out.reserve(source.size() + 32u);
-    bool line_comment = false, block_comment = false, preprocessor = false;
+    bool line_comment = false, block_comment = false, preprocessor = false, line_has_token = false;
     for (size_t i = 0; i < source.size();) {
         const char ch = source[i];
         if (line_comment) {
@@ -107,8 +107,8 @@ bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool&
         if (ch == '/' && i + 1 < source.size() && source[i + 1] == '*') {
             out += "/*"; i += 2; block_comment = true; continue;
         }
-        if (ch == '\n') { out += ch; ++i; preprocessor = false; continue; }
-        if (ch == '#' && (i == 0 || source[i - 1] == '\n')) preprocessor = true;
+        if (ch == '\n') { out += ch; ++i; preprocessor = false; line_has_token = false; continue; }
+        if (ch == '#' && !line_has_token) preprocessor = true;
         if (!preprocessor && ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == '_')) {
             const size_t begin = i++;
             while (i < source.size()) {
@@ -118,6 +118,7 @@ bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool&
                 ++i;
             }
             const std::string token = source.substr(begin, i - begin);
+            line_has_token = true;
             if (token == "attribute") {
                 if (stage != NANOGL_SHADER_VERTEX) return false;
                 out += "in";
@@ -136,6 +137,7 @@ bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool&
             }
             continue;
         }
+        if (ch != ' ' && ch != '\t' && ch != '\r') line_has_token = true;
         out += ch; ++i;
     }
     source.swap(out);
