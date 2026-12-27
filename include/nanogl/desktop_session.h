@@ -67,6 +67,22 @@ int32_t nanogl_desktop_gl_draw_arrays(uint32_t mode, int32_t first, int32_t coun
 int32_t nanogl_desktop_gl_draw_elements(uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset);
 int32_t nanogl_desktop_gl_blend_func(uint32_t src, uint32_t dst);
 int32_t nanogl_desktop_gl_scissor(int32_t x, int32_t y, int32_t width, int32_t height);
+
+int32_t nanogl_desktop_gl_gen_vertex_arrays(int32_t count, uint32_t* names);
+int32_t nanogl_desktop_gl_delete_vertex_arrays(int32_t count, const uint32_t* names);
+int32_t nanogl_desktop_gl_bind_vertex_array(uint32_t name);
+int32_t nanogl_desktop_gl_gen_framebuffers(int32_t count, uint32_t* names);
+int32_t nanogl_desktop_gl_delete_framebuffers(int32_t count, const uint32_t* names);
+int32_t nanogl_desktop_gl_bind_framebuffer(uint32_t name);
+int32_t nanogl_desktop_gl_framebuffer_texture_2d(uint32_t framebuffer, uint32_t attachment, uint32_t textarget, uint32_t texture, int32_t level);
+int32_t nanogl_desktop_gl_check_framebuffer_status(uint32_t framebuffer, uint32_t* status);
+int32_t nanogl_desktop_gl_gen_renderbuffers(int32_t count, uint32_t* names);
+int32_t nanogl_desktop_gl_delete_renderbuffers(int32_t count, const uint32_t* names);
+int32_t nanogl_desktop_gl_bind_renderbuffer(uint32_t name);
+int32_t nanogl_desktop_gl_renderbuffer_storage(uint32_t renderbuffer, uint32_t internal_format, int32_t width, int32_t height);
+int32_t nanogl_desktop_gl_framebuffer_renderbuffer(uint32_t framebuffer, uint32_t attachment, uint32_t renderbuffer);
+int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t mode, int32_t first, int32_t count, int32_t instances);
+int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset, int32_t instances);
 #ifdef __cplusplus
 }
 #endif
