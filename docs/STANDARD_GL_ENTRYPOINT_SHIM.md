@@ -18,6 +18,7 @@ The resolver currently returns function pointers for:
 - `glTexParameteri`, `glTexImage2D`, `glTexSubImage2D`, `glGenerateMipmap`
 - `glEnableVertexAttribArray`, `glDisableVertexAttribArray`, `glVertexAttribPointer`
 - `glDrawArrays`, `glDrawElements`
+- `glGenVertexArrays`, `glDeleteVertexArrays`, `glBindVertexArray`
 
 Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
 
