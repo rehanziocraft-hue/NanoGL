@@ -1,6 +1,9 @@
 #include "nanogl/gl_entrypoints.h"
 #include <cstring>
 #include <array>
+#include <string>
+#include <vector>
+#include <limits>
 
 namespace {
 thread_local GLenum pending_error = GL_NO_ERROR;
@@ -256,6 +259,106 @@ void GL_APIENTRY nglFramebufferRenderbuffer(GLenum target, GLenum attachment,
     if (!bound_framebuffer) { set_error(GL_INVALID_OPERATION); return; }
     ok_bool(nanogl_desktop_gl_framebuffer_renderbuffer(bound_framebuffer, attachment, renderbuffer));
 }
+GLuint GL_APIENTRY nglCreateShader(GLenum type) {
+    if (type != GL_VERTEX_SHADER && type != GL_FRAGMENT_SHADER) { set_error(GL_INVALID_ENUM); return 0; }
+    const int32_t shader = nanogl_desktop_gl_create_shader(type);
+    if (shader <= 0) { set_error(GL_INVALID_OPERATION); return 0; }
+    int32_t actual_type = 0;
+    if (!ok_zero(nanogl_desktop_gl_get_shader_iv(static_cast<uint32_t>(shader), GL_SHADER_TYPE, &actual_type))) return 0;
+    return static_cast<GLuint>(shader);
+}
+void GL_APIENTRY nglDeleteShader(GLuint shader) {
+    if (shader == 0) return;
+    ok_bool(nanogl_desktop_gl_delete_shader(shader));
+}
+void GL_APIENTRY nglShaderSource(GLuint shader, GLsizei count,
+                                 const GLchar* const* strings, const GLint* lengths) {
+    if (count < 0 || (count > 0 && !strings)) { set_error(GL_INVALID_VALUE); return; }
+    try {
+        std::string source;
+        for (GLsizei i=0;i<count;++i) {
+            if (!strings[i]) { set_error(GL_INVALID_VALUE); return; }
+            const size_t n = lengths && lengths[i] >= 0
+                ? static_cast<size_t>(lengths[i]) : std::strlen(strings[i]);
+            if (n > (1u << 24) || source.size() > (1u << 24) - n) {
+                set_error(GL_INVALID_VALUE); return;
+            }
+            source.append(strings[i], n);
+        }
+        int32_t type = 0;
+        if (!ok_zero(nanogl_desktop_gl_get_shader_iv(shader, GL_SHADER_TYPE, &type))) return;
+        ok_bool(nanogl_desktop_gl_shader_source(shader, static_cast<uint32_t>(type),
+            source.data(), static_cast<uint64_t>(source.size())));
+    } catch (...) { set_error(GL_OUT_OF_MEMORY); }
+}
+void GL_APIENTRY nglCompileShader(GLuint shader) {
+    int32_t type = 0;
+    if (!ok_zero(nanogl_desktop_gl_get_shader_iv(shader, GL_SHADER_TYPE, &type))) return;
+    uint64_t log_size = 0;
+    (void)nanogl_desktop_gl_compile_shader(shader, nullptr, &log_size);
+}
+void GL_APIENTRY nglGetShaderiv(GLuint shader, GLenum pname, GLint* value) {
+    if (!value) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_get_shader_iv(shader, pname, value));
+}
+void GL_APIENTRY nglGetShaderInfoLog(GLuint shader, GLsizei capacity,
+                                     GLsizei* length, GLchar* output) {
+    if (capacity < 0 || (capacity > 0 && !output)) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_get_shader_info_log(shader, capacity, length, output));
+}
+GLuint GL_APIENTRY nglCreateProgram(void) {
+    const int32_t program = nanogl_desktop_gl_create_program();
+    if (program <= 0) { set_error(GL_INVALID_OPERATION); return 0; }
+    int32_t linked = 0;
+    if (!ok_zero(nanogl_desktop_gl_get_program_iv(static_cast<uint32_t>(program), GL_LINK_STATUS, &linked))) return 0;
+    return static_cast<GLuint>(program);
+}
+void GL_APIENTRY nglDeleteProgram(GLuint program) {
+    if (program == 0) return;
+    ok_bool(nanogl_desktop_gl_delete_program(program));
+}
+void GL_APIENTRY nglAttachShader(GLuint program, GLuint shader) {
+    ok_bool(nanogl_desktop_gl_attach_shader(program, shader));
+}
+void GL_APIENTRY nglBindAttribLocation(GLuint program, GLuint index, const GLchar* name) {
+    if (!name) { set_error(GL_INVALID_VALUE); return; }
+    ok_bool(nanogl_desktop_gl_bind_attrib_location(program, index, name));
+}
+void GL_APIENTRY nglLinkProgram(GLuint program) {
+    int32_t linked = 0;
+    if (!ok_zero(nanogl_desktop_gl_get_program_iv(program, GL_LINK_STATUS, &linked))) return;
+    uint64_t log_size = 0;
+    (void)nanogl_desktop_gl_link_program(program, nullptr, &log_size);
+}
+void GL_APIENTRY nglGetProgramiv(GLuint program, GLenum pname, GLint* value) {
+    if (!value) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_get_program_iv(program, pname, value));
+}
+void GL_APIENTRY nglGetProgramInfoLog(GLuint program, GLsizei capacity,
+                                      GLsizei* length, GLchar* output) {
+    if (capacity < 0 || (capacity > 0 && !output)) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_get_program_info_log(program, capacity, length, output));
+}
+void GL_APIENTRY nglUseProgram(GLuint program) {
+    ok_state(nanogl_desktop_gl_use_program(program));
+}
+GLint GL_APIENTRY nglGetUniformLocation(GLuint program, const GLchar* name) {
+    if (!name) { set_error(GL_INVALID_VALUE); return -1; }
+    const int32_t location = nanogl_desktop_gl_get_uniform_location(program, name);
+    if (location == -2) { set_error(GL_INVALID_OPERATION); return -1; }
+    return location;
+}
+void GL_APIENTRY nglUniform1i(GLint location, GLint value) { ok_bool(nanogl_desktop_gl_uniform1i(location,value)); }
+void GL_APIENTRY nglUniform1f(GLint location, GLfloat value) { ok_bool(nanogl_desktop_gl_uniform1f(location,value)); }
+void GL_APIENTRY nglUniform2f(GLint location, GLfloat x, GLfloat y) { ok_bool(nanogl_desktop_gl_uniform2f(location,x,y)); }
+void GL_APIENTRY nglUniform3f(GLint location, GLfloat x, GLfloat y, GLfloat z) { ok_bool(nanogl_desktop_gl_uniform3f(location,x,y,z)); }
+void GL_APIENTRY nglUniform4f(GLint location, GLfloat x, GLfloat y, GLfloat z, GLfloat w) { ok_bool(nanogl_desktop_gl_uniform4f(location,x,y,z,w)); }
+void GL_APIENTRY nglUniform2i(GLint location, GLint x, GLint y) { ok_bool(nanogl_desktop_gl_uniform2i(location,x,y)); }
+void GL_APIENTRY nglUniform3i(GLint location, GLint x, GLint y, GLint z) { ok_bool(nanogl_desktop_gl_uniform3i(location,x,y,z)); }
+void GL_APIENTRY nglUniform4i(GLint location, GLint x, GLint y, GLint z, GLint w) { ok_bool(nanogl_desktop_gl_uniform4i(location,x,y,z,w)); }
+void GL_APIENTRY nglUniformMatrix2fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix2fv(location,count,transpose==GL_TRUE?1:0,value)); }
+void GL_APIENTRY nglUniformMatrix3fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix3fv(location,count,transpose==GL_TRUE?1:0,value)); }
+void GL_APIENTRY nglUniformMatrix4fv(GLint location, GLsizei count, GLboolean transpose, const GLfloat* value) { ok_bool(nanogl_desktop_gl_uniform_matrix4fv(location,count,transpose==GL_TRUE?1:0,value)); }
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
@@ -303,6 +406,32 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glBindRenderbuffer",nglBindRenderbuffer);
     MAP("glRenderbufferStorage",nglRenderbufferStorage);
     MAP("glFramebufferRenderbuffer",nglFramebufferRenderbuffer);
+    MAP("glCreateShader",nglCreateShader);
+    MAP("glDeleteShader",nglDeleteShader);
+    MAP("glShaderSource",nglShaderSource);
+    MAP("glCompileShader",nglCompileShader);
+    MAP("glGetShaderiv",nglGetShaderiv);
+    MAP("glGetShaderInfoLog",nglGetShaderInfoLog);
+    MAP("glCreateProgram",nglCreateProgram);
+    MAP("glDeleteProgram",nglDeleteProgram);
+    MAP("glAttachShader",nglAttachShader);
+    MAP("glBindAttribLocation",nglBindAttribLocation);
+    MAP("glLinkProgram",nglLinkProgram);
+    MAP("glGetProgramiv",nglGetProgramiv);
+    MAP("glGetProgramInfoLog",nglGetProgramInfoLog);
+    MAP("glUseProgram",nglUseProgram);
+    MAP("glGetUniformLocation",nglGetUniformLocation);
+    MAP("glUniform1i",nglUniform1i);
+    MAP("glUniform1f",nglUniform1f);
+    MAP("glUniform2f",nglUniform2f);
+    MAP("glUniform3f",nglUniform3f);
+    MAP("glUniform4f",nglUniform4f);
+    MAP("glUniform2i",nglUniform2i);
+    MAP("glUniform3i",nglUniform3i);
+    MAP("glUniform4i",nglUniform4i);
+    MAP("glUniformMatrix2fv",nglUniformMatrix2fv);
+    MAP("glUniformMatrix3fv",nglUniformMatrix3fv);
+    MAP("glUniformMatrix4fv",nglUniformMatrix4fv);
 #undef MAP
     return nullptr;
 }
