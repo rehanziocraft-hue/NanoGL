@@ -43,6 +43,9 @@ int main() {
     assert(nanogl_state_get_vertex_attrib(context, 2, &attrib) == 1 && attrib.enabled == 1);
     assert(nanogl_state_vertex_attrib_enabled(context, 2, 1) == 0);
     assert(nanogl_state_vertex_attrib_pointer(context, 2, 3, 0x1406u, 1, 24, 11, 16) == 0);
+    nanogl_context_invalidate_state(context);
+    assert(nanogl_state_get_vertex_attrib(context, 2, &attrib) == 1);
+    assert(attrib.enabled == 1 && attrib.pointer_known == 1 && attrib.divisor == 3);
     assert(nanogl_state_bind_framebuffer(context, 2) == 1);
     assert(nanogl_state_bind_renderbuffer(context, 3) == 1);
     assert(nanogl_state_active_texture(context, 4) == -1);
