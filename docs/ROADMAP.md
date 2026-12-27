@@ -17,7 +17,8 @@
 - [x] Enforce context/thread affinity in frontend state and test wrong-thread rejection.
 - [x] Add cache-aware GLES wrappers for common program, buffer, texture-2D, viewport, scissor, blend, depth, and cull calls.
 - [x] Add GLES-backed vertex attribute, indexed draw, framebuffer attachment/status, and renderbuffer storage adapters.
-- [ ] Add per-target texture tracking, complete VAO fallback state, and full desktop OpenGL entrypoint interception.
+- [x] Track element-array-buffer bindings per VAO in the GL state cache.
+- [ ] Add per-target texture tracking, full VAO attribute/divisor fallback state, and full desktop OpenGL entrypoint interception.
 - [x] Add explicit virtual-name buffer data/subdata and 2D texture parameter/upload adapters (limited GLES operations).
 - [x] Add a limited driver-backed GLES shader/program pipeline with conservative GLSL ES 3.00 preamble preparation.\n- [ ] Implement complete desktop GLSL-to-GLES translation, desktop-only syntax conversion, and comprehensive shader validation.
 - [ ] Implement and validate OpenGL ES feature coverage against target Minecraft versions.
