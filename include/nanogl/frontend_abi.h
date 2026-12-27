@@ -23,7 +23,11 @@ void nanogl_context_invalidate_state(NanoGLContext*);void nanogl_context_on_cont
 int32_t nanogl_context_record_error(NanoGLContext*,uint32_t gl_error);
 uint32_t nanogl_context_get_error(NanoGLContext*);
 void nanogl_context_clear_errors(NanoGLContext*);
+int32_t nanogl_context_uniform_location_register(NanoGLContext*,uint32_t program,int32_t native_location);
+int32_t nanogl_context_uniform_location_resolve(NanoGLContext*,int32_t token,uint32_t active_program,int32_t* native_location);
+void nanogl_context_invalidate_program_uniforms(NanoGLContext*,uint32_t program);
 int32_t nanogl_state_use_program(NanoGLContext*,uint32_t);
+int32_t nanogl_state_get_program(NanoGLContext*,uint32_t*);
 int32_t nanogl_state_bind_vertex_array(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_framebuffer(NanoGLContext*,uint32_t);
 int32_t nanogl_state_bind_renderbuffer(NanoGLContext*,uint32_t);
