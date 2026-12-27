@@ -19,6 +19,7 @@
 - [x] Add GLES-backed vertex attribute, indexed draw, framebuffer attachment/status, and renderbuffer storage adapters.
 - [x] Track element-array-buffer bindings per VAO in the GL state cache.
 - [x] Track per-VAO vertex attribute enable, pointer format, captured array-buffer name, offset, and instancing divisor in the frontend state cache.
+- [x] Connect VAO attribute enable/pointer/divisor updates to the per-context state cache and use program-scoped uniform location tokens invalidated on relink/delete.
 - [ ] Add per-target texture tracking, GLES attribute-state replay/fallback, and full desktop OpenGL entrypoint interception.
 - [x] Add explicit virtual-name buffer data/subdata and 2D texture parameter/upload adapters (limited GLES operations).
 - [x] Add a limited driver-backed GLES shader/program pipeline with conservative GLSL ES 3.00 preamble preparation.\n- [ ] Implement complete desktop GLSL-to-GLES translation, desktop-only syntax conversion, and comprehensive shader validation.
