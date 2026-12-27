@@ -32,6 +32,11 @@ int main() {
     assert(nanogl_context_record_error(context, 0x0502u) == 1);
     nanogl_context_clear_errors(context);
     assert(nanogl_context_get_error(context) == 0);
+    const uint32_t all_gl_errors[] = {0x0500u, 0x0501u, 0x0502u, 0x0503u, 0x0504u, 0x0505u, 0x0506u};
+    for (uint32_t error : all_gl_errors) assert(nanogl_context_record_error(context, error) == 1);
+    assert(nanogl_context_record_error(context, 0x0500u) == 0);
+    for (uint32_t error : all_gl_errors) assert(nanogl_context_get_error(context) == error);
+    assert(nanogl_context_get_error(context) == 0);
 
     int32_t cross_thread_result = 0;
     std::thread wrong_thread([&] {
