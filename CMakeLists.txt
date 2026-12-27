@@ -7,6 +7,7 @@ option(NANOGL_BUILD_TESTS "Build NanoGL tests" ON)
 
 add_library(nanogl STATIC
     src/renderer.cpp
+    src/desktop_gl_abi.cpp
     src/shader_compat.cpp
     src/object_registry.cpp
     src/gl_state.cpp
@@ -53,4 +54,8 @@ if(NANOGL_BUILD_TESTS)
     add_executable(nanogl_frontend_abi_tests tests/frontend_abi_tests.cpp)
     target_link_libraries(nanogl_frontend_abi_tests PRIVATE NanoGL::NanoGL)
     add_test(NAME nanogl_frontend_abi_tests COMMAND nanogl_frontend_abi_tests)
+
+    add_executable(nanogl_desktop_gl_abi_tests tests/desktop_gl_abi_tests.cpp)
+    target_link_libraries(nanogl_desktop_gl_abi_tests PRIVATE NanoGL::NanoGL)
+    add_test(NAME nanogl_desktop_gl_abi_tests COMMAND nanogl_desktop_gl_abi_tests)
 endif()
