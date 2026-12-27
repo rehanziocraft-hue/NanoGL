@@ -24,6 +24,9 @@ The resolver currently returns function pointers for:
 - `glFramebufferTexture2D`, `glCheckFramebufferStatus`
 - `glGenRenderbuffers`, `glDeleteRenderbuffers`, `glBindRenderbuffer`
 - `glRenderbufferStorage`, `glFramebufferRenderbuffer`
+- Shader lifecycle and diagnostics: `glCreateShader`, `glDeleteShader`, `glShaderSource`, `glCompileShader`, `glGetShaderiv`, `glGetShaderInfoLog`
+- Program lifecycle and diagnostics: `glCreateProgram`, `glDeleteProgram`, `glAttachShader`, `glBindAttribLocation`, `glLinkProgram`, `glGetProgramiv`, `glGetProgramInfoLog`, `glUseProgram`
+- Uniform lookup and setters: `glGetUniformLocation`, scalar/vector integer and float setters, and 2×2/3×3/4×4 matrix setters
 
 Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
 
