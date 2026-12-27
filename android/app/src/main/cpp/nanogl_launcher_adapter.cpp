@@ -98,7 +98,11 @@ extern "C" NanoGLContext* nanogl_launcher_session_frontend_context(const NanoGLL
 extern "C" uint32_t nanogl_launcher_session_capabilities(const NanoGLLauncherSession* s) {
  return nanogl_launcher_session_validate(s)==NANOGL_LAUNCHER_OK ? s->dispatch.capabilities : 0;
 }
-extern "C" void* nanogl_launcher_session_get_proc_address(const NanoGLLauncherSession* s,const char* name) {
+extern "C" void* nanogl_launcher_session_get_gles_proc_address(const NanoGLLauncherSession* s,const char* name) {
  if (nanogl_launcher_session_validate(s)!=NANOGL_LAUNCHER_OK || !name || !name[0]) return nullptr;
+ // GLES symbols are not a desktop OpenGL ABI and must never be given to LWJGL.
  return nanogl_runtime_get_proc_address(name);
+}
+extern "C" void* nanogl_launcher_session_get_proc_address(const NanoGLLauncherSession* s,const char* name) {
+ return nanogl_launcher_session_get_gles_proc_address(s,name);
 }
