@@ -47,3 +47,6 @@ milestones.
 ## Frontend ABI v2
 
 The frontend C ABI is version 2. Uniform locations returned by the GLES frontend are context-owned opaque tokens scoped to their program. Uniform updates resolve tokens against the currently bound frontend program; stale tokens are invalidated when a program is relinked or deleted and when the EGL context is lost. Vertex attribute enable, pointer format, captured array-buffer name, offset, and divisor are recorded per VAO in the context state cache. These features do not constitute desktop OpenGL entrypoint interception.
+
+
+ABI v10 adds `GetVertexAttribfv` to the dispatch table. NanoGL currently uses it only for the four-component `GL_CURRENT_VERTEX_ATTRIB` query; this does not imply complete desktop vertex attribute query coverage.
