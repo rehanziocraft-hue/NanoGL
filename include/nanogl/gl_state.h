@@ -22,6 +22,7 @@ public:
  bool set_vertex_attrib_pointer(std::uint32_t,std::int32_t,std::uint32_t,bool,std::int32_t,std::uint32_t,std::uint64_t);
  bool set_vertex_attrib_divisor(std::uint32_t,std::uint32_t);
  bool get_vertex_attrib(std::uint32_t,VertexAttribState*) const noexcept;
+ bool get_program(std::uint32_t* out) const noexcept;
  bool set_active_texture(std::uint32_t) noexcept;
  bool set_texture_binding(std::uint32_t,std::uint32_t) noexcept;
  bool set_viewport(Rect) noexcept; bool set_scissor(Rect) noexcept;
