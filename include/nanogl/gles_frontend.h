@@ -59,6 +59,14 @@ int32_t nanogl_gles_link_program(NanoGLContext*, const NanoGLGLESDispatch*, uint
 int32_t nanogl_gles_get_uniform_location(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, const char* name);
 int32_t nanogl_gles_uniform1i(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t value);
 int32_t nanogl_gles_uniform1f(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, float value);
+int32_t nanogl_gles_uniform2f(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, float x, float y);
+int32_t nanogl_gles_uniform3f(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, float x, float y, float z);
+int32_t nanogl_gles_uniform4f(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, float x, float y, float z, float w);
+int32_t nanogl_gles_uniform2i(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t x, int32_t y);
+int32_t nanogl_gles_uniform3i(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t x, int32_t y, int32_t z);
+int32_t nanogl_gles_uniform4i(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t x, int32_t y, int32_t z, int32_t w);
+int32_t nanogl_gles_uniform_matrix2fv(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t count, int32_t transpose, const float* value);
+int32_t nanogl_gles_uniform_matrix3fv(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t count, int32_t transpose, const float* value);
 int32_t nanogl_gles_uniform_matrix4fv(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t count, int32_t transpose, const float* value);
 #ifdef __cplusplus
 }
