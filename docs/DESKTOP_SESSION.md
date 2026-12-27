@@ -1,17 +1,25 @@
 # Desktop session bridge — ABI v1
 
-This is a deliberately small, thread-local session bridge built on the MobileGlues architectural lesson that current GL context and state are thread/context scoped.
+The session bridge binds an existing NanoGL frontend context and a validated GLES dispatch table to the calling thread. EGL remains owned by the launcher: this library does not create, make current, unbind, or destroy EGL objects.
 
-It binds an existing NanoGL frontend context and a validated GLES dispatch table to the calling thread. It never creates, makes current, unbinds, or destroys EGL objects; the launcher remains the EGL owner.
+## Implemented desktop-facing surface
 
-Currently implemented desktop-facing calls:
-- Viewport, routed through NanoGL state tracking.
-- ClearColor and Clear, forwarded only after validating the clear mask.
-- Enable/Disable for BLEND, DEPTH_TEST, and CULL_FACE, routed through tracked state.
-- GetError, draining NanoGL frontend errors before consulting the driver queue.
+All calls require an attached session on the current thread. Object names passed to or returned from resource APIs are NanoGL virtual names, not raw driver GLES names.
 
-Unsupported capabilities return an explicit unsupported status; they are not silently passed through. Detach clears only the calling thread's NanoGL session.
+- Context/session: attach, detach, thread-local current session.
+- State and clears: Viewport, Scissor, ClearColor, Clear, Enable/Disable for BLEND, DEPTH_TEST, CULL_FACE, BlendFunc, GetError.
+- Buffers: generate/delete/bind, BufferData, BufferSubData.
+- Textures: generate/delete, active unit, 2D bind/parameters/image/sub-image/mipmap.
+- Shader/program pipeline: create/delete vertex and fragment shaders, source preparation, compile status/log, create/delete/attach/link/use program, attribute binding, uniform locations.
+- Uniforms: scalar/vector float and integer setters plus 2x2, 3x3, and 4x4 matrix setters, including desktop transpose semantics handled by the frontend.
+- Vertex input and drawing: attribute enable/disable/pointer/divisor, DrawArrays, DrawElements.
 
-This is not a complete desktop OpenGL implementation. It does not yet provide a complete proc-address table, object virtualization for every call, desktop error equivalence, shader translation, or LWJGL/Minecraft integration.
+The source-size and log-size parameters on the C ABI use explicit byte counts. Shader stage inputs are limited to vertex and fragment. Texture targets are limited to 2D. Unsupported capabilities are reported rather than silently forwarded.
 
-Reference: MobileGlues context tracking and semantic wrapper architecture, documented in docs/MOBILEGLUES_REFERENCE_MAP.md.
+## Important limits
+
+This is a larger desktop-facing wrapper surface, **not yet a complete desktop OpenGL implementation**. It does not yet expose a standard gl* proc-address table for LWJGL, cover all OpenGL versions/extensions and query/state APIs, implement complete desktop error semantics, or translate the full desktop GLSL language to GLES. The current shader adapter is intentionally conservative. No Minecraft runtime or launcher integration is claimed.
+
+## Architecture reference
+
+The thread/context ownership model and semantic-wrapper approach are informed by the MobileGlues architecture review in docs/MOBILEGLUES_REFERENCE_MAP.md. No MobileGlues backend code is copied by this bridge.
