@@ -54,7 +54,7 @@ bool supported_version(const std::string& directive) {
     if (p == t.size()) return true;
     if (t[p] != ' ' && t[p] != '\t' && t[p] != '\r') return false;
     while (p < t.size() && (t[p] == ' ' || t[p] == '\t' || t[p] == '\r')) ++p;
-    size_t end = t.find_last_not_of(" \\t\\r");
+    size_t end = t.find_last_not_of(" \t\r");
     if (p == t.size()) return true;
     if (end == std::string::npos || end < p) return false;
     const std::string profile = t.substr(p, end - p + 1);
