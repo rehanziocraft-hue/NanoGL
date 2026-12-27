@@ -108,3 +108,10 @@ target_compile_features(nanogl_lwjgl_bridge PRIVATE cxx_std_17)
 target_include_directories(nanogl_lwjgl_bridge PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
 target_link_libraries(nanogl_lwjgl_bridge PRIVATE nanogl_desktop_gl_abi)
 target_compile_options(nanogl_lwjgl_bridge PRIVATE -Wall -Wextra -Wpedantic)
+
+# Conservative standard gl* entrypoint resolver. Unsupported functions resolve to NULL.
+add_library(nanogl_gl_entrypoints SHARED app/src/main/cpp/nanogl_gl_entrypoints.cpp)
+target_compile_features(nanogl_gl_entrypoints PRIVATE cxx_std_17)
+target_include_directories(nanogl_gl_entrypoints PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_link_libraries(nanogl_gl_entrypoints PRIVATE nanogl_desktop_session)
+target_compile_options(nanogl_gl_entrypoints PRIVATE -Wall -Wextra -Wpedantic)
