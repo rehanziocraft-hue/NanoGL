@@ -50,7 +50,11 @@ bool supported_version(const std::string& directive) {
         ++p;
         ++digits;
     }
-    return digits != 0 && version >= 130 && version <= 330;
+    if (digits == 0 || version < 130 || version > 330) return false;
+    while (p < t.size() && (t[p] == ' ' || t[p] == '\t' || t[p] == '\r')) ++p;
+    if (p == t.size()) return true;
+    const std::string profile = t.substr(p);
+    return profile == "core" || profile == "compatibility" || profile == "es";
 }
 
 bool has_precision(const std::string& text, const char* type) {
