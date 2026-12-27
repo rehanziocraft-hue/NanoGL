@@ -1,0 +1,52 @@
+# Standard GL entrypoint shim — ABI v1
+
+This milestone introduces a conservative resolver for a small subset of standard OpenGL C entrypoint signatures. It is not a complete desktop OpenGL implementation and is not suitable for Minecraft/LWJGL startup yet.
+
+## Implemented symbols
+
+The resolver currently returns function pointers for:
+- `glGetError`
+- `glViewport`
+- `glClearColor`
+- `glClear`
+- `glEnable` and `glDisable` (only BLEND, DEPTH_TEST, CULL_FACE)
+- `glBlendFunc`
+- `glScissor`
+- `glGenBuffers`, `glDeleteBuffers`, `glBindBuffer`
+- `glBufferData`, `glBufferSubData`
+- `glActiveTexture`, `glGenTextures`, `glDeleteTextures`, `glBindTexture`
+- `glTexParameteri`, `glTexImage2D`, `glTexSubImage2D`, `glGenerateMipmap`
+- `glEnableVertexAttribArray`, `glDisableVertexAttribArray`, `glVertexAttribPointer`
+- `glDrawArrays`, `glDrawElements`
+- `glGenVertexArrays`, `glDeleteVertexArrays`, `glBindVertexArray`
+- `glVertexAttribDivisor`, `glDrawArraysInstanced`, `glDrawElementsInstanced`
+- `glGenFramebuffers`, `glDeleteFramebuffers`, `glBindFramebuffer`
+- `glFramebufferTexture2D`, `glCheckFramebufferStatus`
+- `glGenRenderbuffers`, `glDeleteRenderbuffers`, `glBindRenderbuffer`
+- `glRenderbufferStorage`, `glFramebufferRenderbuffer`
+- Shader lifecycle and diagnostics: `glCreateShader`, `glDeleteShader`, `glShaderSource`, `glCompileShader`, `glGetShaderiv`, `glGetShaderInfoLog`
+- Program lifecycle and diagnostics: `glCreateProgram`, `glDeleteProgram`, `glAttachShader`, `glBindAttribLocation`, `glLinkProgram`, `glGetProgramiv`, `glGetProgramInfoLog`, `glUseProgram`
+- Uniform lookup and setters: `glGetUniformLocation`, scalar/vector integer and float setters, and 2×2/3×3/4×4 matrix setters
+
+Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
+
+## Deliberately not exposed yet
+
+- `glGetString`, `glGetIntegerv`, and the query/state surface needed by LWJGL.
+- Shader/program lifecycle and status-query entrypoints, VAO/framebuffer, synchronization, and broader draw entrypoints through standard GL signatures.
+- Complete OpenGL error semantics, extension enumeration, desktop version/capability reporting, and context lifecycle integration.
+- A complete LWJGL FunctionProvider or Minecraft renderer.
+
+The existing `nanogl_lwjgl_bridge` remains a callback boundary around a registered desktop backend. This shim is not registered as that backend because it cannot truthfully advertise a desktop GL version or satisfy Minecraft's required function set.
+
+## Build
+
+Android CMake packages `libnanogl_gl_entrypoints.so` for supported ABIs. CI checks the library and its public resolver ABI. Passing that build check verifies packaging only, not OpenGL conformance or Minecraft compatibility.
+
+
+### Conservative context queries
+
+The shim exposes `glGetString` only for `GL_VENDOR` and `GL_RENDERER`, returning the actual GLES driver strings. It deliberately rejects `GL_VERSION` and `GL_EXTENSIONS` rather than misrepresenting an ES context as desktop OpenGL. `glGetIntegerv` currently supports a small allowlist of GLES-backed limits (`GL_MAX_TEXTURE_SIZE`, cube-map size, texture units, vertex attributes, renderbuffer size, and viewport dimensions). Unsupported pnames return `GL_INVALID_ENUM`; this is not a complete desktop query implementation.
+
+
+The query shim also exposes `glGetFloatv` and `glGetBooleanv` for the same small allowlist of numeric limit pnames. These are conversions of the actual integer limit values, not general state queries. Boolean state queries such as `GL_BLEND` remain unsupported until NanoGL tracks and reports those states accurately.
