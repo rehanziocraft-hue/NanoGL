@@ -60,6 +60,25 @@ int main() {
     assert(context == nullptr);
 
     backend = make_backend();
+    backend.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION + 1u;
+    assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_ABI_MISMATCH);
+    assert(context == nullptr);
+
+    backend = make_backend();
+    backend.capabilities.struct_size = sizeof(NanoGLDesktopGLCapabilities) - 1u;
+    assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_ABI_MISMATCH);
+    assert(context == nullptr);
+
+    backend = make_backend();
+    assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_OK);
+    NanoGLDesktopGLCapabilities too_small{};
+    too_small.struct_size = sizeof(too_small) - 1u;
+    assert(nanogl_desktop_gl_get_capabilities(context, &too_small) ==
+           NANOGL_DESKTOP_GL_INVALID_ARGUMENT);
+    nanogl_desktop_gl_destroy(context);
+    context = nullptr;
+
+    backend = make_backend();
     backend.resolve_proc = nullptr;
     assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_NO_RESOLVER);
     assert(context == nullptr);
