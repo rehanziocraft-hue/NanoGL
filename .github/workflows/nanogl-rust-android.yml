@@ -141,6 +141,7 @@ jobs:
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_function_provider"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_get_capabilities"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_supports_feature"
+            readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_validate_proc_set"
             readelf -d "$LWJGL_BRIDGE_SO" | grep -q "libnanogl_desktop_gl_abi.so"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_adapter_abi_version"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_attach"
