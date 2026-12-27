@@ -11,6 +11,18 @@ int main() {
 
     assert(nanogl_state_use_program(context, 0) == 1);
     assert(nanogl_state_use_program(context, 0) == 0);
+    uint32_t active_program = 99;
+    assert(nanogl_state_get_program(context, &active_program) == 1 && active_program == 0);
+    assert(nanogl_state_use_program(context, 7) == 1);
+    assert(nanogl_state_get_program(context, &active_program) == 1 && active_program == 7);
+    const int32_t uniform_token = nanogl_context_uniform_location_register(context, 7, 12);
+    assert(uniform_token > 0);
+    int32_t native_uniform = -1;
+    assert(nanogl_context_uniform_location_resolve(context, uniform_token, 7, &native_uniform) == 1 && native_uniform == 12);
+    assert(nanogl_context_uniform_location_resolve(context, uniform_token, 8, &native_uniform) == 0);
+    nanogl_context_invalidate_program_uniforms(context, 7);
+    assert(nanogl_context_uniform_location_resolve(context, uniform_token, 7, &native_uniform) == 0);
+    assert(nanogl_state_use_program(context, 0) == 1);
     assert(nanogl_state_bind_vertex_array(context, 1) == 1);
     assert(nanogl_state_bind_vertex_array(context, 1) == 0);
     assert(nanogl_state_vertex_attrib_enabled(context, 2, 1) == 1);
