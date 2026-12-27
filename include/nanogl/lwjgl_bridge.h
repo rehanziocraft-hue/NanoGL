@@ -33,6 +33,9 @@ NanoGLLWJGLStatus nanogl_lwjgl_bridge_get_capabilities(
     const NanoGLLWJGLBridge* bridge, NanoGLDesktopGLCapabilities* out_capabilities);
 int32_t nanogl_lwjgl_bridge_supports_feature(
     const NanoGLLWJGLBridge* bridge, uint64_t feature_mask);
+NanoGLLWJGLStatus nanogl_lwjgl_bridge_validate_proc_set(
+    const NanoGLLWJGLBridge* bridge, const char* const* names,
+    uint32_t name_count, uint32_t* missing_index);
 
 #ifdef __cplusplus
 }
