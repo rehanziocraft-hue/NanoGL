@@ -41,6 +41,25 @@ extern "C" int32_t nanogl_desktop_gl_clear(uint32_t mask){
 }
 extern "C" int32_t nanogl_desktop_gl_enable(uint32_t cap){return toggle(cap,true);}
 extern "C" int32_t nanogl_desktop_gl_disable(uint32_t cap){return toggle(cap,false);}
+extern "C" const uint8_t* nanogl_desktop_gl_get_string(uint32_t name){
+ if(!ready()||!current.gl->GetString)return nullptr;
+ if(name!=GL_VENDOR&&name!=GL_RENDERER)return nullptr;
+ return current.gl->GetString(name);
+}
+extern "C" int32_t nanogl_desktop_gl_get_integer(uint32_t pname,int32_t* values,uint32_t count){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!values||!current.gl->GetIntegerv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ uint32_t required=1;
+ if(pname==GL_MAX_VIEWPORT_DIMS)required=2;
+ else if(pname!=GL_MAX_TEXTURE_SIZE&&pname!=GL_MAX_CUBE_MAP_TEXTURE_SIZE&&
+         pname!=GL_MAX_TEXTURE_IMAGE_UNITS&&pname!=GL_MAX_VERTEX_ATTRIBS&&
+         pname!=GL_MAX_RENDERBUFFER_SIZE&&pname!=GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS&&
+         pname!=GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ if(count<required)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint result[2]={0,0};current.gl->GetIntegerv(pname,result);
+ for(uint32_t i=0;i<required;++i)values[i]=result[i];
+ return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" uint32_t nanogl_desktop_gl_get_error(){
  if(!ready())return NANOGL_GL_INVALID_OPERATION;
  const uint32_t frontend=nanogl_context_get_error(current.context);
