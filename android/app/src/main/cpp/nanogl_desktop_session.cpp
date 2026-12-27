@@ -164,6 +164,23 @@ extern "C" int32_t nanogl_desktop_gl_framebuffer_renderbuffer(uint32_t f,uint32_
 extern "C" int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t m,int32_t f,int32_t n,int32_t i){return ready()?nanogl_gles_draw_arrays_instanced(current.gl,m,f,n,i):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t m,int32_t n,uint32_t t,uint32_t b,uint64_t o,int32_t i){return ready()?nanogl_gles_draw_elements_instanced(current.context,current.gl,m,n,t,b,o,i):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 
+
+extern "C" int32_t nanogl_desktop_gl_get_uniformfv(uint32_t program,int32_t location,float* values){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ uint32_t native_program=0;int32_t native_location=-1;
+ if(!values||!current.gl->GetUniformfv||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
+    !nanogl_context_uniform_location_resolve(current.context,location,program,&native_location))
+  return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ current.gl->GetUniformfv(native_program,native_location,values);return NANOGL_DESKTOP_SESSION_OK;
+}
+extern "C" int32_t nanogl_desktop_gl_get_uniformiv(uint32_t program,int32_t location,int32_t* values){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ uint32_t native_program=0;int32_t native_location=-1;
+ if(!values||!current.gl->GetUniformiv||!resolve_session_object(NANOGL_OBJECT_PROGRAM,program,&native_program)||
+    !nanogl_context_uniform_location_resolve(current.context,location,program,&native_location))
+  return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ current.gl->GetUniformiv(native_program,native_location,values);return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" int32_t nanogl_desktop_gl_get_vertex_attribiv(uint32_t index,uint32_t pname,int32_t* value){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!value||!current.gl->GetVertexAttribiv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
