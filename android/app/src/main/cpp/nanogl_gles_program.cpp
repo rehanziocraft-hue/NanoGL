@@ -47,17 +47,25 @@ bool resolve_uniform(NanoGLContext* c, int32_t token, int32_t* native) {
         nanogl_state_get_program(c, &active) == 1 &&
         nanogl_context_uniform_location_resolve(c, token, active, native) == 1;
 }
-std::vector<float> transpose_matrix_array(const float* values, int32_t count, size_t dimension) {
-    const size_t matrix_size = dimension * dimension;
-    std::vector<float> result(static_cast<size_t>(count) * matrix_size);
-    for (int32_t matrix = 0; matrix < count; ++matrix) {
-        const float* src = values + static_cast<size_t>(matrix) * matrix_size;
-        float* dst = result.data() + static_cast<size_t>(matrix) * matrix_size;
-        for (size_t row = 0; row < dimension; ++row)
-            for (size_t col = 0; col < dimension; ++col)
-                dst[col * dimension + row] = src[row * dimension + col];
+bool transpose_matrix_array(const float* values, int32_t count, size_t dimension,
+                            std::vector<float>* output) noexcept {
+    if (!output || count < 0 || dimension == 0 || dimension > 4 ||
+        (count > 0 && !values)) return false;
+    try {
+        const size_t matrix_size = dimension * dimension;
+        std::vector<float> transposed(static_cast<size_t>(count) * matrix_size);
+        for (int32_t matrix = 0; matrix < count; ++matrix) {
+            const float* src = values + static_cast<size_t>(matrix) * matrix_size;
+            float* dst = transposed.data() + static_cast<size_t>(matrix) * matrix_size;
+            for (size_t row = 0; row < dimension; ++row)
+                for (size_t col = 0; col < dimension; ++col)
+                    dst[col * dimension + row] = src[row * dimension + col];
+        }
+        output->swap(transposed);
+        return true;
+    } catch (...) {
+        return false;
     }
-    return result;
 }
 }
 
@@ -161,12 +169,14 @@ extern "C" int32_t nanogl_gles_uniform4i(NanoGLContext* c,const NanoGLGLESDispat
 extern "C" int32_t nanogl_gles_uniform_matrix2fv(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t count,int32_t transpose,const float* value) {
  int32_t n=-1; if(!dispatch_ok(g)||!g->UniformMatrix2fv||count<0||count>16384||(count&&!value)||(transpose!=0&&transpose!=1)||!resolve_uniform(c,loc,&n))return 0;
  if(n==-1)return 1; if(!transpose||count==0){g->UniformMatrix2fv(n,count,GL_FALSE,value);return 1;}
- const auto t=transpose_matrix_array(value,count,2);g->UniformMatrix2fv(n,count,GL_FALSE,t.data());return 1;
+ std::vector<float> transposed; if(!transpose_matrix_array(value,count,2,&transposed))return 0;
+ g->UniformMatrix2fv(n,count,GL_FALSE,transposed.data());return 1;
 }
 extern "C" int32_t nanogl_gles_uniform_matrix3fv(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t count,int32_t transpose,const float* value) {
  int32_t n=-1; if(!dispatch_ok(g)||!g->UniformMatrix3fv||count<0||count>16384||(count&&!value)||(transpose!=0&&transpose!=1)||!resolve_uniform(c,loc,&n))return 0;
  if(n==-1)return 1; if(!transpose||count==0){g->UniformMatrix3fv(n,count,GL_FALSE,value);return 1;}
- const auto t=transpose_matrix_array(value,count,3);g->UniformMatrix3fv(n,count,GL_FALSE,t.data());return 1;
+ std::vector<float> transposed; if(!transpose_matrix_array(value,count,3,&transposed))return 0;
+ g->UniformMatrix3fv(n,count,GL_FALSE,transposed.data());return 1;
 }
 
 extern "C" int32_t nanogl_gles_uniform1i(
@@ -199,14 +209,8 @@ extern "C" int32_t nanogl_gles_uniform_matrix4fv(
     }
     // GLES requires transpose == GL_FALSE. Preserve desktop semantics by
     // transposing each 4x4 matrix on the CPU before forwarding to GLES.
-    std::vector<float> transposed(static_cast<size_t>(count) * 16u);
-    for (int32_t matrix = 0; matrix < count; ++matrix) {
-        const float* src = value + static_cast<size_t>(matrix) * 16u;
-        float* dst = transposed.data() + static_cast<size_t>(matrix) * 16u;
-        for (size_t row = 0; row < 4; ++row)
-            for (size_t col = 0; col < 4; ++col)
-                dst[col * 4u + row] = src[row * 4u + col];
-    }
+    std::vector<float> transposed;
+    if (!transpose_matrix_array(value, count, 4, &transposed)) return 0;
     g->UniformMatrix4fv(native, count, GL_FALSE, transposed.data());
     return 1;
 }
