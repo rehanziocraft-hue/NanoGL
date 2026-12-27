@@ -58,4 +58,8 @@ if(NANOGL_BUILD_TESTS)
     add_executable(nanogl_desktop_gl_abi_tests tests/desktop_gl_abi_tests.cpp)
     target_link_libraries(nanogl_desktop_gl_abi_tests PRIVATE NanoGL::NanoGL)
     add_test(NAME nanogl_desktop_gl_abi_tests COMMAND nanogl_desktop_gl_abi_tests)
+
+    add_executable(nanogl_lwjgl_bridge_tests tests/lwjgl_bridge_tests.cpp)
+    target_link_libraries(nanogl_lwjgl_bridge_tests PRIVATE NanoGL::NanoGL)
+    add_test(NAME nanogl_lwjgl_bridge_tests COMMAND nanogl_lwjgl_bridge_tests)
 endif()
