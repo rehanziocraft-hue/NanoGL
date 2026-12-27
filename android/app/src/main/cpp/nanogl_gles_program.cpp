@@ -41,6 +41,24 @@ std::string program_log(const NanoGLGLESDispatch* g, GLuint program) {
     g->GetProgramInfoLog(program, length, &written, bytes.data());
     return written > 0 ? std::string(bytes.data(), static_cast<size_t>(written)) : std::string{};
 }
+bool resolve_uniform(NanoGLContext* c, int32_t token, int32_t* native) {
+    uint32_t active = 0;
+    return c && native && token >= -1 &&
+        nanogl_state_get_program(c, &active) == 1 &&
+        nanogl_context_uniform_location_resolve(c, token, active, native) == 1;
+}
+std::vector<float> transpose_matrix_array(const float* values, int32_t count, size_t dimension) {
+    const size_t matrix_size = dimension * dimension;
+    std::vector<float> result(static_cast<size_t>(count) * matrix_size);
+    for (int32_t matrix = 0; matrix < count; ++matrix) {
+        const float* src = values + static_cast<size_t>(matrix) * matrix_size;
+        float* dst = result.data() + static_cast<size_t>(matrix) * matrix_size;
+        for (size_t row = 0; row < dimension; ++row)
+            for (size_t col = 0; col < dimension; ++col)
+                dst[col * dimension + row] = src[row * dimension + col];
+    }
+    return result;
+}
 }
 
 extern "C" int32_t nanogl_gles_shader_source(
@@ -114,6 +132,41 @@ extern "C" int32_t nanogl_gles_get_uniform_location(
         !resolve(c, NANOGL_OBJECT_PROGRAM, program, &p)) return -2;
     const GLint native = g->GetUniformLocation(p, name);
     return native < 0 ? -1 : nanogl_context_uniform_location_register(c, program, native);
+}
+
+extern "C" int32_t nanogl_gles_uniform2f(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,float x,float y) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform2f||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform2f(n,x,y); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform3f(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,float x,float y,float z) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform3f||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform3f(n,x,y,z); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform4f(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,float x,float y,float z,float w) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform4f||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform4f(n,x,y,z,w); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform2i(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t x,int32_t y) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform2i||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform2i(n,x,y); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform3i(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t x,int32_t y,int32_t z) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform3i||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform3i(n,x,y,z); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform4i(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t x,int32_t y,int32_t z,int32_t w) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->Uniform4i||!resolve_uniform(c,loc,&n))return 0;
+ if(n!=-1)g->Uniform4i(n,x,y,z,w); return 1;
+}
+extern "C" int32_t nanogl_gles_uniform_matrix2fv(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t count,int32_t transpose,const float* value) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->UniformMatrix2fv||count<0||count>16384||(count&&!value)||(transpose!=0&&transpose!=1)||!resolve_uniform(c,loc,&n))return 0;
+ if(n==-1)return 1; if(!transpose||count==0){g->UniformMatrix2fv(n,count,GL_FALSE,value);return 1;}
+ const auto t=transpose_matrix_array(value,count,2);g->UniformMatrix2fv(n,count,GL_FALSE,t.data());return 1;
+}
+extern "C" int32_t nanogl_gles_uniform_matrix3fv(NanoGLContext* c,const NanoGLGLESDispatch* g,int32_t loc,int32_t count,int32_t transpose,const float* value) {
+ int32_t n=-1; if(!dispatch_ok(g)||!g->UniformMatrix3fv||count<0||count>16384||(count&&!value)||(transpose!=0&&transpose!=1)||!resolve_uniform(c,loc,&n))return 0;
+ if(n==-1)return 1; if(!transpose||count==0){g->UniformMatrix3fv(n,count,GL_FALSE,value);return 1;}
+ const auto t=transpose_matrix_array(value,count,3);g->UniformMatrix3fv(n,count,GL_FALSE,t.data());return 1;
 }
 
 extern "C" int32_t nanogl_gles_uniform1i(
