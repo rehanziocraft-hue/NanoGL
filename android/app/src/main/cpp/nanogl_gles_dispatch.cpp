@@ -26,7 +26,7 @@ bool vertex_ok(const NanoGLGLESDispatch& d) {
  return d.GetAttribLocation && d.EnableVertexAttribArray && d.VertexAttribPointer;
 }
 bool uniforms_ok(const NanoGLGLESDispatch& d) {
- return d.GetUniformLocation && d.Uniform1i && d.Uniform1f && d.UniformMatrix4fv;
+ return d.GetUniformLocation && d.Uniform1i && d.Uniform1f && d.Uniform2f && d.Uniform3f && d.Uniform4f && d.Uniform2i && d.Uniform3i && d.Uniform4i && d.UniformMatrix2fv && d.UniformMatrix3fv && d.UniformMatrix4fv;
 }
 }
 extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
@@ -48,7 +48,9 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(PixelStorei,"glPixelStorei"); LOAD(GetAttribLocation,"glGetAttribLocation");
  LOAD(EnableVertexAttribArray,"glEnableVertexAttribArray"); LOAD(VertexAttribPointer,"glVertexAttribPointer");
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
- LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
+ LOAD(Uniform2f,"glUniform2f"); LOAD(Uniform3f,"glUniform3f"); LOAD(Uniform4f,"glUniform4f");
+ LOAD(Uniform2i,"glUniform2i"); LOAD(Uniform3i,"glUniform3i"); LOAD(Uniform4i,"glUniform4i");
+ LOAD(UniformMatrix2fv,"glUniformMatrix2fv"); LOAD(UniformMatrix3fv,"glUniformMatrix3fv"); LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
  LOAD(DisableVertexAttribArray,"glDisableVertexAttribArray");
  LOAD(TexSubImage2D,"glTexSubImage2D");
  d.GenerateMipmap=resolve_alias<decltype(d.GenerateMipmap)>("glGenerateMipmap","glGenerateMipmapOES");
