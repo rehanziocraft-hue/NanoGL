@@ -19,6 +19,11 @@ The resolver currently returns function pointers for:
 - `glEnableVertexAttribArray`, `glDisableVertexAttribArray`, `glVertexAttribPointer`
 - `glDrawArrays`, `glDrawElements`
 - `glGenVertexArrays`, `glDeleteVertexArrays`, `glBindVertexArray`
+- `glVertexAttribDivisor`, `glDrawArraysInstanced`, `glDrawElementsInstanced`
+- `glGenFramebuffers`, `glDeleteFramebuffers`, `glBindFramebuffer`
+- `glFramebufferTexture2D`, `glCheckFramebufferStatus`
+- `glGenRenderbuffers`, `glDeleteRenderbuffers`, `glBindRenderbuffer`
+- `glRenderbufferStorage`, `glFramebufferRenderbuffer`
 
 Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
 
