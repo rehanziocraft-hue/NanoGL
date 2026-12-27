@@ -99,6 +99,7 @@ extern "C" int32_t nanogl_gles_link_program(
     GLuint p = 0;
     if (!dispatch_ok(g) || !g->LinkProgram || !g->GetProgramiv || !g->GetProgramInfoLog ||
         !inout_info_log_size || !resolve(c, NANOGL_OBJECT_PROGRAM, program, &p)) return 0;
+    nanogl_context_invalidate_program_uniforms(c, program);
     g->LinkProgram(p);
     GLint status = 0;
     g->GetProgramiv(p, GL_LINK_STATUS, &status);
@@ -111,29 +112,36 @@ extern "C" int32_t nanogl_gles_get_uniform_location(
     GLuint p = 0;
     if (!dispatch_ok(g) || !g->GetUniformLocation || !name ||
         !resolve(c, NANOGL_OBJECT_PROGRAM, program, &p)) return -2;
-    return g->GetUniformLocation(p, name);
+    const GLint native = g->GetUniformLocation(p, name);
+    return native < 0 ? -1 : nanogl_context_uniform_location_register(c, program, native);
 }
 
 extern "C" int32_t nanogl_gles_uniform1i(
-    const NanoGLGLESDispatch* g, int32_t location, int32_t value) {
-    if (!dispatch_ok(g) || !g->Uniform1i || location < -1) return 0;
-    g->Uniform1i(location, value);
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t location, int32_t value) {
+    uint32_t active = 0; int32_t native = -1;
+    if (!dispatch_ok(g) || !g->Uniform1i || location < -1 || nanogl_state_get_program(c, &active) != 1 || !nanogl_context_uniform_location_resolve(c, location, active, &native)) return 0;
+    if (native == -1) return 1;
+    g->Uniform1i(native, value);
     return 1;
 }
 extern "C" int32_t nanogl_gles_uniform1f(
-    const NanoGLGLESDispatch* g, int32_t location, float value) {
-    if (!dispatch_ok(g) || !g->Uniform1f || location < -1) return 0;
-    g->Uniform1f(location, value);
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t location, float value) {
+    uint32_t active = 0; int32_t native = -1;
+    if (!dispatch_ok(g) || !g->Uniform1f || location < -1 || nanogl_state_get_program(c, &active) != 1 || !nanogl_context_uniform_location_resolve(c, location, active, &native)) return 0;
+    if (native == -1) return 1;
+    g->Uniform1f(native, value);
     return 1;
 }
 extern "C" int32_t nanogl_gles_uniform_matrix4fv(
-    const NanoGLGLESDispatch* g, int32_t location, int32_t count,
+    NanoGLContext* c, const NanoGLGLESDispatch* g, int32_t location, int32_t count,
     int32_t transpose, const float* value) {
+    uint32_t active = 0; int32_t native = -1;
     if (!dispatch_ok(g) || !g->UniformMatrix4fv || location < -1 ||
         count < 0 || count > 16384 || (count > 0 && !value) ||
-        (transpose != 0 && transpose != 1)) return 0;
+        (transpose != 0 && transpose != 1) || nanogl_state_get_program(c, &active) != 1 || !nanogl_context_uniform_location_resolve(c, location, active, &native)) return 0;
+    if (native == -1) return 1;
     if (!transpose || count == 0) {
-        g->UniformMatrix4fv(location, count, GL_FALSE, value);
+        g->UniformMatrix4fv(native, count, GL_FALSE, value);
         return 1;
     }
     // GLES requires transpose == GL_FALSE. Preserve desktop semantics by
@@ -146,6 +154,6 @@ extern "C" int32_t nanogl_gles_uniform_matrix4fv(
             for (size_t col = 0; col < 4; ++col)
                 dst[col * 4u + row] = src[row * 4u + col];
     }
-    g->UniformMatrix4fv(location, count, GL_FALSE, transposed.data());
+    g->UniformMatrix4fv(native, count, GL_FALSE, transposed.data());
     return 1;
 }
