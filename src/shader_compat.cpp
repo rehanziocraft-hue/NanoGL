@@ -142,7 +142,7 @@ bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool&
     return true;
 }
 
-bool prepare_source(const std::string& body, std::string& result) {
+bool prepare_source(const std::string& body, NanoGLShaderStage stage, std::string& result) {
     const std::string clean_body = strip_comments(body);
     std::string content;
     bool version_seen = false;
@@ -183,7 +183,7 @@ bool prepare_source(const std::string& body, std::string& result) {
     if (!precision.empty()) result.insert(preamble_cursor, precision);
 
     bool uses_frag_color = false;
-    if (!transform_legacy_tokens(result, NANOGL_SHADER_FRAGMENT, uses_frag_color)) return false;
+    if (!transform_legacy_tokens(result, stage, uses_frag_color)) return false;
     if (uses_frag_color) {
         const size_t version_end = result.find('\n');
         if (version_end == std::string::npos) return false;
@@ -201,7 +201,7 @@ bool prepare_source(const std::string& body, std::string& result) {
             }
             break;
         }
-        result.insert(insert_at, "out vec4 nanogl_FragColor;\\n");
+        result.insert(insert_at, "out vec4 nanogl_FragColor;\n");
     }
     return true;
 }
@@ -213,7 +213,7 @@ extern "C" int32_t nanogl_shader_prepare_es300(
     if (!source || !inout_size ||
         (stage != NANOGL_SHADER_VERTEX && stage != NANOGL_SHADER_FRAGMENT)) return 0;
     std::string result;
-    if (!prepare_source(std::string(source, source_size), result)) return 0;
+    if (!prepare_source(std::string(source, source_size), stage, result)) return 0;
     const size_t required = result.size() + 1;
     if (!output || *inout_size < required) {
         *inout_size = required;
