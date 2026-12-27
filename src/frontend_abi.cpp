@@ -5,6 +5,10 @@
 #include <array>
 #include <cstddef>
 #include <thread>
+#include <unordered_map>
+#include <limits>
+
+struct UniformLocationRecord { uint32_t program; int32_t native_location; };
 
 struct NanoGLContext {
     explicit NanoGLContext(uint32_t units)
@@ -16,6 +20,8 @@ struct NanoGLContext {
     std::array<uint32_t, 7> error_queue{{0, 0, 0, 0, 0, 0, 0}};
     uint32_t error_head{0};
     uint32_t error_count{0};
+    std::unordered_map<int32_t, UniformLocationRecord> uniform_locations;
+    int32_t next_uniform_token{1};
 };
 
 namespace {
@@ -51,6 +57,7 @@ extern "C" void nanogl_context_on_context_lost(NanoGLContext* context) {
         context->error_pending.fill(false);
         context->error_head = 0;
         context->error_count = 0;
+        context->uniform_locations.clear();
     }
 }
 namespace {
@@ -90,12 +97,17 @@ extern "C" uint32_t nanogl_context_get_error(NanoGLContext* context) {
     if (index >= 0) context->error_pending[static_cast<size_t>(index)] = false;
     return error;
 }
+extern "C" int32_t nanogl_context_uniform_location_register(NanoGLContext* c,uint32_t program,int32_t native){if(!valid(c)||program==0||native<0)return -1;if(c->next_uniform_token<=0||c->next_uniform_token==std::numeric_limits<int32_t>::max())return -1;const int32_t token=c->next_uniform_token++;try{c->uniform_locations.emplace(token,UniformLocationRecord{program,native});}catch(...){return -1;}return token;}
+extern "C" int32_t nanogl_context_uniform_location_resolve(NanoGLContext* c,int32_t token,uint32_t active,int32_t* native){if(!valid(c)||!native)return 0;if(token==-1){*native=-1;return 1;}const auto it=c->uniform_locations.find(token);if(it==c->uniform_locations.end()||it->second.program!=active)return 0;*native=it->second.native_location;return 1;}
+extern "C" void nanogl_context_invalidate_program_uniforms(NanoGLContext* c,uint32_t program){if(!valid(c))return;for(auto it=c->uniform_locations.begin();it!=c->uniform_locations.end();){if(it->second.program==program)it=c->uniform_locations.erase(it);else ++it;}}
 extern "C" void nanogl_context_clear_errors(NanoGLContext* context) {
     if (!valid(context)) return;
     context->error_pending.fill(false);
     context->error_head = 0;
     context->error_count = 0;
 }
+
+extern "C" int32_t nanogl_state_get_program(NanoGLContext* c,uint32_t* out){if(!valid(c)||!out)return -1;return c->state.get_program(out)?1:0;}
 
 #define STATE_CALL(function, expression) \
 extern "C" int32_t function(NanoGLContext* context, uint32_t value) { \
