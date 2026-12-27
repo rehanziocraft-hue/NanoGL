@@ -3,11 +3,11 @@
 namespace nanogl {
 GLState::GLState(std::uint32_t n):texture_bindings_(std::max(n,1u),0u),texture_known_(std::max(n,1u),false){}
 bool GLState::set_program(std::uint32_t v)noexcept{if(known(Program)&&program_==v)return false;program_=v;mark(Program);return true;}
-bool GLState::set_vertex_array(std::uint32_t v)noexcept{if(known(VertexArray)&&vertex_array_==v)return false;if(known(VertexArray)&&known(ElementBuffer))vao_element_buffers_[vertex_array_]=element_array_buffer_;vertex_array_=v;mark(VertexArray);const auto it=vao_element_buffers_.find(v);if(it!=vao_element_buffers_.end()){element_array_buffer_=it->second;mark(ElementBuffer);}else{known_mask_&=~static_cast<std::uint32_t>(ElementBuffer);}return true;}
+bool GLState::set_vertex_array(std::uint32_t v){if(known(VertexArray)&&vertex_array_==v)return false;if(known(VertexArray)&&known(ElementBuffer))vao_element_buffers_[vertex_array_]=element_array_buffer_;vertex_array_=v;mark(VertexArray);const auto it=vao_element_buffers_.find(v);if(it!=vao_element_buffers_.end()){element_array_buffer_=it->second;mark(ElementBuffer);}else{known_mask_&=~static_cast<std::uint32_t>(ElementBuffer);}return true;}
 bool GLState::set_framebuffer(std::uint32_t v)noexcept{if(known(Framebuffer)&&framebuffer_==v)return false;framebuffer_=v;mark(Framebuffer);return true;}
 bool GLState::set_renderbuffer(std::uint32_t v)noexcept{if(known(Renderbuffer)&&renderbuffer_==v)return false;renderbuffer_=v;mark(Renderbuffer);return true;}
 bool GLState::set_array_buffer(std::uint32_t v)noexcept{if(known(ArrayBuffer)&&array_buffer_==v)return false;array_buffer_=v;mark(ArrayBuffer);return true;}
-bool GLState::set_element_array_buffer(std::uint32_t v)noexcept{if(known(ElementBuffer)&&element_array_buffer_==v)return false;element_array_buffer_=v;mark(ElementBuffer);if(known(VertexArray))vao_element_buffers_[vertex_array_]=v;return true;}
+bool GLState::set_element_array_buffer(std::uint32_t v){if(known(ElementBuffer)&&element_array_buffer_==v)return false;element_array_buffer_=v;mark(ElementBuffer);if(known(VertexArray))vao_element_buffers_[vertex_array_]=v;return true;}
 bool GLState::set_active_texture(std::uint32_t v)noexcept{if(v>=texture_bindings_.size())return false;if(known(ActiveTexture)&&active_texture_==v)return false;active_texture_=v;mark(ActiveTexture);return true;}
 bool GLState::set_texture_binding(std::uint32_t u,std::uint32_t v)noexcept{if(u>=texture_bindings_.size())return false;if(texture_known_[u]&&texture_bindings_[u]==v)return false;texture_bindings_[u]=v;texture_known_[u]=true;return true;}
 bool GLState::set_viewport(Rect v)noexcept{if(known(Viewport)&&viewport_==v)return false;viewport_=v;mark(Viewport);return true;}
