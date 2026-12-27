@@ -3,6 +3,10 @@
 #include <cstdint>
 #include <vector>
 #include <unordered_map>
+#include <cstdint>
+namespace nanogl {
+struct VertexAttribState { bool enabled{false}; bool pointer_known{false}; std::int32_t size{4}; std::uint32_t type{0x1406u}; bool normalized{false}; std::int32_t stride{0}; std::uint32_t array_buffer{0}; std::uint64_t offset{0}; std::uint32_t divisor{0}; };
+}
 namespace nanogl {
 struct Rect { std::int32_t x{0},y{0},width{0},height{0}; bool operator==(const Rect&o)const noexcept{return x==o.x&&y==o.y&&width==o.width&&height==o.height;} };
 class GLState final {
@@ -14,6 +18,10 @@ public:
  bool set_renderbuffer(std::uint32_t) noexcept;
  bool set_array_buffer(std::uint32_t) noexcept;
  bool set_element_array_buffer(std::uint32_t);
+ bool set_vertex_attrib_enabled(std::uint32_t,bool);
+ bool set_vertex_attrib_pointer(std::uint32_t,std::int32_t,std::uint32_t,bool,std::int32_t,std::uint32_t,std::uint64_t);
+ bool set_vertex_attrib_divisor(std::uint32_t,std::uint32_t);
+ bool get_vertex_attrib(std::uint32_t,VertexAttribState*) const noexcept;
  bool set_active_texture(std::uint32_t) noexcept;
  bool set_texture_binding(std::uint32_t,std::uint32_t) noexcept;
  bool set_viewport(Rect) noexcept; bool set_scissor(Rect) noexcept;
@@ -28,6 +36,7 @@ private:
  bool known(Known b)const noexcept{return(known_mask_&b)!=0;} void mark(Known b)noexcept{known_mask_|=b;}
  std::uint32_t known_mask_{0},program_{0},array_buffer_{0},element_array_buffer_{0},active_texture_{0};
  std::unordered_map<std::uint32_t,std::uint32_t> vao_element_buffers_;
+ std::unordered_map<std::uint32_t,std::unordered_map<std::uint32_t,VertexAttribState>> vao_attributes_;
  std::uint32_t vertex_array_{0},framebuffer_{0},renderbuffer_{0};
  std::vector<std::uint32_t> texture_bindings_; std::vector<bool> texture_known_;
  Rect viewport_{},scissor_{}; bool blend_enabled_{false},depth_test_{false},cull_face_{false};
