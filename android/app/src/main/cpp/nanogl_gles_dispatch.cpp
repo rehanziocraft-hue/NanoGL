@@ -47,7 +47,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(TexParameteri,"glTexParameteri"); LOAD(TexImage2D,"glTexImage2D"); LOAD(DeleteTextures,"glDeleteTextures");
  LOAD(PixelStorei,"glPixelStorei"); LOAD(GetAttribLocation,"glGetAttribLocation");
  LOAD(EnableVertexAttribArray,"glEnableVertexAttribArray"); LOAD(VertexAttribPointer,"glVertexAttribPointer");\n LOAD(GetVertexAttribiv,"glGetVertexAttribiv"); LOAD(GetVertexAttribPointerv,"glGetVertexAttribPointerv");
- LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
+ LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(GetUniformfv,"glGetUniformfv"); LOAD(GetUniformiv,"glGetUniformiv"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(Uniform2f,"glUniform2f"); LOAD(Uniform3f,"glUniform3f"); LOAD(Uniform4f,"glUniform4f");
  LOAD(Uniform2i,"glUniform2i"); LOAD(Uniform3i,"glUniform3i"); LOAD(Uniform4i,"glUniform4i");
  LOAD(UniformMatrix2fv,"glUniformMatrix2fv"); LOAD(UniformMatrix3fv,"glUniformMatrix3fv"); LOAD(UniformMatrix4fv,"glUniformMatrix4fv"); LOAD(DrawArrays,"glDrawArrays"); LOAD(DrawElements,"glDrawElements");
