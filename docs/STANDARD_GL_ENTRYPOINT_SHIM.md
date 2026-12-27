@@ -56,3 +56,4 @@ Vertex input query coverage includes `glGetVertexAttribiv` for enabled, size, st
 
 
 The current attribute-query subset includes `glGetVertexAttribiv` for `GL_VERTEX_ATTRIB_ARRAY_ENABLED`, `SIZE`, `STRIDE`, `TYPE`, and `NORMALIZED`, and `glGetVertexAttribPointerv` for `GL_VERTEX_ATTRIB_ARRAY_POINTER`. `GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING` and `GL_CURRENT_VERTEX_ATTRIB` are not reported yet; returning native buffer names or fabricated current values would violate NanoGL's virtual-object boundary.
+\nThe resolver also exposes `glGetUniformfv` and `glGetUniformiv`. Both resolve NanoGL's virtual program and program-scoped uniform-location tokens before querying GLES, so native driver object names are not leaked through this path.\n
