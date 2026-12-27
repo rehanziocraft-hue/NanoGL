@@ -263,8 +263,6 @@ GLuint GL_APIENTRY nglCreateShader(GLenum type) {
     if (type != GL_VERTEX_SHADER && type != GL_FRAGMENT_SHADER) { set_error(GL_INVALID_ENUM); return 0; }
     const int32_t shader = nanogl_desktop_gl_create_shader(type);
     if (shader <= 0) { set_error(GL_INVALID_OPERATION); return 0; }
-    int32_t actual_type = 0;
-    if (!ok_zero(nanogl_desktop_gl_get_shader_iv(static_cast<uint32_t>(shader), GL_SHADER_TYPE, &actual_type))) return 0;
     return static_cast<GLuint>(shader);
 }
 void GL_APIENTRY nglDeleteShader(GLuint shader) {
@@ -292,10 +290,10 @@ void GL_APIENTRY nglShaderSource(GLuint shader, GLsizei count,
     } catch (...) { set_error(GL_OUT_OF_MEMORY); }
 }
 void GL_APIENTRY nglCompileShader(GLuint shader) {
-    int32_t type = 0;
-    if (!ok_zero(nanogl_desktop_gl_get_shader_iv(shader, GL_SHADER_TYPE, &type))) return;
     uint64_t log_size = 0;
-    (void)nanogl_desktop_gl_compile_shader(shader, nullptr, &log_size);
+    const int32_t status = nanogl_desktop_gl_compile_shader(shader, nullptr, &log_size);
+    if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK && status != 0 && status != 1) set_error(GL_INVALID_OPERATION);
 }
 void GL_APIENTRY nglGetShaderiv(GLuint shader, GLenum pname, GLint* value) {
     if (!value) { set_error(GL_INVALID_VALUE); return; }
@@ -309,8 +307,6 @@ void GL_APIENTRY nglGetShaderInfoLog(GLuint shader, GLsizei capacity,
 GLuint GL_APIENTRY nglCreateProgram(void) {
     const int32_t program = nanogl_desktop_gl_create_program();
     if (program <= 0) { set_error(GL_INVALID_OPERATION); return 0; }
-    int32_t linked = 0;
-    if (!ok_zero(nanogl_desktop_gl_get_program_iv(static_cast<uint32_t>(program), GL_LINK_STATUS, &linked))) return 0;
     return static_cast<GLuint>(program);
 }
 void GL_APIENTRY nglDeleteProgram(GLuint program) {
@@ -325,10 +321,10 @@ void GL_APIENTRY nglBindAttribLocation(GLuint program, GLuint index, const GLcha
     ok_bool(nanogl_desktop_gl_bind_attrib_location(program, index, name));
 }
 void GL_APIENTRY nglLinkProgram(GLuint program) {
-    int32_t linked = 0;
-    if (!ok_zero(nanogl_desktop_gl_get_program_iv(program, GL_LINK_STATUS, &linked))) return;
     uint64_t log_size = 0;
-    (void)nanogl_desktop_gl_link_program(program, nullptr, &log_size);
+    const int32_t status = nanogl_desktop_gl_link_program(program, nullptr, &log_size);
+    if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK && status != 0 && status != 1) set_error(GL_INVALID_OPERATION);
 }
 void GL_APIENTRY nglGetProgramiv(GLuint program, GLenum pname, GLint* value) {
     if (!value) { set_error(GL_INVALID_VALUE); return; }
@@ -341,6 +337,12 @@ void GL_APIENTRY nglGetProgramInfoLog(GLuint program, GLsizei capacity,
 }
 void GL_APIENTRY nglUseProgram(GLuint program) {
     ok_state(nanogl_desktop_gl_use_program(program));
+}
+GLint GL_APIENTRY nglGetAttribLocation(GLuint program, const GLchar* name) {
+    if (!name) { set_error(GL_INVALID_VALUE); return -1; }
+    const int32_t location = nanogl_desktop_gl_get_attrib_location(program, name);
+    if (location == -2) { set_error(GL_INVALID_OPERATION); return -1; }
+    return location;
 }
 GLint GL_APIENTRY nglGetUniformLocation(GLuint program, const GLchar* name) {
     if (!name) { set_error(GL_INVALID_VALUE); return -1; }
@@ -421,6 +423,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetProgramInfoLog",nglGetProgramInfoLog);
     MAP("glUseProgram",nglUseProgram);
     MAP("glGetUniformLocation",nglGetUniformLocation);
+    MAP("glGetAttribLocation",nglGetAttribLocation);
     MAP("glUniform1i",nglUniform1i);
     MAP("glUniform1f",nglUniform1f);
     MAP("glUniform2f",nglUniform2f);
