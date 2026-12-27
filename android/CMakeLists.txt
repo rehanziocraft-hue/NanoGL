@@ -95,6 +95,13 @@ target_link_libraries(nanogl_launcher_adapter PRIVATE nanogl_runtime nanogl_gles
 target_compile_options(nanogl_launcher_adapter PRIVATE -Wall -Wextra -Wpedantic)
 
 
+# Thread-local desktop-facing session wrappers. EGL remains host-owned.
+add_library(nanogl_desktop_session SHARED app/src/main/cpp/nanogl_desktop_session.cpp)
+target_compile_features(nanogl_desktop_session PRIVATE cxx_std_17)
+target_include_directories(nanogl_desktop_session PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_link_libraries(nanogl_desktop_session PRIVATE nanogl_frontend nanogl_gles_dispatch GLESv3)
+target_compile_options(nanogl_desktop_session PRIVATE -Wall -Wextra -Wpedantic)
+
 # LWJGL FunctionProvider proc-address bridge; desktop backend only.
 add_library(nanogl_lwjgl_bridge SHARED ../src/lwjgl_bridge.cpp)
 target_compile_features(nanogl_lwjgl_bridge PRIVATE cxx_std_17)
