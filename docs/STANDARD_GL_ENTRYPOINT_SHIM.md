@@ -14,13 +14,17 @@ The resolver currently returns function pointers for:
 - `glScissor`
 - `glGenBuffers`, `glDeleteBuffers`, `glBindBuffer`
 - `glBufferData`, `glBufferSubData`
+- `glActiveTexture`, `glGenTextures`, `glDeleteTextures`, `glBindTexture`
+- `glTexParameteri`, `glTexImage2D`, `glTexSubImage2D`, `glGenerateMipmap`
+- `glEnableVertexAttribArray`, `glDisableVertexAttribArray`, `glVertexAttribPointer`
+- `glDrawArrays`, `glDrawElements`
 
 Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
 
 ## Deliberately not exposed yet
 
 - `glGetString`, `glGetIntegerv`, and the query/state surface needed by LWJGL.
-- Buffer, texture, shader, program, VAO, framebuffer, synchronization, and draw entrypoints through standard GL signatures.
+- Shader/program lifecycle and status-query entrypoints, VAO/framebuffer, synchronization, and broader draw entrypoints through standard GL signatures.
 - Complete OpenGL error semantics, extension enumeration, desktop version/capability reporting, and context lifecycle integration.
 - A complete LWJGL FunctionProvider or Minecraft renderer.
 
