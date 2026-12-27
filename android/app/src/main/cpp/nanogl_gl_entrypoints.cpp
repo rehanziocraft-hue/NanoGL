@@ -433,6 +433,13 @@ void GL_APIENTRY nglGetVertexAttribiv(GLuint index, GLenum pname, GLint* params)
     else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
     else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
 }
+void GL_APIENTRY nglGetVertexAttribfv(GLuint index, GLenum pname, GLfloat* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    const int32_t status = nanogl_desktop_gl_get_vertex_attribfv(index, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
 void GL_APIENTRY nglGetVertexAttribPointerv(GLuint index, GLenum pname, void** pointer) {
     if (!pointer) { set_error(GL_INVALID_VALUE); return; }
     const int32_t status = nanogl_desktop_gl_get_vertex_attrib_pointerv(index, pname, pointer);
@@ -452,6 +459,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetFloatv",nglGetFloatv);
     MAP("glGetBooleanv",nglGetBooleanv);
     MAP("glGetVertexAttribiv",nglGetVertexAttribiv);
+    MAP("glGetVertexAttribfv",nglGetVertexAttribfv);
     MAP("glGetUniformfv",nglGetUniformfv);
     MAP("glGetUniformiv",nglGetUniformiv);
     MAP("glGetVertexAttribPointerv",nglGetVertexAttribPointerv);
