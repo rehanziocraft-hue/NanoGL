@@ -1,0 +1,29 @@
+# Standard GL entrypoint shim — ABI v1
+
+This milestone introduces a conservative resolver for a small subset of standard OpenGL C entrypoint signatures. It is not a complete desktop OpenGL implementation and is not suitable for Minecraft/LWJGL startup yet.
+
+## Implemented symbols
+
+The resolver currently returns function pointers for:
+- `glGetError`
+- `glViewport`
+- `glClearColor`
+- `glClear`
+- `glEnable` and `glDisable` (only BLEND, DEPTH_TEST, CULL_FACE)
+- `glBlendFunc`
+- `glScissor`
+
+Unsupported names return NULL. It does not alias GLES functions blindly. The wrappers call the thread-affine NanoGL desktop session bridge and maintain a small thread-local error latch for errors raised at the shim boundary.
+
+## Deliberately not exposed yet
+
+- `glGetString`, `glGetIntegerv`, and the query/state surface needed by LWJGL.
+- Buffer, texture, shader, program, VAO, framebuffer, synchronization, and draw entrypoints through standard GL signatures.
+- Complete OpenGL error semantics, extension enumeration, desktop version/capability reporting, and context lifecycle integration.
+- A complete LWJGL FunctionProvider or Minecraft renderer.
+
+The existing `nanogl_lwjgl_bridge` remains a callback boundary around a registered desktop backend. This shim is not registered as that backend because it cannot truthfully advertise a desktop GL version or satisfy Minecraft's required function set.
+
+## Build
+
+Android CMake packages `libnanogl_gl_entrypoints.so` for supported ABIs. CI checks the library and its public resolver ABI. Passing that build check verifies packaging only, not OpenGL conformance or Minecraft compatibility.
