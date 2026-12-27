@@ -5,9 +5,8 @@
 
 namespace {
 void marker_proc() {}
-void* resolve(void*, const char* name) {
-    return std::strcmp(name, "glNanoGLTestMarker") == 0
-        ? reinterpret_cast<void*>(&marker_proc) : nullptr;
+NanoGLGLProc resolve(void*, const char* name) {
+    return std::strcmp(name, "glNanoGLTestMarker") == 0 ? &marker_proc : nullptr;
 }
 NanoGLDesktopGLBackend make_backend() {
     NanoGLDesktopGLBackend backend{};
