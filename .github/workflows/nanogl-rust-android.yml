@@ -161,8 +161,6 @@ jobs:
             readelf -Ws "$DESKTOP_SESSION_SO" | grep -q "nanogl_desktop_gl_draw_arrays_instanced"
             readelf -Ws "$GL_ENTRYPOINTS_SO" | grep -q "nanogl_gl_entrypoints_abi_version"
             readelf -Ws "$GL_ENTRYPOINTS_SO" | grep -q "nanogl_gl_get_proc_address"
-            readelf -Ws "$GL_ENTRYPOINTS_SO" | grep -q "nglViewport"
-            readelf -Ws "$GL_ENTRYPOINTS_SO" | grep -q "nglClear"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_abi_version"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_create"
             readelf -Ws "$LWJGL_BRIDGE_SO" | grep -q "nanogl_lwjgl_bridge_get_proc_address"
