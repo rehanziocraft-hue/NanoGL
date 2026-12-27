@@ -69,7 +69,7 @@ void GL_APIENTRY nglDeleteBuffers(GLsizei count, const GLuint* names) {
 }
 void GL_APIENTRY nglBindBuffer(GLenum target, GLuint name) {
     if (target != GL_ARRAY_BUFFER && target != GL_ELEMENT_ARRAY_BUFFER) { set_error(GL_INVALID_ENUM); return; }
-    if (!ok_bool(nanogl_desktop_gl_bind_buffer(target, name))) return;
+    if (!ok_state(nanogl_desktop_gl_bind_buffer(target, name))) return;
     if (target == GL_ARRAY_BUFFER) bound_array_buffer = name;
     else (void)set_current_element_buffer(name);
 }
