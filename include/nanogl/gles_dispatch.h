@@ -57,6 +57,14 @@ typedef struct NanoGLGLESDispatch {
  GLint (GL_APIENTRYP GetUniformLocation)(GLuint, const GLchar*);
  void (GL_APIENTRYP Uniform1i)(GLint, GLint);
  void (GL_APIENTRYP Uniform1f)(GLint, GLfloat);
+ void (GL_APIENTRYP Uniform2f)(GLint, GLfloat, GLfloat);
+ void (GL_APIENTRYP Uniform3f)(GLint, GLfloat, GLfloat, GLfloat);
+ void (GL_APIENTRYP Uniform4f)(GLint, GLfloat, GLfloat, GLfloat, GLfloat);
+ void (GL_APIENTRYP Uniform2i)(GLint, GLint, GLint);
+ void (GL_APIENTRYP Uniform3i)(GLint, GLint, GLint, GLint);
+ void (GL_APIENTRYP Uniform4i)(GLint, GLint, GLint, GLint, GLint);
+ void (GL_APIENTRYP UniformMatrix2fv)(GLint, GLsizei, GLboolean, const GLfloat*);
+ void (GL_APIENTRYP UniformMatrix3fv)(GLint, GLsizei, GLboolean, const GLfloat*);
  void (GL_APIENTRYP UniformMatrix4fv)(GLint, GLsizei, GLboolean, const GLfloat*);
  void (GL_APIENTRYP DrawArrays)(GLenum, GLint, GLsizei);
  void (GL_APIENTRYP DrawElements)(GLenum, GLsizei, GLenum, const void*);
