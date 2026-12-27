@@ -27,6 +27,20 @@ bool ok_bool(int32_t status) {
     else set_error(GL_INVALID_OPERATION);
     return false;
 }
+const GLubyte* GL_APIENTRY nglGetString(GLenum name) {
+    if (name != GL_VENDOR && name != GL_RENDERER) { set_error(GL_INVALID_ENUM); return nullptr; }
+    const uint8_t* value = nanogl_desktop_gl_get_string(name);
+    if (!value) set_error(GL_INVALID_OPERATION);
+    return reinterpret_cast<const GLubyte*>(value);
+}
+void GL_APIENTRY nglGetIntegerv(GLenum pname, GLint* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const int32_t status = nanogl_desktop_gl_get_integer(pname, params, count);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
 GLenum GL_APIENTRY nglGetError(void) {
     if (pending_error != GL_NO_ERROR) { GLenum e=pending_error; pending_error=GL_NO_ERROR; return e; }
     return static_cast<GLenum>(nanogl_desktop_gl_get_error());
@@ -366,6 +380,8 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     if (!n || !n[0] || std::strlen(n)>255) return nullptr;
 #define MAP(name, fn) if (std::strcmp(n,name)==0) return reinterpret_cast<NanoGLGLProc>(&fn)
     MAP("glGetError",nglGetError);
+    MAP("glGetString",nglGetString);
+    MAP("glGetIntegerv",nglGetIntegerv);
     MAP("glViewport",nglViewport);
     MAP("glClearColor",nglClearColor);
     MAP("glClear",nglClear);
