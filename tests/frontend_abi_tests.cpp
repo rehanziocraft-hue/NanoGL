@@ -26,9 +26,9 @@ int main() {
     assert(nanogl_context_get_error(context) == 0x0500u);
     assert(nanogl_context_record_error(context, 0x0500u) == 1);
     assert(nanogl_context_get_error(context) == 0x0501u);
-    assert(nanogl_context_get_error(context) == 0x0500u);
     assert(nanogl_context_get_error(context) == 0x0503u);
     assert(nanogl_context_get_error(context) == 0x0504u);
+    assert(nanogl_context_get_error(context) == 0x0500u);
     assert(nanogl_context_record_error(context, 0x0502u) == 1);
     nanogl_context_clear_errors(context);
     assert(nanogl_context_get_error(context) == 0);
