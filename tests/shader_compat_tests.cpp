@@ -35,6 +35,13 @@ int main(){
  const char invalid_profile[]="#version 330 potato\nvoid main(){}";
  size=sizeof(output);
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,invalid_profile,sizeof(invalid_profile)-1,output,&size));
+ const char invalid_missing_separator[]="#version 330core\nvoid main(){}";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,invalid_missing_separator,sizeof(invalid_missing_separator)-1,output,&size));
+ const char valid_trailing_space[]="#version 330 core   \nvoid main(){}";
+ size=0;
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,valid_trailing_space,sizeof(valid_trailing_space)-1,nullptr,&size));
+ assert(size>0);
  const char valid_compatibility[]="#version 150 compatibility\nvoid main(){}";
  size=0;
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,valid_compatibility,sizeof(valid_compatibility)-1,nullptr,&size));
