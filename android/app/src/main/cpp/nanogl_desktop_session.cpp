@@ -1,4 +1,5 @@
 #include "nanogl/desktop_session.h"
+#include "nanogl/gles_frontend.h"
 #include <GLES2/gl2.h>
 #include <thread>
 namespace {
