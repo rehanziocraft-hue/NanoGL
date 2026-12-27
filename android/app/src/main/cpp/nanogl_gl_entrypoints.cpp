@@ -118,6 +118,31 @@ void GL_APIENTRY nglGenerateMipmap(GLenum target) {
     if (!name) { set_error(GL_INVALID_OPERATION); return; }
     ok_zero(nanogl_desktop_gl_generate_mipmap_2d(active_texture_unit, name));
 }
+void GL_APIENTRY nglEnableVertexAttribArray(GLuint index) {
+    ok_zero(nanogl_desktop_gl_enable_vertex_attrib_array(index));
+}
+void GL_APIENTRY nglDisableVertexAttribArray(GLuint index) {
+    ok_zero(nanogl_desktop_gl_disable_vertex_attrib_array(index));
+}
+void GL_APIENTRY nglVertexAttribPointer(GLuint index, GLint size, GLenum type,
+                                        GLboolean normalized, GLsizei stride,
+                                        const void* pointer) {
+    if (size < 1 || size > 4 || stride < 0) { set_error(GL_INVALID_VALUE); return; }
+    if (!bound_array_buffer) { set_error(GL_INVALID_OPERATION); return; }
+    const uintptr_t offset = reinterpret_cast<uintptr_t>(pointer);
+    ok_zero(nanogl_desktop_gl_vertex_attrib_pointer(index, size, type,
+        normalized == GL_TRUE ? 1 : 0, stride, bound_array_buffer, offset));
+}
+void GL_APIENTRY nglDrawArrays(GLenum mode, GLint first, GLsizei count) {
+    if (first < 0 || count < 0) { set_error(GL_INVALID_VALUE); return; }
+    ok_zero(nanogl_desktop_gl_draw_arrays(mode, first, count));
+}
+void GL_APIENTRY nglDrawElements(GLenum mode, GLsizei count, GLenum type, const void* indices) {
+    if (count < 0) { set_error(GL_INVALID_VALUE); return; }
+    if (!bound_element_buffer) { set_error(GL_INVALID_OPERATION); return; }
+    const uintptr_t offset = reinterpret_cast<uintptr_t>(indices);
+    ok_zero(nanogl_desktop_gl_draw_elements(mode, count, type, bound_element_buffer, offset));
+}
 }
 extern "C" uint32_t nanogl_gl_entrypoints_abi_version(void) { return 1u; }
 extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
@@ -144,6 +169,11 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glTexImage2D",nglTexImage2D);
     MAP("glTexSubImage2D",nglTexSubImage2D);
     MAP("glGenerateMipmap",nglGenerateMipmap);
+    MAP("glEnableVertexAttribArray",nglEnableVertexAttribArray);
+    MAP("glDisableVertexAttribArray",nglDisableVertexAttribArray);
+    MAP("glVertexAttribPointer",nglVertexAttribPointer);
+    MAP("glDrawArrays",nglDrawArrays);
+    MAP("glDrawElements",nglDrawElements);
 #undef MAP
     return nullptr;
 }
