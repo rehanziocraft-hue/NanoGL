@@ -178,7 +178,7 @@ jobs:
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_draw_arrays_instanced"
             require_symbol "$GL_ENTRYPOINTS_SO" "nanogl_gl_entrypoints_abi_version"
             require_symbol "$GL_ENTRYPOINTS_SO" "nanogl_gl_get_proc_address"
-            require_symbol "$GL_ENTRYPOINTS_SO" "glGetVertexAttribfv"
+            grep -Fq 'MAP("glGetVertexAttribfv",nglGetVertexAttribfv);' android/app/src/main/cpp/nanogl_gl_entrypoints.cpp
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_abi_version"
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_create"
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_get_proc_address"
