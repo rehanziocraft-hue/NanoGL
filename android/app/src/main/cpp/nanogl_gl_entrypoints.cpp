@@ -33,6 +33,45 @@ const GLubyte* GL_APIENTRY nglGetString(GLenum name) {
     if (!value) set_error(GL_INVALID_OPERATION);
     return reinterpret_cast<const GLubyte*>(value);
 }
+bool integer_query_supported(GLenum pname) {
+    switch (pname) {
+        case GL_MAX_TEXTURE_SIZE:
+        case GL_MAX_CUBE_MAP_TEXTURE_SIZE:
+        case GL_MAX_TEXTURE_IMAGE_UNITS:
+        case GL_MAX_VERTEX_ATTRIBS:
+        case GL_MAX_RENDERBUFFER_SIZE:
+        case GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS:
+        case GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS:
+        case GL_MAX_VIEWPORT_DIMS: return true;
+        default: return false;
+    }
+}
+void GL_APIENTRY nglGetFloatv(GLenum pname, GLfloat* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
+    GLint values[2] = {0, 0};
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
+    if (status != NANOGL_DESKTOP_SESSION_OK) {
+        if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+        else set_error(GL_INVALID_OPERATION);
+        return;
+    }
+    for (uint32_t i=0; i<count; ++i) params[i] = static_cast<GLfloat>(values[i]);
+}
+void GL_APIENTRY nglGetBooleanv(GLenum pname, GLboolean* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
+    GLint values[2] = {0, 0};
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
+    if (status != NANOGL_DESKTOP_SESSION_OK) {
+        if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+        else set_error(GL_INVALID_OPERATION);
+        return;
+    }
+    for (uint32_t i=0; i<count; ++i) params[i] = values[i] ? GL_TRUE : GL_FALSE;
+}
 void GL_APIENTRY nglGetIntegerv(GLenum pname, GLint* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
     const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
@@ -382,6 +421,8 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetError",nglGetError);
     MAP("glGetString",nglGetString);
     MAP("glGetIntegerv",nglGetIntegerv);
+    MAP("glGetFloatv",nglGetFloatv);
+    MAP("glGetBooleanv",nglGetBooleanv);
     MAP("glViewport",nglViewport);
     MAP("glClearColor",nglClearColor);
     MAP("glClear",nglClear);
