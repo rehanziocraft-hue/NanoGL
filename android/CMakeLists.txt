@@ -81,6 +81,12 @@ target_include_directories(nanogl_frontend PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../
 target_link_libraries(nanogl_frontend PRIVATE GLESv3)
 target_compile_options(nanogl_frontend PRIVATE -Wall -Wextra -Wpedantic)
 
+# Portable desktop-GL backend registration ABI. This is an interface foundation, not a GL translator.
+add_library(nanogl_desktop_gl_abi SHARED ../src/desktop_gl_abi.cpp)
+target_compile_features(nanogl_desktop_gl_abi PRIVATE cxx_std_17)
+target_include_directories(nanogl_desktop_gl_abi PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../include")
+target_compile_options(nanogl_desktop_gl_abi PRIVATE -Wall -Wextra -Wpedantic)
+
 # Adapter-neutral session bridge for launchers that already own a current EGL context.
 add_library(nanogl_launcher_adapter SHARED app/src/main/cpp/nanogl_launcher_adapter.cpp)
 target_compile_features(nanogl_launcher_adapter PRIVATE cxx_std_17)
