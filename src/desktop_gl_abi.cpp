@@ -19,11 +19,12 @@ bool valid_version(const NanoGLDesktopGLCapabilities& caps) {
 
 bool valid_name(const char* name) {
     if (!name || !name[0]) return false;
-    // Reject whitespace and control characters; do not rewrite symbol names.
-    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(name); *p; ++p) {
-        if (*p <= 0x20 || *p == 0x7f) return false;
+    for (std::size_t i = 0; i <= NANOGL_DESKTOP_GL_MAX_PROC_NAME; ++i) {
+        const unsigned char ch = static_cast<unsigned char>(name[i]);
+        if (ch == 0) return i > 0;
+        if (ch <= 0x20 || ch == 0x7f) return false;
     }
-    return true;
+    return false;
 }
 }
 
@@ -63,6 +64,8 @@ extern "C" NanoGLDesktopGLStatus nanogl_desktop_gl_get_capabilities(
     *out_capabilities = context->backend.capabilities;
     return NANOGL_DESKTOP_GL_OK;
 }
+
+extern "C" int32_t nanogl_desktop_gl_supports_feature(const NanoGLDesktopGL* context,uint64_t mask){if(!context||mask==0)return 0;return (context->backend.capabilities.feature_bits&mask)==mask?1:0;}
 
 extern "C" NanoGLGLProc nanogl_desktop_gl_get_proc_address(
     const NanoGLDesktopGL* context, const char* name) {
