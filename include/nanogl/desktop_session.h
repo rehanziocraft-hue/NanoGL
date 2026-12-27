@@ -48,6 +48,10 @@ int32_t nanogl_desktop_gl_bind_attrib_location(uint32_t program, uint32_t index,
 int32_t nanogl_desktop_gl_link_program(uint32_t program, char* info_log, uint64_t* info_log_size);
 int32_t nanogl_desktop_gl_use_program(uint32_t program);
 int32_t nanogl_desktop_gl_get_uniform_location(uint32_t program, const char* name);
+int32_t nanogl_desktop_gl_get_shader_iv(uint32_t shader, uint32_t pname, int32_t* value);
+int32_t nanogl_desktop_gl_get_program_iv(uint32_t program, uint32_t pname, int32_t* value);
+int32_t nanogl_desktop_gl_get_shader_info_log(uint32_t shader, int32_t capacity, int32_t* length, char* output);
+int32_t nanogl_desktop_gl_get_program_info_log(uint32_t program, int32_t capacity, int32_t* length, char* output);
 int32_t nanogl_desktop_gl_uniform1i(int32_t location, int32_t value);
 int32_t nanogl_desktop_gl_uniform1f(int32_t location, float value);
 int32_t nanogl_desktop_gl_uniform2f(int32_t location, float x, float y);
