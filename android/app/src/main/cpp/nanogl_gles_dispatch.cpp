@@ -48,6 +48,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(PixelStorei,"glPixelStorei"); LOAD(GetAttribLocation,"glGetAttribLocation");
  LOAD(EnableVertexAttribArray,"glEnableVertexAttribArray"); LOAD(VertexAttribPointer,"glVertexAttribPointer");
  LOAD(GetVertexAttribiv,"glGetVertexAttribiv"); LOAD(GetVertexAttribPointerv,"glGetVertexAttribPointerv");
+ LOAD(GetVertexAttribfv,"glGetVertexAttribfv");
  LOAD(GetUniformLocation,"glGetUniformLocation"); LOAD(GetUniformfv,"glGetUniformfv"); LOAD(GetUniformiv,"glGetUniformiv"); LOAD(Uniform1i,"glUniform1i"); LOAD(Uniform1f,"glUniform1f");
  LOAD(Uniform2f,"glUniform2f"); LOAD(Uniform3f,"glUniform3f"); LOAD(Uniform4f,"glUniform4f");
  LOAD(Uniform2i,"glUniform2i"); LOAD(Uniform3i,"glUniform3i"); LOAD(Uniform4i,"glUniform4i");
