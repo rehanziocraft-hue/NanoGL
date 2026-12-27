@@ -58,3 +58,12 @@ The Android build now packages `libnanogl_lwjgl_bridge.so` for ARM32 and ARM64, 
 4. Run symbol coverage and in-game tests on the target launcher and device.
 
 This milestone is a real proc-address bridge boundary, not a complete Minecraft renderer or a Minecraft-ready LWJGL integration.
+
+
+## Native bridge build correction and verification
+
+The native CMake test target now compiles `src/lwjgl_bridge.cpp` into the shared `NanoGL::NanoGL` static core, so the host-side bridge tests link against the actual implementation rather than only its declarations. The bridge test suite also covers null bridge arguments, empty function names, zero feature masks, and undersized capability structures.
+
+Android packaging keeps `nanogl_lwjgl_bridge` as a separate shared library linked to `nanogl_desktop_gl_abi`. CI verifies the bridge's public ABI symbols and its dynamic dependency on the desktop backend-registration library for both Android ABIs.
+
+The native compatibility-core step passed on workflow run 233 after the CMake correction. The complete Android build and packaging step was still running when this note was prepared; do not treat that partial result as an APK build pass.
