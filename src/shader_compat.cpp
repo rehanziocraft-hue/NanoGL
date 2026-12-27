@@ -91,11 +91,12 @@ bool transform_legacy_tokens(std::string& source, NanoGLShaderStage stage, bool&
         const char ch = source[i];
         if (line_comment) {
             out += ch; ++i;
-            if (ch == '\n') { line_comment = false; preprocessor = false; }
+            if (ch == '\n') { line_comment = false; preprocessor = false; line_has_token = false; }
             continue;
         }
         if (block_comment) {
             out += ch; ++i;
+            if (ch == '\n') line_has_token = false;
             if (ch == '*' && i < source.size() && source[i] == '/') {
                 out += source[i++]; block_comment = false;
             }
