@@ -78,3 +78,22 @@ extern "C" NanoGLGLProc nanogl_desktop_gl_get_proc_address(
         return nullptr;
     }
 }
+
+extern "C" NanoGLDesktopGLStatus nanogl_desktop_gl_validate_proc_set(
+    const NanoGLDesktopGL* context, const char* const* names,
+    uint32_t name_count, uint32_t* missing_index) {
+    if (missing_index) *missing_index = UINT32_MAX;
+    if (!context || (name_count != 0 && !names) || name_count > 4096u)
+        return NANOGL_DESKTOP_GL_INVALID_ARGUMENT;
+    for (uint32_t i = 0; i < name_count; ++i) {
+        if (!valid_name(names[i])) {
+            if (missing_index) *missing_index = i;
+            return NANOGL_DESKTOP_GL_INVALID_ARGUMENT;
+        }
+        if (!nanogl_desktop_gl_get_proc_address(context, names[i])) {
+            if (missing_index) *missing_index = i;
+            return NANOGL_DESKTOP_GL_NOT_READY;
+        }
+    }
+    return NANOGL_DESKTOP_GL_OK;
+}
