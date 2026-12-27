@@ -57,9 +57,9 @@ int32_t nanogl_gles_attach_shader(NanoGLContext*, const NanoGLGLESDispatch*, uin
 int32_t nanogl_gles_bind_attrib_location(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, uint32_t index, const char* name);
 int32_t nanogl_gles_link_program(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, char* info_log, size_t* inout_info_log_size);
 int32_t nanogl_gles_get_uniform_location(NanoGLContext*, const NanoGLGLESDispatch*, uint32_t program, const char* name);
-int32_t nanogl_gles_uniform1i(const NanoGLGLESDispatch*, int32_t location, int32_t value);
-int32_t nanogl_gles_uniform1f(const NanoGLGLESDispatch*, int32_t location, float value);
-int32_t nanogl_gles_uniform_matrix4fv(const NanoGLGLESDispatch*, int32_t location, int32_t count, int32_t transpose, const float* value);
+int32_t nanogl_gles_uniform1i(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t value);
+int32_t nanogl_gles_uniform1f(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, float value);
+int32_t nanogl_gles_uniform_matrix4fv(NanoGLContext*, const NanoGLGLESDispatch*, int32_t location, int32_t count, int32_t transpose, const float* value);
 #ifdef __cplusplus
 }
 #endif
