@@ -42,3 +42,8 @@ The existing `nanogl_lwjgl_bridge` remains a callback boundary around a register
 ## Build
 
 Android CMake packages `libnanogl_gl_entrypoints.so` for supported ABIs. CI checks the library and its public resolver ABI. Passing that build check verifies packaging only, not OpenGL conformance or Minecraft compatibility.
+
+
+### Conservative context queries
+
+The shim exposes `glGetString` only for `GL_VENDOR` and `GL_RENDERER`, returning the actual GLES driver strings. It deliberately rejects `GL_VERSION` and `GL_EXTENSIONS` rather than misrepresenting an ES context as desktop OpenGL. `glGetIntegerv` currently supports a small allowlist of GLES-backed limits (`GL_MAX_TEXTURE_SIZE`, cube-map size, texture units, vertex attributes, renderbuffer size, and viewport dimensions). Unsupported pnames return `GL_INVALID_ENUM`; this is not a complete desktop query implementation.
