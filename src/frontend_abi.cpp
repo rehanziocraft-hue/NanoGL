@@ -52,7 +52,7 @@ extern "C" void nanogl_context_invalidate_state(NanoGLContext* context) {
 }
 extern "C" void nanogl_context_on_context_lost(NanoGLContext* context) {
     if (valid(context)) {
-        context->state.invalidate();
+        context->state.reset_context();
         context->objects.clear_context();
         context->error_pending.fill(false);
         context->error_head = 0;
