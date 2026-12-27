@@ -46,6 +46,17 @@ int main() {
     assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0u) == 0);
     assert(nanogl_lwjgl_bridge_get_proc_address(bridge, nullptr) == nullptr);
     assert(nanogl_lwjgl_bridge_get_proc_address(bridge, "") == nullptr);
+    const char* present[] = {"glNanoGLLWJGLMarker"};
+    uint32_t missing_index = 7;
+    assert(nanogl_lwjgl_bridge_validate_proc_set(bridge, present, 1, &missing_index)
+           == NANOGL_LWJGL_OK);
+    assert(missing_index == UINT32_MAX);
+    const char* absent[] = {"glNanoGLLWJGLMarker", "glNotImplemented"};
+    assert(nanogl_lwjgl_bridge_validate_proc_set(bridge, absent, 2, &missing_index)
+           == NANOGL_LWJGL_UNSUPPORTED_FUNCTION);
+    assert(missing_index == 1);
+    assert(nanogl_lwjgl_bridge_validate_proc_set(bridge, nullptr, 1, &missing_index)
+           == NANOGL_LWJGL_INVALID_ARGUMENT);
 
     NanoGLDesktopGLCapabilities caps{};
     caps.struct_size = sizeof(caps);
