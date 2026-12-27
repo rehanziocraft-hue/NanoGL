@@ -128,6 +128,7 @@ jobs:
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_abi_version"
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_create"
             readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_get_proc_address"
+            readelf -Ws "$DESKTOP_ABI_SO" | grep -q "nanogl_desktop_gl_supports_feature"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_adapter_abi_version"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_attach"
             readelf -Ws "$ADAPTER_SO" | grep -q "nanogl_launcher_session_detach"
@@ -149,6 +150,13 @@ jobs:
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_clear_errors'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_object_register'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_viewport'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_get_program'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_vertex_attrib_enabled'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_vertex_attrib_pointer'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_state_vertex_attrib_divisor'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_uniform_location_register'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_uniform_location_resolve'
+            readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_context_invalidate_program_uniforms'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_context_create'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_texture_2d'
             readelf -Ws "$FRONTEND_SO" | grep -q 'nanogl_gles_bind_vertex_array'
