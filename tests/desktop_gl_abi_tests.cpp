@@ -1,0 +1,61 @@
+#include "nanogl/desktop_gl_abi.h"
+
+#include <cassert>
+#include <cstring>
+
+namespace {
+void marker_proc() {}
+void* resolve(void*, const char* name) {
+    return std::strcmp(name, "glNanoGLTestMarker") == 0
+        ? reinterpret_cast<void*>(&marker_proc) : nullptr;
+}
+NanoGLDesktopGLBackend make_backend() {
+    NanoGLDesktopGLBackend backend{};
+    backend.struct_size = sizeof(backend);
+    backend.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION;
+    backend.resolve_proc = resolve;
+    backend.capabilities.struct_size = sizeof(backend.capabilities);
+    backend.capabilities.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION;
+    backend.capabilities.gl_major = 3;
+    backend.capabilities.gl_minor = 3;
+    backend.capabilities.max_texture_size = 4096;
+    backend.capabilities.max_vertex_attributes = 16;
+    return backend;
+}
+}
+
+int main() {
+    assert(nanogl_desktop_gl_abi_version() == NANOGL_DESKTOP_GL_ABI_VERSION);
+    NanoGLDesktopGL* context = reinterpret_cast<NanoGLDesktopGL*>(1);
+    assert(nanogl_desktop_gl_create(nullptr, &context) == NANOGL_DESKTOP_GL_INVALID_ARGUMENT);
+    assert(context == nullptr);
+
+    auto backend = make_backend();
+    assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_OK);
+    assert(context != nullptr);
+    assert(nanogl_desktop_gl_get_proc_address(context, nullptr) == nullptr);
+    assert(nanogl_desktop_gl_get_proc_address(context, "") == nullptr);
+    assert(nanogl_desktop_gl_get_proc_address(context, "gl NanoGL") == nullptr);
+    assert(nanogl_desktop_gl_get_proc_address(context, "glNanoGLTestMarker") != nullptr);
+    assert(nanogl_desktop_gl_get_proc_address(context, "glNotProvided") == nullptr);
+
+    NanoGLDesktopGLCapabilities caps{};
+    caps.struct_size = sizeof(caps);
+    assert(nanogl_desktop_gl_get_capabilities(context, &caps) == NANOGL_DESKTOP_GL_OK);
+    assert(caps.gl_major == 3 && caps.gl_minor == 3);
+    assert(caps.max_texture_size == 4096);
+
+    nanogl_desktop_gl_destroy(context);
+    context = nullptr;
+
+    backend.capabilities.gl_major = 5;
+    assert(nanogl_desktop_gl_create(&backend, &context) ==
+           NANOGL_DESKTOP_GL_UNSUPPORTED_VERSION);
+    assert(context == nullptr);
+
+    backend = make_backend();
+    backend.resolve_proc = nullptr;
+    assert(nanogl_desktop_gl_create(&backend, &context) == NANOGL_DESKTOP_GL_NO_RESOLVER);
+    assert(context == nullptr);
+    return 0;
+}
