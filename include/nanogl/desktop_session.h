@@ -93,6 +93,7 @@ int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t mode, int32_t first, in
 int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset, int32_t instances);
 
 int32_t nanogl_desktop_gl_get_vertex_attribiv(uint32_t index, uint32_t pname, int32_t* value);
+int32_t nanogl_desktop_gl_get_vertex_attribfv(uint32_t index, uint32_t pname, float* values);
 int32_t nanogl_desktop_gl_get_vertex_attrib_pointerv(uint32_t index, uint32_t pname, void** pointer);
 
 int32_t nanogl_desktop_gl_get_uniformfv(uint32_t program, int32_t location, float* values);
