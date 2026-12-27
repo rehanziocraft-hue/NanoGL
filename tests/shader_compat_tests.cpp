@@ -41,6 +41,14 @@ int main(){
  size_t size=64;char output[64]{};const char unsupported[]="#version 460 core\n";
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,unsupported,sizeof(unsupported)-1,output,&size));
  assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),unsupported,sizeof(unsupported)-1,output,&size));
+ const char multiple_outputs[]="#version 330 core\\nvoid main(){ gl_FragData[0]=vec4(1.0); }";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,multiple_outputs,sizeof(multiple_outputs)-1,output,&size));
+ const char fragment_output_in_vertex[]="#version 330 core\\nvoid main(){ gl_FragColor=vec4(1.0); }";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,fragment_output_in_vertex,sizeof(fragment_output_in_vertex)-1,output,&size));
+ const auto macro_preserved=prepare("#version 330 core\\n  #define LEGACY_SAMPLE texture2D\\nvoid main(){}");
+ assert(macro_preserved.find("#define LEGACY_SAMPLE texture2D")!=std::string::npos);
  const char invalid_profile[]="#version 330 potato\nvoid main(){}";
  size=sizeof(output);
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,invalid_profile,sizeof(invalid_profile)-1,output,&size));
