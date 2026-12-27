@@ -12,7 +12,8 @@ All calls require an attached session on the current thread. Object names passed
 - Textures: generate/delete, active unit, 2D bind/parameters/image/sub-image/mipmap.
 - Shader/program pipeline: create/delete vertex and fragment shaders, source preparation, compile status/log, create/delete/attach/link/use program, attribute binding, uniform locations.
 - Uniforms: scalar/vector float and integer setters plus 2x2, 3x3, and 4x4 matrix setters, including desktop transpose semantics handled by the frontend.
-- Vertex input and drawing: attribute enable/disable/pointer/divisor, DrawArrays, DrawElements.
+- Vertex input and drawing: VAO generate/delete/bind, attribute enable/disable/pointer/divisor, DrawArrays, DrawElements, and instanced draw variants.
+- Framebuffers: framebuffer and renderbuffer generate/delete/bind, texture/renderbuffer attachments, storage, and completeness status.
 
 The source-size and log-size parameters on the C ABI use explicit byte counts. Shader stage inputs are limited to vertex and fragment. Texture targets are limited to 2D. Unsupported capabilities are reported rather than silently forwarded.
 
