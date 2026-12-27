@@ -83,7 +83,7 @@ void GL_APIENTRY nglBufferData(GLenum target, GLsizeiptr size, const void* data,
     ok_bool(nanogl_desktop_gl_buffer_data(target, name, static_cast<int64_t>(size), data, usage));
 }
 void GL_APIENTRY nglBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void* data) {
-    GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : target == GL_ELEMENT_ARRAY_BUFFER ? bound_element_buffer : 0;
+    GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : target == GL_ELEMENT_ARRAY_BUFFER ? current_element_buffer() : 0;
     if (!name) { set_error(target == GL_ARRAY_BUFFER || target == GL_ELEMENT_ARRAY_BUFFER ? GL_INVALID_OPERATION : GL_INVALID_ENUM); return; }
     if (offset < 0 || size < 0 || (size > 0 && !data)) { set_error(GL_INVALID_VALUE); return; }
     ok_bool(nanogl_desktop_gl_buffer_sub_data(target, name, static_cast<int64_t>(offset), static_cast<int64_t>(size), data));
@@ -95,7 +95,7 @@ thread_local GLuint bound_textures_2d[kTrackedTextureUnits] = {};
 void GL_APIENTRY nglActiveTexture(GLenum texture) {
     if (texture < GL_TEXTURE0 || texture >= GL_TEXTURE0 + kTrackedTextureUnits) { set_error(GL_INVALID_ENUM); return; }
     const GLuint unit = texture - GL_TEXTURE0;
-    if (ok_bool(nanogl_desktop_gl_active_texture(unit))) active_texture_unit = unit;
+    if (ok_state(nanogl_desktop_gl_active_texture(unit))) active_texture_unit = unit;
 }
 void GL_APIENTRY nglGenTextures(GLsizei count, GLuint* names) {
     if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
@@ -110,7 +110,7 @@ void GL_APIENTRY nglDeleteTextures(GLsizei count, const GLuint* names) {
 }
 void GL_APIENTRY nglBindTexture(GLenum target, GLuint name) {
     if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
-    if (ok_bool(nanogl_desktop_gl_bind_texture_2d(active_texture_unit, name)))
+    if (ok_state(nanogl_desktop_gl_bind_texture_2d(active_texture_unit, name)))
         bound_textures_2d[active_texture_unit] = name;
 }
 void GL_APIENTRY nglTexParameteri(GLenum target, GLenum pname, GLint value) {
@@ -227,7 +227,9 @@ void GL_APIENTRY nglFramebufferTexture2D(GLenum target, GLenum attachment,
 }
 GLenum GL_APIENTRY nglCheckFramebufferStatus(GLenum target) {
     if (target != GL_FRAMEBUFFER) { set_error(GL_INVALID_ENUM); return 0; }
-    return static_cast<GLenum>(nanogl_desktop_gl_check_framebuffer_status(bound_framebuffer));
+    uint32_t status = 0;
+    if (!ok_zero(nanogl_desktop_gl_check_framebuffer_status(bound_framebuffer, &status))) return 0;
+    return static_cast<GLenum>(status);
 }
 void GL_APIENTRY nglGenRenderbuffers(GLsizei count, GLuint* names) {
     if (count < 0 || (count > 0 && !names)) { set_error(GL_INVALID_VALUE); return; }
