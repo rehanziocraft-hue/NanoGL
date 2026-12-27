@@ -1,6 +1,7 @@
 #include "nanogl/desktop_gl_abi.h"
 
 #include <cstring>
+#include <cstddef>
 #include <new>
 
 struct NanoGLDesktopGL {
