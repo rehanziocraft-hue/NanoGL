@@ -32,4 +32,15 @@ int main(){
  size_t size=64;char output[64]{};const char unsupported[]="#version 460 core\n";
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,unsupported,sizeof(unsupported)-1,output,&size));
  assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),unsupported,sizeof(unsupported)-1,output,&size));
+ const char duplicate[]="#version 330 core\\n#version 300 es\\nvoid main(){}";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,duplicate,sizeof(duplicate)-1,output,&size));
+ const char code_before_version[]="void main(){}\\n#version 330 core\\n";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,code_before_version,sizeof(code_before_version)-1,output,&size));
+ const char extension_before_version[]="#extension GL_EXT_shader_texture_lod : enable\\n#version 330 core\\n";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,extension_before_version,sizeof(extension_before_version)-1,output,&size));
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,nullptr,0,output,&size));
 }
