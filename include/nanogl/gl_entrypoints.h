@@ -1,6 +1,7 @@
 #pragma once
 #include <GLES2/gl2.h>
 #include "nanogl/desktop_session.h"
+#include "nanogl/desktop_gl_abi.h"
 #ifdef __cplusplus
 extern "C" {
 #endif
