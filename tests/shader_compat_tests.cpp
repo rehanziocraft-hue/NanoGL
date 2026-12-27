@@ -32,6 +32,13 @@ int main(){
  size_t size=64;char output[64]{};const char unsupported[]="#version 460 core\n";
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,unsupported,sizeof(unsupported)-1,output,&size));
  assert(!nanogl_shader_prepare_es300(static_cast<NanoGLShaderStage>(0),unsupported,sizeof(unsupported)-1,output,&size));
+ const char invalid_profile[]="#version 330 potato\\nvoid main(){}";
+ size=sizeof(output);
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,invalid_profile,sizeof(invalid_profile)-1,output,&size));
+ const char valid_compatibility[]="#version 150 compatibility\\nvoid main(){}";
+ size=0;
+ assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,valid_compatibility,sizeof(valid_compatibility)-1,nullptr,&size));
+ assert(size>0);
  const char duplicate[]="#version 330 core\n#version 300 es\nvoid main(){}";
  size=sizeof(output);
  assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_VERTEX,duplicate,sizeof(duplicate)-1,output,&size));
