@@ -34,3 +34,27 @@ The bridge is deliberately conservative: a launcher must provide a current EGL c
 - Session attach, validation, access, context-loss notification, and rebind are thread-affine to the thread owning the launcher's current EGL context.
 - The session validates the exact current EGL display, context, and draw surface before returning runtime/dispatch/frontend handles.
 - This does not implement AmberLauncher Renderer V2 callbacks or plugin discovery packaging. Those require the launcher's actual plugin contract and a real desktop-GL compatibility backend; registering the current GLES bridge as a renderer would be incorrect.
+
+
+## LWJGL FunctionProvider bridge ABI v1
+
+The native `nanogl_lwjgl_bridge` library now exposes a narrow function-provider boundary:
+
+- Create a bridge from a registered `NanoGLDesktopGL` backend.
+- Resolve a named desktop GL function through that backend.
+- Supply the callback shape `(user_data, function_name) -> function_pointer` used by a native LWJGL FunctionProvider integration.
+- Query the backend's advertised GL version and feature bits.
+- Return null for names the backend does not implement.
+
+The bridge borrows the desktop backend; the backend must outlive the bridge. It deliberately does not resolve GLES driver symbols, synthesize missing desktop GL functions, or claim that Minecraft's complete LWJGL function set is available.
+
+The Android build now packages `libnanogl_lwjgl_bridge.so` for ARM32 and ARM64, and CI checks its exported ABI symbols. Native core tests exercise backend registration, function lookup, unsupported-name rejection, provider callback dispatch, and capability forwarding.
+
+### Remaining before a Minecraft LWJGL runtime can use it
+
+1. Implement a real desktop-GL-to-GLES backend that registers with `nanogl_desktop_gl_create`.
+2. Implement the GL entrypoints and semantic translation required by the selected Minecraft/LWJGL version.
+3. Connect the launcher's actual FunctionProvider creation path to this callback, preserving native library lifetime and context-thread rules.
+4. Run symbol coverage and in-game tests on the target launcher and device.
+
+This milestone is a real proc-address bridge boundary, not a complete Minecraft renderer or a Minecraft-ready LWJGL integration.
