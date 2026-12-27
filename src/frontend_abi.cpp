@@ -12,8 +12,8 @@ struct NanoGLContext {
     nanogl::GLState state;
     nanogl::ObjectRegistry objects;
     const std::thread::id owner;
-    std::array<bool, 5> error_pending{{false, false, false, false, false}};
-    std::array<uint32_t, 5> error_queue{{0, 0, 0, 0, 0}};
+    std::array<bool, 7> error_pending{{false, false, false, false, false, false, false}};
+    std::array<uint32_t, 7> error_queue{{0, 0, 0, 0, 0, 0, 0}};
     uint32_t error_head{0};
     uint32_t error_count{0};
 };
@@ -59,8 +59,10 @@ int error_index(uint32_t error) {
         case 0x0500u: return 0;
         case 0x0501u: return 1;
         case 0x0502u: return 2;
-        case 0x0505u: return 3;
-        case 0x0506u: return 4;
+        case 0x0503u: return 3;
+        case 0x0504u: return 4;
+        case 0x0505u: return 5;
+        case 0x0506u: return 6;
         default: return -1;
     }
 }
