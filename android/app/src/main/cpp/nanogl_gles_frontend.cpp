@@ -257,6 +257,7 @@ extern "C" int32_t nanogl_gles_delete_program(
     uint32_t native = 0;
     if (nanogl_object_resolve(c, NANOGL_OBJECT_PROGRAM, name, &native) != 1) return 0;
     g->DeleteProgram(native);
+    nanogl_context_invalidate_program_uniforms(c, name);
     nanogl_object_delete(c, NANOGL_OBJECT_PROGRAM, name);
     nanogl_context_invalidate_state(c);
     return 1;
