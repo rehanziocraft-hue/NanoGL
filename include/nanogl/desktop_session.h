@@ -21,6 +21,8 @@ int32_t nanogl_desktop_gl_clear(uint32_t mask);
 int32_t nanogl_desktop_gl_enable(uint32_t capability);
 int32_t nanogl_desktop_gl_disable(uint32_t capability);
 uint32_t nanogl_desktop_gl_get_error(void);
+const uint8_t* nanogl_desktop_gl_get_string(uint32_t name);
+int32_t nanogl_desktop_gl_get_integer(uint32_t pname, int32_t* values, uint32_t value_count);
 
 /* Context-scoped desktop entrypoints backed by NanoGL's virtual object registry.
  * Object names returned here are NanoGL virtual names, never raw GLES names. */
