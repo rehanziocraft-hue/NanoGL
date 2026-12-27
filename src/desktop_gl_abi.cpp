@@ -1,0 +1,73 @@
+#include "nanogl/desktop_gl_abi.h"
+
+#include <cstring>
+#include <new>
+
+struct NanoGLDesktopGL {
+    NanoGLDesktopGLBackend backend{};
+};
+
+namespace {
+bool valid_version(const NanoGLDesktopGLCapabilities& caps) {
+    if (caps.gl_major < 1 || caps.gl_major > 4) return false;
+    if (caps.gl_major == 1 && caps.gl_minor > 5) return false;
+    if (caps.gl_major == 2 && caps.gl_minor > 1) return false;
+    if (caps.gl_major == 3 && caps.gl_minor > 3) return false;
+    if (caps.gl_major == 4 && caps.gl_minor > 6) return false;
+    return true;
+}
+
+bool valid_name(const char* name) {
+    if (!name || !name[0]) return false;
+    // Reject whitespace and control characters; do not rewrite symbol names.
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(name); *p; ++p) {
+        if (*p <= 0x20 || *p == 0x7f) return false;
+    }
+    return true;
+}
+}
+
+extern "C" uint32_t nanogl_desktop_gl_abi_version(void) {
+    return NANOGL_DESKTOP_GL_ABI_VERSION;
+}
+
+extern "C" NanoGLDesktopGLStatus nanogl_desktop_gl_create(
+    const NanoGLDesktopGLBackend* backend, NanoGLDesktopGL** out_context) {
+    if (!out_context) return NANOGL_DESKTOP_GL_INVALID_ARGUMENT;
+    *out_context = nullptr;
+    if (!backend || backend->struct_size < sizeof(NanoGLDesktopGLBackend))
+        return NANOGL_DESKTOP_GL_INVALID_ARGUMENT;
+    if (backend->abi_version != NANOGL_DESKTOP_GL_ABI_VERSION ||
+        backend->capabilities.abi_version != NANOGL_DESKTOP_GL_ABI_VERSION ||
+        backend->capabilities.struct_size < sizeof(NanoGLDesktopGLCapabilities))
+        return NANOGL_DESKTOP_GL_ABI_MISMATCH;
+    if (!backend->resolve_proc) return NANOGL_DESKTOP_GL_NO_RESOLVER;
+    if (!valid_version(backend->capabilities)) return NANOGL_DESKTOP_GL_UNSUPPORTED_VERSION;
+
+    auto* context = new (std::nothrow) NanoGLDesktopGL();
+    if (!context) return NANOGL_DESKTOP_GL_NOT_READY;
+    context->backend = *backend;
+    *out_context = context;
+    return NANOGL_DESKTOP_GL_OK;
+}
+
+extern "C" void nanogl_desktop_gl_destroy(NanoGLDesktopGL* context) {
+    delete context;
+}
+
+extern "C" NanoGLDesktopGLStatus nanogl_desktop_gl_get_capabilities(
+    const NanoGLDesktopGL* context, NanoGLDesktopGLCapabilities* out_capabilities) {
+    if (!context || !out_capabilities ||
+        out_capabilities->struct_size < sizeof(NanoGLDesktopGLCapabilities))
+        return NANOGL_DESKTOP_GL_INVALID_ARGUMENT;
+    *out_capabilities = context->backend.capabilities;
+    return NANOGL_DESKTOP_GL_OK;
+}
+
+extern "C" NanoGLGLProc nanogl_desktop_gl_get_proc_address(
+    const NanoGLDesktopGL* context, const char* name) {
+    if (!context || !valid_name(name)) return nullptr;
+    // Resolver ownership and semantic correctness belong to the registered backend.
+    return reinterpret_cast<NanoGLGLProc>(
+        context->backend.resolve_proc(context->backend.user_data, name));
+}
