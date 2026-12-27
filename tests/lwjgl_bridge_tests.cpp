@@ -1,0 +1,51 @@
+#include "nanogl/lwjgl_bridge.h"
+#include <cassert>
+#include <cstring>
+
+namespace {
+void marker_proc() {}
+NanoGLGLProc resolver(void*, const char* name) {
+    return std::strcmp(name, "glNanoGLLWJGLMarker") == 0 ? &marker_proc : nullptr;
+}
+}
+
+int main() {
+    assert(nanogl_lwjgl_bridge_abi_version() == NANOGL_LWJGL_BRIDGE_ABI_VERSION);
+    NanoGLLWJGLBridge* bridge = reinterpret_cast<NanoGLLWJGLBridge*>(1);
+    assert(nanogl_lwjgl_bridge_create(nullptr, &bridge) == NANOGL_LWJGL_BACKEND_UNAVAILABLE);
+    assert(bridge == nullptr);
+    assert(nanogl_lwjgl_bridge_create(nullptr, nullptr) == NANOGL_LWJGL_INVALID_ARGUMENT);
+
+    NanoGLDesktopGLBackend backend{};
+    backend.struct_size = sizeof(backend);
+    backend.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION;
+    backend.resolve_proc = resolver;
+    backend.capabilities.struct_size = sizeof(backend.capabilities);
+    backend.capabilities.abi_version = NANOGL_DESKTOP_GL_ABI_VERSION;
+    backend.capabilities.gl_major = 3;
+    backend.capabilities.gl_minor = 3;
+    backend.capabilities.feature_bits = 0x9u;
+    backend.capabilities.max_texture_size = 2048;
+    backend.capabilities.max_vertex_attributes = 16;
+
+    NanoGLDesktopGL* desktop = nullptr;
+    assert(nanogl_desktop_gl_create(&backend, &desktop) == NANOGL_DESKTOP_GL_OK);
+    assert(nanogl_lwjgl_bridge_create(desktop, &bridge) == NANOGL_LWJGL_OK);
+    assert(bridge != nullptr);
+    assert(nanogl_lwjgl_bridge_get_proc_address(bridge, "glNanoGLLWJGLMarker") != nullptr);
+    assert(nanogl_lwjgl_bridge_get_proc_address(bridge, "glNotImplemented") == nullptr);
+    assert(nanogl_lwjgl_function_provider_get_proc_address(bridge, "glNanoGLLWJGLMarker") != nullptr);
+    assert(nanogl_lwjgl_bridge_function_provider() == &nanogl_lwjgl_function_provider_get_proc_address);
+    assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0x1u) == 1);
+    assert(nanogl_lwjgl_bridge_supports_feature(bridge, 0x3u) == 0);
+
+    NanoGLDesktopGLCapabilities caps{};
+    caps.struct_size = sizeof(caps);
+    assert(nanogl_lwjgl_bridge_get_capabilities(bridge, &caps) == NANOGL_LWJGL_OK);
+    assert(caps.gl_major == 3 && caps.gl_minor == 3);
+    assert(caps.max_texture_size == 2048);
+
+    nanogl_lwjgl_bridge_destroy(bridge);
+    nanogl_desktop_gl_destroy(desktop);
+    return 0;
+}
