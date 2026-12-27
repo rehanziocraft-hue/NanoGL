@@ -28,6 +28,9 @@ void nanogl_launcher_session_detach(NanoGLLauncherSession* session);
 NanoGLLauncherStatus nanogl_launcher_session_validate(const NanoGLLauncherSession* session);
 NanoGLLauncherStatus nanogl_launcher_session_context_lost(NanoGLLauncherSession* session);
 NanoGLLauncherStatus nanogl_launcher_session_rebind_current_context(NanoGLLauncherSession* session);
+/* GLES resolver only. This is NOT a desktop OpenGL/LWJGL proc resolver. */
+void* nanogl_launcher_session_get_gles_proc_address(const NanoGLLauncherSession* session, const char* name);
+/* ABI v2 compatibility alias; retains GLES-only semantics. */
 void* nanogl_launcher_session_get_proc_address(const NanoGLLauncherSession* session, const char* name);
 const NanoGLRuntimeInfo* nanogl_launcher_session_runtime_info(const NanoGLLauncherSession* session);
 const NanoGLGLESDispatch* nanogl_launcher_session_gles_dispatch(const NanoGLLauncherSession* session);
