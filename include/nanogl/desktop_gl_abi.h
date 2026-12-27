@@ -7,6 +7,7 @@ extern "C" {
 #endif
 
 #define NANOGL_DESKTOP_GL_ABI_VERSION 1u
+#define NANOGL_DESKTOP_GL_MAX_PROC_NAME 255u
 
 typedef void (*NanoGLGLProc)(void);
 typedef NanoGLGLProc (*NanoGLDesktopGLUserResolver)(void* user_data, const char* name);
@@ -50,6 +51,7 @@ NanoGLDesktopGLStatus nanogl_desktop_gl_create(
 void nanogl_desktop_gl_destroy(NanoGLDesktopGL* context);
 NanoGLDesktopGLStatus nanogl_desktop_gl_get_capabilities(
     const NanoGLDesktopGL* context, NanoGLDesktopGLCapabilities* out_capabilities);
+int32_t nanogl_desktop_gl_supports_feature(const NanoGLDesktopGL* context, uint64_t feature_mask);
 NanoGLGLProc nanogl_desktop_gl_get_proc_address(
     const NanoGLDesktopGL* context, const char* name);
 uint32_t nanogl_desktop_gl_abi_version(void);
