@@ -10,7 +10,8 @@ Status: **ABI registration foundation only; no Minecraft-compatible GL backend y
 - a backend-owned procedure resolver;
 - strict structure-size and ABI-version checks;
 - conservative desktop GL version-range validation;
-- null/empty/whitespace symbol-name rejection;
+- bounded procedure-name validation (maximum 255 bytes), including null/empty/whitespace rejection;
+- explicit feature-mask checks that never infer features from the GLES version;
 - capability retrieval without advertising unimplemented features.
 
 The implementation and unit tests are platform-independent and are built by the root CMake project.
