@@ -450,7 +450,11 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetString",nglGetString);
     MAP("glGetIntegerv",nglGetIntegerv);
     MAP("glGetFloatv",nglGetFloatv);
-    MAP("glGetBooleanv",nglGetBooleanv);\n    MAP("glGetVertexAttribiv",nglGetVertexAttribiv);\n    MAP("glGetUniformfv",nglGetUniformfv);\n    MAP("glGetUniformiv",nglGetUniformiv);\n    MAP("glGetVertexAttribPointerv",nglGetVertexAttribPointerv);
+    MAP("glGetBooleanv",nglGetBooleanv);
+    MAP("glGetVertexAttribiv",nglGetVertexAttribiv);
+    MAP("glGetUniformfv",nglGetUniformfv);
+    MAP("glGetUniformiv",nglGetUniformiv);
+    MAP("glGetVertexAttribPointerv",nglGetVertexAttribPointerv);
     MAP("glViewport",nglViewport);
     MAP("glClearColor",nglClearColor);
     MAP("glClear",nglClear);
