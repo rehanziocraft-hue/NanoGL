@@ -6,6 +6,16 @@ extern "C" {
 #define NANOGL_FRONTEND_ABI_VERSION 1u
 typedef struct NanoGLContext NanoGLContext;
 typedef enum NanoGLObjectKind{NANOGL_OBJECT_BUFFER=1,NANOGL_OBJECT_TEXTURE=2,NANOGL_OBJECT_SHADER=3,NANOGL_OBJECT_PROGRAM=4,NANOGL_OBJECT_VERTEX_ARRAY=5,NANOGL_OBJECT_FRAMEBUFFER=6,NANOGL_OBJECT_RENDERBUFFER=7}NanoGLObjectKind;
+typedef enum NanoGLFrontendError {
+    NANOGL_GL_NO_ERROR = 0x0000u,
+    NANOGL_GL_INVALID_ENUM = 0x0500u,
+    NANOGL_GL_INVALID_VALUE = 0x0501u,
+    NANOGL_GL_INVALID_OPERATION = 0x0502u,
+    NANOGL_GL_STACK_OVERFLOW = 0x0503u,
+    NANOGL_GL_STACK_UNDERFLOW = 0x0504u,
+    NANOGL_GL_OUT_OF_MEMORY = 0x0505u,
+    NANOGL_GL_INVALID_FRAMEBUFFER_OPERATION = 0x0506u
+} NanoGLFrontendError;
 uint32_t nanogl_frontend_abi_version(void);
 NanoGLContext* nanogl_context_create(uint32_t);void nanogl_context_destroy(NanoGLContext*);
 void nanogl_context_invalidate_state(NanoGLContext*);void nanogl_context_on_context_lost(NanoGLContext*);
