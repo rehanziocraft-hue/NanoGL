@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdint>
 #include <vector>
+#include <unordered_map>
 namespace nanogl {
 struct Rect { std::int32_t x{0},y{0},width{0},height{0}; bool operator==(const Rect&o)const noexcept{return x==o.x&&y==o.y&&width==o.width&&height==o.height;} };
 class GLState final {
@@ -26,6 +27,7 @@ private:
  enum Known:std::uint32_t{Program=1u<<0,ArrayBuffer=1u<<1,ElementBuffer=1u<<2,ActiveTexture=1u<<3,Viewport=1u<<4,Scissor=1u<<5,BlendEnabled=1u<<6,DepthTest=1u<<7,CullFace=1u<<8,BlendFactors=1u<<9,VertexArray=1u<<10,Framebuffer=1u<<11,Renderbuffer=1u<<12};
  bool known(Known b)const noexcept{return(known_mask_&b)!=0;} void mark(Known b)noexcept{known_mask_|=b;}
  std::uint32_t known_mask_{0},program_{0},array_buffer_{0},element_array_buffer_{0},active_texture_{0};
+ std::unordered_map<std::uint32_t,std::uint32_t> vao_element_buffers_;
  std::uint32_t vertex_array_{0},framebuffer_{0},renderbuffer_{0};
  std::vector<std::uint32_t> texture_bindings_; std::vector<bool> texture_known_;
  Rect viewport_{},scissor_{}; bool blend_enabled_{false},depth_test_{false},cull_face_{false};
