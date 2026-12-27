@@ -7,11 +7,17 @@ being mistaken for a Minecraft-compatible renderer.
 
 | Workstream | Current implementation | Still required |
 |---|---|---|
-| 1. Desktop OpenGL ABI | Versioned native GLES dispatch and a small virtualized GLES frontend | Export the desktop GL entrypoints/signatures LWJGL actually requests; implement desktop semantics and correct proc-address behavior; report only implemented GL versions/extensions. |
+| 1. Desktop OpenGL ABI | Portable backend-registration ABI v1, version/capability validation, backend-owned typed proc resolver, plus native GLES dispatch | Implement the actual desktop GL entrypoints/signatures LWJGL requests, desktop semantics, extension reporting and a tested proc-address implementation. The new ABI is only a registration boundary. |
 | 2. GLSL translation | Conservative desktop version rewrite to GLSL ES 3.00, precision preamble, driver compile/link logs | A real parser/compiler pipeline for desktop GLSL syntax, qualifiers, built-ins, extensions, precision, diagnostics, and shader-pack cases. Evaluate maintained translator dependencies and licenses before integrating. |
 | 3. GL state and objects | Context-scoped object registry, cache invalidation, same-thread enforcement, common buffers/textures/draw/FBO adapters, bounded per-context GL error queue | Full state virtualization, VAO attribute/divisor capture and fallback, texture targets and formats, framebuffer/blit/readback, sync/query, full GL error propagation through every wrapper, deletion rules, and context recreation. |
 | 4. Launcher adapter | Adapter-neutral host EGL session ABI v2 with EGL identity validation, context-loss notification and transactional rebind; AmberLauncher V2 discovery contract documented | A real desktop-GL renderer library, verified AmberLauncher V2 renderer callbacks/lifecycle integration and plugin APK; separate verified adapters for other launchers. Do not point `rendererGLPath` at the GLES session bridge. |
 | 5. Minecraft runtime validation | Rust/native CI and Android ARM32/ARM64 packaging checks | Load through the actual launcher process, initialize LWJGL, reach title screen, enter/leave a world, render continuously, handle resize/context loss, and validate the target Minecraft/mod/shader combinations on real devices. |
+
+## Current additional foundation (not a release gate)
+
+- Desktop GL ABI v1 is implemented and unit-tested for backend registration, version validation, capability retrieval, and safe symbol-name handling.
+- The ABI is packaged as `libnanogl_desktop_gl_abi.so` for Android ARM32/ARM64 and checked by CI.
+- This does not provide desktop GL functions or permit a Minecraft renderer registration.
 
 ## Release acceptance checklist
 
