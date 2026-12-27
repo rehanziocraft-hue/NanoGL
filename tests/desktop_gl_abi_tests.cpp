@@ -2,12 +2,14 @@
 
 #include <cassert>
 #include <cstring>
+#include <stdexcept>
 
 namespace {
 void marker_proc() {}
 NanoGLGLProc resolve(void*, const char* name) {
     return std::strcmp(name, "glNanoGLTestMarker") == 0 ? &marker_proc : nullptr;
 }
+NanoGLGLProc throwing_resolve(void*, const char*) { throw std::runtime_error("resolver failure"); }
 NanoGLDesktopGLBackend make_backend() {
     NanoGLDesktopGLBackend backend{};
     backend.struct_size = sizeof(backend);
@@ -37,6 +39,11 @@ int main() {
     assert(nanogl_desktop_gl_get_proc_address(context, "gl NanoGL") == nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNanoGLTestMarker") != nullptr);
     assert(nanogl_desktop_gl_get_proc_address(context, "glNotProvided") == nullptr);
+    backend.resolve_proc = throwing_resolve;
+    NanoGLDesktopGL* throwing_context = nullptr;
+    assert(nanogl_desktop_gl_create(&backend, &throwing_context) == NANOGL_DESKTOP_GL_OK);
+    assert(nanogl_desktop_gl_get_proc_address(throwing_context, "glThrows") == nullptr);
+    nanogl_desktop_gl_destroy(throwing_context);
 
     NanoGLDesktopGLCapabilities caps{};
     caps.struct_size = sizeof(caps);
