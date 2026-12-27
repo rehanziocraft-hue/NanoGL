@@ -2,12 +2,21 @@
 #include <cassert>
 #include <string>
 #include <vector>
-static std::string prepare(const std::string& input) {
- size_t size=0;assert(!nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,input.data(),input.size(),nullptr,&size));
- std::vector<char> out(size);assert(nanogl_shader_prepare_es300(NANOGL_SHADER_FRAGMENT,input.data(),input.size(),out.data(),&size));
+static std::string prepare(const std::string& input, NanoGLShaderStage stage=NANOGL_SHADER_FRAGMENT) {
+ size_t size=0;assert(!nanogl_shader_prepare_es300(stage,input.data(),input.size(),nullptr,&size));
+ std::vector<char> out(size);assert(nanogl_shader_prepare_es300(stage,input.data(),input.size(),out.data(),&size));
  return std::string(out.data());
 }
 int main(){
+ const auto legacy_vertex=prepare("#version 130\\nattribute vec3 Position;\\nvarying vec2 uv;\\nvoid main(){ uv=Position.xy; gl_Position=vec4(Position,1.0); }",NANOGL_SHADER_VERTEX);
+ assert(legacy_vertex.find("in vec3 Position;")!=std::string::npos);
+ assert(legacy_vertex.find("out vec2 uv;")!=std::string::npos);
+ const auto legacy_fragment=prepare("#version 130\\nvarying vec2 uv;\\nvoid main(){ gl_FragColor=texture2D(tex,uv); }");
+ assert(legacy_fragment.find("in vec2 uv;")!=std::string::npos);
+ assert(legacy_fragment.find("out vec4 nanogl_FragColor;")!=std::string::npos);
+ assert(legacy_fragment.find("nanogl_FragColor=texture(tex,uv)")!=std::string::npos);
+ const auto comment_safe=prepare("#version 330 core\\n// texture2D and varying remain comments\\nvoid main(){}");
+ assert(comment_safe.find("// texture2D and varying remain comments")!=std::string::npos);
  const auto basic=prepare("#version 330 core\nvoid main() {}\n");
  assert(basic.rfind("#version 300 es\nprecision highp float;\n",0)==0);
  const auto extension=prepare("#version 330 core\n#extension GL_EXT_shader_texture_lod : enable\nvoid main() {}\n");
