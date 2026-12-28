@@ -1,0 +1,73 @@
+package top.mobilegl.plugin;
+import android.app.Activity;
+import android.os.Bundle;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+import java.util.Locale;
+/** NanoGL policy diagnostics hosted in the MobileGL plugin app. */
+public final class NanoGLControlActivity extends Activity {
+    private TextView status;
+    private TextView scaleValue;
+    private boolean nativeReady;
+    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private TextView text(String value, int size) {
+        TextView view = new TextView(this);
+        view.setText(value); view.setTextSize(size); view.setTextColor(0xFFE8EEF5);
+        view.setPadding(dp(8), dp(8), dp(8), dp(8)); return view;
+    }
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL); root.setPadding(dp(18), dp(18), dp(18), dp(18));
+        root.setBackgroundColor(0xFF121820);
+        root.addView(text("NANOGL ENGINE", 22));
+        root.addView(text("Rust policy core embedded in the MobileGL plugin APK.", 14));
+        status = text("Loading NanoGL native core…", 13); root.addView(status);
+        try {
+            nativeReady = NanoGLControl.nativeGetAbiVersion() == 2;
+            if (!nativeReady) status.setText("NanoGL ABI mismatch. Controls disabled.");
+        } catch (UnsatisfiedLinkError error) {
+            status.setText("NanoGL native library unavailable: " + error.getMessage());
+        }
+        scaleValue = text("NanoGL render-scale policy", 15); root.addView(scaleValue);
+        SeekBar scale = new SeekBar(this); scale.setMax(60);
+        scale.setProgress(nativeReady ? Math.round((NanoGLControl.nativeGetScale() - 0.40f) * 100f) : 35);
+        scale.setEnabled(nativeReady);
+        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                if (nativeReady && fromUser) {
+                    float applied = NanoGLControl.nativeSetScale(0.40f + progress / 100.0f);
+                    scaleValue.setText(String.format(Locale.ROOT, "NanoGL policy: %.0f%%", applied * 100f));
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        root.addView(scale);
+        Switch adaptive = new Switch(this);
+        adaptive.setText("NanoGL adaptive policy (60 FPS target)");
+        adaptive.setTextColor(0xFFE8EEF5);
+        adaptive.setChecked(nativeReady && NanoGLControl.nativeIsAdaptive()); adaptive.setEnabled(nativeReady);
+        adaptive.setOnCheckedChangeListener((button, checked) -> {
+            if (nativeReady) NanoGLControl.nativeSetAdaptive(checked);
+        });
+        root.addView(adaptive);
+        root.addView(text("Integration boundary: these settings update NanoGL's Rust policy only. "
+                + "They do not yet change MobileGL's live render scale or report Minecraft FPS. "
+                + "MobileGL remains the sole EGL/OpenGL context owner.", 13));
+        TextView telemetry = text("Frame telemetry: awaiting a verified Minecraft runtime callback.", 13);
+        root.addView(telemetry);
+        if (nativeReady) {
+            long frames = NanoGLControl.nativeGetFrameCount();
+            long frameNs = NanoGLControl.nativeGetLastFrameTimeNs();
+            telemetry.setText("NanoGL core counters: " + frames + " frames; last sample "
+                    + frameNs + " ns. Minecraft callback: not connected.");
+            scaleValue.setText(String.format(Locale.ROOT, "NanoGL policy: %.0f%%",
+                    NanoGLControl.nativeGetScale() * 100f));
+            status.setText("NanoGL Rust ABI v2 loaded. MobileGL renderer remains independent.");
+        }
+        setContentView(root);
+    }
+}
