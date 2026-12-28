@@ -35,6 +35,6 @@ set_target_properties(nanogl_rust_core PROPERTIES IMPORTED_LOCATION "${NANOGL_RU
 add_library(nanogl_control SHARED nanogl_control_jni.cpp)
 target_compile_features(nanogl_control PRIVATE cxx_std_17)
 target_include_directories(nanogl_control PRIVATE "${NANOGL_ROOT}/rust-core/include")
-target_link_libraries(nanogl_control PRIVATE nanogl_rust_core log)
+target_link_libraries(nanogl_control PRIVATE nanogl_rust_core android log dl m)
 target_compile_options(nanogl_control PRIVATE -Wall -Wextra -Wpedantic)
 set_target_properties(nanogl_control PROPERTIES OUTPUT_NAME "nanogl_control")
