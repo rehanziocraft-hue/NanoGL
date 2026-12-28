@@ -91,10 +91,10 @@ jobs:
           readelf -d "$ELF" | grep -Fq 'libvulkan.so'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "eglGetProcAddress" { found=1 } END { exit !found }'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "glGetString" { found=1 } END { exit !found }'
-          if readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl|egl)/ { print; found=1 } END { exit !found }'; then
+          if readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl[A-Z]|egl[A-Z])/ { print; found=1 } END { exit !found }'; then
             :
           else
-            echo 'Unexpected unresolved GL/EGL import in libMobileGL.so' >&2
+            echo 'Unexpected unresolved GL/EGL API import in libMobileGL.so' >&2
             exit 1
           fi
 
