@@ -42,7 +42,9 @@ bool integer_query_supported(GLenum pname) {
         case GL_MAX_RENDERBUFFER_SIZE:
         case GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS:
         case GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS:
-        case GL_MAX_VIEWPORT_DIMS: return true;
+        case GL_MAX_VIEWPORT_DIMS:
+        case GL_VIEWPORT:
+        case GL_SCISSOR_BOX: return true;
         default: return false;
     }
 }
@@ -50,7 +52,7 @@ void GL_APIENTRY nglGetFloatv(GLenum pname, GLfloat* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
     if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
     GLint values[2] = {0, 0};
-    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : (pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX ? 4u : 1u);
     const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
     if (status != NANOGL_DESKTOP_SESSION_OK) {
         if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
@@ -63,7 +65,7 @@ void GL_APIENTRY nglGetBooleanv(GLenum pname, GLboolean* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
     if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
     GLint values[2] = {0, 0};
-    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : (pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX ? 4u : 1u);
     const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
     if (status != NANOGL_DESKTOP_SESSION_OK) {
         if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
@@ -74,11 +76,18 @@ void GL_APIENTRY nglGetBooleanv(GLenum pname, GLboolean* params) {
 }
 void GL_APIENTRY nglGetIntegerv(GLenum pname, GLint* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
-    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : 1u;
+    const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : (pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX ? 4u : 1u);
     const int32_t status = nanogl_desktop_gl_get_integer(pname, params, count);
     if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
     else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_VALUE);
     else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
+GLboolean GL_APIENTRY nglIsEnabled(GLenum capability) {
+    uint32_t enabled=0;
+    const int32_t status=nanogl_desktop_gl_is_enabled(capability,&enabled);
+    if(status==NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if(status!=NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+    return enabled?GL_TRUE:GL_FALSE;
 }
 GLenum GL_APIENTRY nglGetError(void) {
     if (pending_error != GL_NO_ERROR) { GLenum e=pending_error; pending_error=GL_NO_ERROR; return e; }
@@ -492,6 +501,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glGetIntegerv",nglGetIntegerv);
     MAP("glGetFloatv",nglGetFloatv);
     MAP("glGetBooleanv",nglGetBooleanv);
+    MAP("glIsEnabled",nglIsEnabled);
     MAP("glGetVertexAttribiv",nglGetVertexAttribiv);
     MAP("glGetVertexAttribfv",nglGetVertexAttribfv);
     MAP("glGetUniformfv",nglGetUniformfv);

@@ -59,3 +59,6 @@ ABI v11 adds `GetTexParameteriv` to the dispatch structure. Consumers must compa
 
 
 ABI v12 adds `GetRenderbufferParameteriv` and `GetFramebufferAttachmentParameteriv` for the constrained desktop-session query wrappers. Consumers must validate both ABI version and structure size.
+
+
+ABI v13 adds the `IsEnabled` dispatch entry used by the limited `glIsEnabled` query for blend, depth-test, and cull-face capabilities. The integer/float/boolean query wrappers also support the four-component `GL_VIEWPORT` and `GL_SCISSOR_BOX` values.

@@ -32,7 +32,7 @@ Unsupported names return NULL. It does not alias GLES functions blindly. The wra
 
 ## Deliberately not exposed yet
 
-- `glGetString`, `glGetIntegerv`, and the query/state surface needed by LWJGL.
+- Broader query/state coverage required by LWJGL, including extension enumeration, complete binding/state queries, and desktop version/capability reporting.
 - Shader/program lifecycle and status-query entrypoints, VAO/framebuffer, synchronization, and broader draw entrypoints through standard GL signatures.
 - Complete OpenGL error semantics, extension enumeration, desktop version/capability reporting, and context lifecycle integration.
 - A complete LWJGL FunctionProvider or Minecraft renderer.
@@ -73,3 +73,6 @@ The standard entrypoint shim currently exposes `glGetTexParameteriv` for 2D text
 
 
 Framebuffer and renderbuffer queries are exposed through `glGetFramebufferAttachmentParameteriv` and `glGetRenderbufferParameteriv`. The framebuffer query supports attachment object type, texture level/cube face, and component-size pnames; object-name lookup is intentionally not exposed yet. The renderbuffer query supports width, height, internal format, and component-size pnames.
+
+
+The current query subset includes `glGetString` (vendor/renderer only), selected `glGetIntegerv`/`glGetFloatv`/`glGetBooleanv` capability and viewport/scissor queries, `glIsEnabled` for blend/depth/cull, and the typed buffer/texture/framebuffer/renderbuffer/vertex/uniform queries listed above. This is not complete OpenGL state-query coverage.

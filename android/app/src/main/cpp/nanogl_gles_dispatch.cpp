@@ -34,7 +34,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  NanoGLGLESDispatch d{};
  d.struct_size=sizeof(d); d.abi_version=NANOGL_GLES_DISPATCH_ABI_VERSION;
 #define LOAD(member, symbol) d.member=resolve<decltype(d.member)>(symbol)
- LOAD(GetString,"glGetString"); LOAD(GetIntegerv,"glGetIntegerv"); LOAD(GetError,"glGetError");
+ LOAD(GetString,"glGetString"); LOAD(GetIntegerv,"glGetIntegerv"); LOAD(GetError,"glGetError"); LOAD(IsEnabled,"glIsEnabled");
  LOAD(Viewport,"glViewport"); LOAD(ClearColor,"glClearColor"); LOAD(Clear,"glClear");
  LOAD(CreateShader,"glCreateShader"); LOAD(ShaderSource,"glShaderSource"); LOAD(CompileShader,"glCompileShader");
  LOAD(GetShaderiv,"glGetShaderiv"); LOAD(GetShaderInfoLog,"glGetShaderInfoLog"); LOAD(DeleteShader,"glDeleteShader");
