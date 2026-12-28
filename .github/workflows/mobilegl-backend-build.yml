@@ -121,12 +121,15 @@ jobs:
           readelf -d "$ELF" | grep -Fq 'libvulkan.so'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "eglGetProcAddress" { found=1 } END { exit !found }'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "glGetString" { found=1 } END { exit !found }'
-          if readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl[A-Z]|egl[A-Z])/ { print; found=1 } END { exit !found }'; then
-            :
-          else
-            echo 'Unexpected unresolved GL/EGL API import in libMobileGL.so' >&2
-            exit 1
-          fi
+          # MobileGL's DirectGLES backend may intentionally leave GLES/EGL entrypoints
+          # undefined for the Android dynamic linker. Validate that the owning system
+          # libraries are declared instead of rejecting these legitimate imports.
+          DYNAMIC="$(readelf -d "$ELF")"
+          grep -Fq 'libGLESv3.so' <<< "$DYNAMIC"
+          grep -Fq 'libEGL.so' <<< "$DYNAMIC"
+          readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl[A-Z]|egl[A-Z])/ { print $8 }' | sort -u > audit-apk/unresolved-gl-apis.txt
+          echo "GL/EGL imports delegated to Android system libraries:"
+          cat audit-apk/unresolved-gl-apis.txt
 
           mkdir -p dist/MobileGL-renderer-plugin-arm64
           cp "$APK" dist/MobileGL-renderer-plugin-arm64/MobileGL-renderer-plugin-arm64.apk
