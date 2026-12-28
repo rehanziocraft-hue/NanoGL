@@ -84,6 +84,12 @@ jobs:
       - name: Overlay NanoGL engine into MobileGL plugin
         run: python3 nanogl/tools/mobilegl_integration/apply_nanogl_integration.py "$GITHUB_WORKSPACE/mobilegl"
 
+      - name: Verify NanoGL present hook patch
+        run: |
+          set -euo pipefail
+          grep -Fq 'NANOGL_MOBILEGL_PRESENT_HOOK' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
+          grep -Fq 'NoteNanoGLSuccessfulPresent();' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
+
       - name: Build MobileGL renderer plugin
         working-directory: mobilegl
         run: >-
@@ -115,6 +121,7 @@ jobs:
           unzip -p "$APK" lib/arm64-v8a/libnanogl_control.so > audit-apk/libnanogl_control.so
           readelf -h audit-apk/libnanogl_control.so | awk '/AArch64/ { found=1 } END { exit !found }'
           readelf -Ws audit-apk/libnanogl_control.so | awk '/Java_top_mobilegl_plugin_NanoGLControl_nativeGetAbiVersion/ { found=1 } END { exit !found }'
+          readelf -Ws audit-apk/libnanogl_control.so | awk '$7 != "UND" && $8 == "nanogl_mobilegl_on_present" { found=1 } END { exit !found }'
           unzip -p "$APK" lib/arm64-v8a/libMobileGL.so > audit-apk/libMobileGL.so
           ELF=audit-apk/libMobileGL.so
           readelf -h "$ELF" | grep -q 'AArch64'
