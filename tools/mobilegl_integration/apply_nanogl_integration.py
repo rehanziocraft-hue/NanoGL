@@ -49,3 +49,56 @@ if "nanogl/android/integration" not in cmake_text:
     cmake.write_text(cmake_text + integration_cmake)
 
 print("NanoGL control module overlaid into the single MobileGL plugin application.")
+
+# Add a narrow present-telemetry hook to MobileGL's successful EGL swap path.
+# This reports the interval between successful presents; it does not claim GPU time
+# and does not alter MobileGL's EGL/context ownership or render resolution.
+egl_impl = mobilegl / "MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp"
+egl_text = egl_impl.read_text()
+hook_include = """#if defined(__ANDROID__)
+#include <dlfcn.h>
+#endif
+"""
+if "NANOGL_MOBILEGL_PRESENT_HOOK" not in egl_text:
+    include_anchor = "#include <atomic>\n"
+    if include_anchor not in egl_text:
+        raise SystemExit("Could not find stable include anchor in MobileGL EGLImpl.cpp")
+    egl_text = egl_text.replace(include_anchor, include_anchor + hook_include, 1)
+    helper_anchor = "        Bool FrameRateLogEnabled() {"
+    helper = r"""        // NANOGL_MOBILEGL_PRESENT_HOOK: optional companion ABI, resolved lazily.
+        // The callback receives the interval between successful EGL presents.
+        void NoteNanoGLSuccessfulPresent() {
+#if defined(__ANDROID__)
+            using Callback = void (*)(uint64_t);
+            static void* library = nullptr;
+            static Callback callback = nullptr;
+            static std::atomic<uint64_t> lastPresentNs{0};
+            static std::atomic<bool> attempted{false};
+            if (!attempted.exchange(true, std::memory_order_acq_rel)) {
+                library = dlopen("libnanogl_control.so", RTLD_NOW | RTLD_LOCAL);
+                if (library) callback = reinterpret_cast<Callback>(
+                    dlsym(library, "nanogl_mobilegl_on_present"));
+            }
+            if (!callback) return;
+            const auto now = std::chrono::steady_clock::now().time_since_epoch();
+            const uint64_t currentNs = static_cast<uint64_t>(
+                std::chrono::duration_cast<std::chrono::nanoseconds>(now).count());
+            const uint64_t previousNs = lastPresentNs.exchange(currentNs, std::memory_order_relaxed);
+            if (previousNs != 0 && currentNs > previousNs) callback(currentNs - previousNs);
+#else
+            // The companion ABI is Android-plugin-only.
+#endif
+        }
+
+"""
+    if helper_anchor not in egl_text:
+        raise SystemExit("Could not find FrameRateLogEnabled anchor in MobileGL EGLImpl.cpp")
+    egl_text = egl_text.replace(helper_anchor, helper + helper_anchor, 1)
+    present_anchor = "        NoteSwapForFrameRateLog();\n        return EGL_TRUE;"
+    present_replacement = "        NoteSwapForFrameRateLog();\n        NoteNanoGLSuccessfulPresent();\n        return EGL_TRUE;"
+    if present_anchor not in egl_text:
+        raise SystemExit("Could not find successful EGL present hook anchor")
+    egl_text = egl_text.replace(present_anchor, present_replacement, 1)
+    egl_impl.write_text(egl_text)
+
+print("NanoGL present-telemetry companion hook patched into MobileGL EGL swap path.")
