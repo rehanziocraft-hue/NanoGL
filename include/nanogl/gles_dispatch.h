@@ -4,7 +4,7 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-#define NANOGL_GLES_DISPATCH_ABI_VERSION 11u
+#define NANOGL_GLES_DISPATCH_ABI_VERSION 12u
 #define NANOGL_GLES_DISPATCH_CAP_SHADER_PIPELINE (1u << 0)
 #define NANOGL_GLES_DISPATCH_CAP_BUFFER_OBJECTS (1u << 1)
 #define NANOGL_GLES_DISPATCH_CAP_TEXTURES (1u << 2)
@@ -95,6 +95,8 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP FramebufferRenderbuffer)(GLenum, GLenum, GLenum, GLuint);
  GLenum (GL_APIENTRYP CheckFramebufferStatus)(GLenum);
  void (GL_APIENTRYP RenderbufferStorage)(GLenum, GLenum, GLsizei, GLsizei);
+ void (GL_APIENTRYP GetRenderbufferParameteriv)(GLenum, GLenum, GLint*);
+ void (GL_APIENTRYP GetFramebufferAttachmentParameteriv)(GLenum, GLenum, GLenum, GLint*);
  void (GL_APIENTRYP DrawArraysInstanced)(GLenum, GLint, GLsizei, GLsizei);
  void (GL_APIENTRYP DrawElementsInstanced)(GLenum, GLsizei, GLenum, const void*, GLsizei);
  void (GL_APIENTRYP VertexAttribDivisor)(GLuint, GLuint);

@@ -56,3 +56,6 @@ Dispatch ABI v10 includes `GetTexParameteriv` for the limited desktop-session te
 
 
 ABI v11 adds `GetTexParameteriv` to the dispatch structure. Consumers must compare both `abi_version` and `struct_size`; ABI v11 changes the binary layout from v10.
+
+
+ABI v12 adds `GetRenderbufferParameteriv` and `GetFramebufferAttachmentParameteriv` for the constrained desktop-session query wrappers. Consumers must validate both ABI version and structure size.

@@ -60,6 +60,8 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  d.FramebufferRenderbuffer=resolve_alias<decltype(d.FramebufferRenderbuffer)>("glFramebufferRenderbuffer","glFramebufferRenderbufferOES");
  d.CheckFramebufferStatus=resolve_alias<decltype(d.CheckFramebufferStatus)>("glCheckFramebufferStatus","glCheckFramebufferStatusOES");
  d.RenderbufferStorage=resolve_alias<decltype(d.RenderbufferStorage)>("glRenderbufferStorage","glRenderbufferStorageOES");
+ LOAD(GetRenderbufferParameteriv,"glGetRenderbufferParameteriv");
+ LOAD(GetFramebufferAttachmentParameteriv,"glGetFramebufferAttachmentParameteriv");
  LOAD(Enable,"glEnable"); LOAD(Disable,"glDisable"); LOAD(BlendFunc,"glBlendFunc"); LOAD(Scissor,"glScissor");
  LOAD(DrawArraysInstanced,"glDrawArraysInstanced"); LOAD(DrawElementsInstanced,"glDrawElementsInstanced");
  LOAD(VertexAttribDivisor,"glVertexAttribDivisor");

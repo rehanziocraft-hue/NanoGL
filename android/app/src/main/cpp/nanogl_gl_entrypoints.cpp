@@ -325,6 +325,21 @@ void GL_APIENTRY nglRenderbufferStorage(GLenum target, GLenum format, GLsizei wi
     if (!bound_renderbuffer) { set_error(GL_INVALID_OPERATION); return; }
     ok_bool(nanogl_desktop_gl_renderbuffer_storage(bound_renderbuffer, format, width, height));
 }
+void GL_APIENTRY nglGetFramebufferAttachmentParameteriv(GLenum target, GLenum attachment, GLenum pname, GLint* params) {
+    if (target != GL_FRAMEBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    const int32_t status = nanogl_desktop_gl_get_framebuffer_attachment_parameteriv(bound_framebuffer, attachment, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
+void GL_APIENTRY nglGetRenderbufferParameteriv(GLenum target, GLenum pname, GLint* params) {
+    if (target != GL_RENDERBUFFER) { set_error(GL_INVALID_ENUM); return; }
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    if (!bound_renderbuffer) { set_error(GL_INVALID_OPERATION); return; }
+    const int32_t status = nanogl_desktop_gl_get_renderbuffer_parameteriv(bound_renderbuffer, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
 void GL_APIENTRY nglFramebufferRenderbuffer(GLenum target, GLenum attachment,
                                             GLenum renderbuffer_target, GLuint renderbuffer) {
     if (target != GL_FRAMEBUFFER || renderbuffer_target != GL_RENDERBUFFER) { set_error(GL_INVALID_ENUM); return; }
@@ -525,6 +540,8 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glBindRenderbuffer",nglBindRenderbuffer);
     MAP("glRenderbufferStorage",nglRenderbufferStorage);
     MAP("glFramebufferRenderbuffer",nglFramebufferRenderbuffer);
+    MAP("glGetFramebufferAttachmentParameteriv",nglGetFramebufferAttachmentParameteriv);
+    MAP("glGetRenderbufferParameteriv",nglGetRenderbufferParameteriv);
     MAP("glCreateShader",nglCreateShader);
     MAP("glDeleteShader",nglDeleteShader);
     MAP("glShaderSource",nglShaderSource);

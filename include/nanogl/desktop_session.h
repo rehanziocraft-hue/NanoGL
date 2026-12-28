@@ -91,6 +91,8 @@ int32_t nanogl_desktop_gl_delete_renderbuffers(int32_t count, const uint32_t* na
 int32_t nanogl_desktop_gl_bind_renderbuffer(uint32_t name);
 int32_t nanogl_desktop_gl_renderbuffer_storage(uint32_t renderbuffer, uint32_t internal_format, int32_t width, int32_t height);
 int32_t nanogl_desktop_gl_framebuffer_renderbuffer(uint32_t framebuffer, uint32_t attachment, uint32_t renderbuffer);
+int32_t nanogl_desktop_gl_get_framebuffer_attachment_parameteriv(uint32_t framebuffer, uint32_t attachment, uint32_t pname, int32_t* value);
+int32_t nanogl_desktop_gl_get_renderbuffer_parameteriv(uint32_t renderbuffer, uint32_t pname, int32_t* value);
 int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t mode, int32_t first, int32_t count, int32_t instances);
 int32_t nanogl_desktop_gl_draw_elements_instanced(uint32_t mode, int32_t count, uint32_t type, uint32_t element_buffer, uint64_t offset, int32_t instances);
 

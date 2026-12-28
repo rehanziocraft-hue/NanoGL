@@ -70,3 +70,6 @@ Texture parameter query support now includes `glGetTexParameteriv` for the `GL_T
 
 
 The standard entrypoint shim currently exposes `glGetTexParameteriv` for 2D textures and the minification filter, magnification filter, and S/T wrap parameters only. Other texture targets and parameter names are not yet implemented.
+
+
+Framebuffer and renderbuffer queries are exposed through `glGetFramebufferAttachmentParameteriv` and `glGetRenderbufferParameteriv`. The framebuffer query supports attachment object type, texture level/cube face, and component-size pnames; object-name lookup is intentionally not exposed yet. The renderbuffer query supports width, height, internal format, and component-size pnames.
