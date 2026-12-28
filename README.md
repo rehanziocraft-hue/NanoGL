@@ -1,41 +1,47 @@
-# NanoGL Rust
+# NanoGL
 
-**An independent Rust graphics-engine foundation for Android.**
+**An Android-first Minecraft renderer integration project.**
 
-NanoGL Rust is being developed as a standalone native graphics project, with an Android-first architecture and a small JNI/EGL layer around its Rust core. It is intended to become a foundation for future launcher integration.
+NanoGL keeps its own Rust runtime, device policy, performance controls, and launcher adapters. For desktop OpenGL compatibility, the project has selected [MobileGL-Dev/MobileGL](https://github.com/MobileGL-Dev/MobileGL) as its first external backend candidate, rather than reimplementing the full desktop OpenGL API from scratch.
 
-> **Status: Early development — standalone preview and core integration only.**
+> **Status: Early development — backend integration planning, not Minecraft-ready.**
 >
-> This repository does not yet contain a working Minecraft Java renderer, desktop OpenGL compatibility layer, Minecraft shader pipeline, Vulkan implementation, or verified launcher integration. The Android preview validates the current Rust/JNI/EGL/GLES path only.
+> The current NanoGL preview and native compatibility work are not yet a working Minecraft Java renderer. MobileGL is an upstream dependency that must be pinned, built, packaged, and connected to a verified launcher runtime before Minecraft can use it through NanoGL.
 
-## Project goals
+## Project architecture
 
-- Independent Rust renderer core.
-- Android-first design with ARM32 and ARM64 build targets.
-- Explicit graphics capability reporting and graceful handling of unavailable features.
-- Stable native API and modular architecture.
-- A testable foundation before Minecraft integration.
+- **NanoGL Rust/runtime:** project-owned runtime, device capability policy, configuration, telemetry, and performance controls.
+- **MobileGL backend:** desktop OpenGL implementation candidate, with DirectGLES (Espryt) and DirectVulkan (Magma) backends.
+- **Launcher adapters:** launcher-specific discovery, library loading, LWJGL function-provider, and EGL/window lifecycle integration.
+- **Validation:** in-game tests on each supported launcher, Android version, GPU, and Minecraft version.
+
+See [MobileGL backend integration plan](docs/MOBILEGL_BACKEND_INTEGRATION.md) for verified upstream details, licensing notes, integration phases, and readiness criteria.
 
 ## Current foundation
 
-- Rust static core in `rust-core/`.
-- Android JNI/EGL layer using OpenGL ES 3.
-- Standalone preview app that reports the GPU/driver string and preview-loop FPS.
-- Offscreen GLES render target with selectable render scale (preview only).
-- CMake and Gradle build configuration.
-- GitHub Actions build for ARM64 and ARM32.
+- Rust core with frame-time/render-scale policy primitives.
+- Android JNI/EGL/GLES preview harness.
+- Versioned native runtime/session boundaries and GLES dispatch.
+- Desktop-GL registration and LWJGL provider bridge boundaries (not a completed GL implementation).
+- CI coverage for native tests and Android ARM builds.
 
-## Planned development
+These foundations do not yet prove Minecraft compatibility. The current NanoGL GLES-only proc resolver must not be presented to LWJGL as a desktop OpenGL resolver.
 
-1. Stabilize the Rust core API and unit tests.
-2. Improve Android EGL/GLES context and surface lifecycle handling.
-3. Add resource management and renderer command abstractions.
-4. Design a Minecraft-facing graphics compatibility interface.
-5. Add shader/resource compatibility tests after the runtime adapter exists.
-6. Integrate with a launcher only after its native renderer contract is implemented and verified.
-7. Test stability, memory use, and frame times on physical Android devices.
+## Backend decision
 
-## Build the core
+MobileGL is the first external desktop OpenGL backend candidate. The initial integration target is an arm64 Android build using DirectGLES/Espryt. DirectVulkan/Magma is conditional on a successful Vulkan capability probe. Upstream currently requires building from source and is licensed under LGPL-3.0; its exact commit and distribution obligations must be handled before bundling it.
+
+## Minecraft-ready criteria
+
+NanoGL is not Minecraft-ready until all of the following are verified:
+
+1. A pinned MobileGL source revision builds for the target Android ABI.
+2. The backend is packaged with correct native dependencies and license notices.
+3. A real launcher adapter loads it through the launcher's documented contract.
+4. LWJGL desktop GL function resolution and EGL/window/context lifecycle work end-to-end.
+5. Minecraft launches, enters a world, renders reliably, and shuts down cleanly on the supported device matrix.
+
+## Build the NanoGL core
 
 Requires Rust, Cargo, and CMake.
 
@@ -44,7 +50,7 @@ cmake -S . -B build
 cmake --build build
 ```
 
-The root build compiles the platform-independent C++ support layer and tests. The separate `android/` project builds the Rust core and Android GLES preview APK.
+The root build compiles the platform-independent support layer and tests. The separate `android/` project builds the NanoGL Android preview APK; that APK is a development harness, not a Minecraft renderer.
 
 ## Repository layout
 
@@ -53,17 +59,9 @@ rust-core/            NanoGL Rust core
 include/nanogl/       Public native API
 src/                  Native support implementation
 android/              Android JNI/EGL preview app
-docs/                 Architecture and development notes
+docs/                 Architecture and integration plans
 ```
-
-## Android preview test
-
-See [android/README.md](android/README.md) to build and install the test APK. A successful preview validates Rust-core linkage, EGL/GLES 3 context creation, and basic draw/present on the device. It does not validate Minecraft compatibility or in-game performance.
-
-## Contributing
-
-Please open an issue before proposing major API or architecture changes. Keep Android-specific code behind clear interfaces and include build/test notes with pull requests.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+NanoGL-owned code: Apache-2.0. MobileGL and any bundled third-party components retain their respective upstream licenses and notices; see the integration plan before distributing a combined package.
