@@ -31,6 +31,7 @@ int32_t nanogl_desktop_gl_delete_buffers(int32_t count, const uint32_t* names);
 int32_t nanogl_desktop_gl_bind_buffer(uint32_t target, uint32_t name);
 int32_t nanogl_desktop_gl_buffer_data(uint32_t target, uint32_t name, int64_t size, const void* data, uint32_t usage);
 int32_t nanogl_desktop_gl_buffer_sub_data(uint32_t target, uint32_t name, int64_t offset, int64_t size, const void* data);
+int32_t nanogl_desktop_gl_get_buffer_parameteriv(uint32_t target, uint32_t name, uint32_t pname, int32_t* value);
 int32_t nanogl_desktop_gl_gen_textures(int32_t count, uint32_t* names);
 int32_t nanogl_desktop_gl_delete_textures(int32_t count, const uint32_t* names);
 int32_t nanogl_desktop_gl_active_texture(uint32_t unit);
