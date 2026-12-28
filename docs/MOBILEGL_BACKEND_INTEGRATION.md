@@ -55,10 +55,10 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 
 ### M2 — NanoGL runtime integration
 
-- [ ] Define a backend descriptor containing backend name, upstream commit, ABI, supported API, and capability report.
-- [ ] Add a controlled loader/initialization path for the MobileGL library; do not create a second competing EGL context.
-- [ ] Route NanoGL telemetry/configuration to documented MobileGL settings only where semantics are understood.
-- [ ] Verify library lifetime, context ownership, thread affinity, surface creation/destruction, and context-loss behavior.
+- [ ] Define a backend descriptor containing backend name, upstream commit, ABI, selected transport, and capability report.
+- [ ] Verify whether the target launcher loads the FCL V2 plugin's GL/EGL paths and environment into the Minecraft process; do not duplicate-load the renderer.
+- [ ] Inspect and identify a stable MobileGL runtime control/telemetry API before connecting NanoGL's Rust policy layer; no such public ABI is verified yet.
+- [ ] Verify MobileGL library lifetime, GL/EGL context ownership, backend thread affinity, surface creation/destruction, and context-loss behavior under the target launcher.
 - [ ] Ensure failure cleanly falls back or reports an actionable error; never silently claim NanoGL is active when MobileGL is not loaded.
 
 ### M3 — Launcher adapter
@@ -74,6 +74,19 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 - [ ] Test startup, menus, world entry, chunk rendering, resource reload, shader behavior, resize/orientation, and shutdown.
 - [ ] Run stability and memory tests on representative Adreno and Mali devices.
 - [ ] Only mark Minecraft-ready after repeatable in-game validation on the supported launcher/device matrix.
+
+## Verified Android runtime topology (pinned upstream source)
+
+The pinned MobileGL source clarifies that the renderer plugin is not merely a standalone GLES shared library. It is an Android application package with an FCL V2 renderer declaration, Java plugin components, and native MobileGL libraries. The renderer declaration points both the GL and EGL library paths at `libMobileGL.so`, selects the `opengles3` renderer ID, and supplies `LIBGL_ES=3`. The plugin exposes `MOBILEGL_BACKEND_TYPE` as a selectable setting (`DirectGLES` by default, `DirectVulkan` as an option).
+
+The CI build uses the upstream split-build options `mobilegl.buildDisaggregated=ON` and `mobilegl.buildDisaggregatedInproc=ON`. For the plugin build, that configures the launcher-selected `MOBILEGL_TRANSPORT=inproc` path. In this topology:
+
+- MobileGL's OpenGL frontend runs in the Minecraft application's process.
+- The backend runs on a second thread in that same process.
+- MobileGL owns its GL/EGL implementation and context lifecycle; NanoGL must not create a competing EGL context or substitute its GLES-only resolver for MobileGL's desktop GL entrypoints.
+- The plugin also contains server components for optional out-of-process use, but that is not the selected default for this Minecraft integration. Android window-surface restrictions make the server-window route a separate configuration, not a transparent replacement for in-process play.
+
+This changes the integration order: first verify the FCL V2 renderer contract on a supported launcher, then define a NanoGL-owned companion/control interface that can coexist with MobileGL in the game process. Do not attempt to inject NanoGL by loading another copy of the renderer or by starting a second EGL context. No stable public MobileGL control ABI has yet been verified, so direct runtime control/telemetry wiring remains blocked pending source-level API inspection and a small interop probe.
 
 ## Device strategy
 
