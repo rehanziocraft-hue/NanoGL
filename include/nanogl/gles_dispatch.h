@@ -49,6 +49,7 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP ActiveTexture)(GLenum);
  void (GL_APIENTRYP BindTexture)(GLenum, GLuint);
  void (GL_APIENTRYP TexParameteri)(GLenum, GLenum, GLint);
+ void (GL_APIENTRYP GetTexParameteriv)(GLenum, GLenum, GLint*);
  void (GL_APIENTRYP TexImage2D)(GLenum, GLint, GLint, GLsizei, GLsizei, GLint, GLenum, GLenum, const void*);
  void (GL_APIENTRYP DeleteTextures)(GLsizei, const GLuint*);
  void (GL_APIENTRYP PixelStorei)(GLenum, GLint);
