@@ -133,9 +133,10 @@ extern "C" int32_t nanogl_desktop_gl_get_texture_parameter_2d(uint32_t u,uint32_
  current.gl->GetIntegerv(0x84E0,&previous_active); // GL_ACTIVE_TEXTURE
  current.gl->ActiveTexture(0x84C0+u); // GL_TEXTURE0 + unit
  GLint bound=0;current.gl->GetIntegerv(0x8069,&bound); // GL_TEXTURE_BINDING_2D
+ if(static_cast<GLuint>(bound)!=native){current.gl->ActiveTexture(static_cast<GLenum>(previous_active));return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;}
+ GLint result=0;current.gl->GetTexParameteriv(GL_TEXTURE_2D,p,&result);
  current.gl->ActiveTexture(static_cast<GLenum>(previous_active));
- if(static_cast<GLuint>(bound)!=native)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
- GLint result=0;current.gl->GetTexParameteriv(GL_TEXTURE_2D,p,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+ *value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_texture_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t i,int32_t w,int32_t h,int32_t b,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_image_2d(current.context,current.gl,u,n,l,i,w,h,b,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_texture_sub_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t x,int32_t y,int32_t w,int32_t h,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_sub_image_2d(current.context,current.gl,u,n,l,x,y,w,h,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
