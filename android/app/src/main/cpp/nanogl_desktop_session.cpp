@@ -87,6 +87,13 @@ extern "C" int32_t nanogl_desktop_gl_delete_textures(int32_t n,const uint32_t* p
 extern "C" int32_t nanogl_desktop_gl_active_texture(uint32_t u){return ready()?nanogl_gles_active_texture(current.context,current.gl,u):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_bind_texture_2d(uint32_t u,uint32_t n){return ready()?nanogl_gles_bind_texture_2d(current.context,current.gl,u,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_texture_parameter_2d(uint32_t u,uint32_t n,uint32_t p,int32_t v){return ready()?nanogl_gles_texture_parameter_2d(current.context,current.gl,u,n,p,v):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_get_texture_parameter_2d(uint32_t u,uint32_t n,uint32_t p,int32_t* value){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!value||!current.gl->GetTexParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(u>=32||p!=GL_TEXTURE_MIN_FILTER&&p!=GL_TEXTURE_MAG_FILTER&&p!=GL_TEXTURE_WRAP_S&&p!=GL_TEXTURE_WRAP_T)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_TEXTURE,n,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint result=0;current.gl->GetTexParameteriv(GL_TEXTURE_2D,p,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" int32_t nanogl_desktop_gl_texture_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t i,int32_t w,int32_t h,int32_t b,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_image_2d(current.context,current.gl,u,n,l,i,w,h,b,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_texture_sub_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t x,int32_t y,int32_t w,int32_t h,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_sub_image_2d(current.context,current.gl,u,n,l,x,y,w,h,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_generate_mipmap_2d(uint32_t u,uint32_t n){return ready()?nanogl_gles_generate_mipmap_2d(current.context,current.gl,u,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
