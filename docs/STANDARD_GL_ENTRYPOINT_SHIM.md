@@ -61,3 +61,6 @@ The resolver also exposes `glGetUniformfv` and `glGetUniformiv`. Both resolve Na
 
 
 Float vertex-input queries expose `glGetVertexAttribfv` only for `GL_CURRENT_VERTEX_ATTRIB` (four float components). Other float query pnames remain unsupported until NanoGL can report their exact desktop semantics.
+
+
+Buffer parameter query support now includes `glGetBufferParameteriv` for `GL_ARRAY_BUFFER` and `GL_ELEMENT_ARRAY_BUFFER`, with `GL_BUFFER_SIZE` and `GL_BUFFER_USAGE`. The query uses the currently bound NanoGL virtual buffer name and resolves it to the GLES object before forwarding.
