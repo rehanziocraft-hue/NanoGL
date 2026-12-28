@@ -53,3 +53,6 @@ ABI v10 adds `GetVertexAttribfv` to the dispatch table. NanoGL currently uses it
 
 
 Dispatch ABI v10 includes `GetTexParameteriv` for the limited desktop-session texture parameter query path.
+
+
+ABI v11 adds `GetTexParameteriv` to the dispatch structure. Consumers must compare both `abi_version` and `struct_size`; ABI v11 changes the binary layout from v10.
