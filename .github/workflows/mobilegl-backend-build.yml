@@ -83,6 +83,21 @@ jobs:
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/libMobileGL\.so'
           unzip -l "$APK" | grep -E 'AndroidManifest.xml'
 
+          # Static ELF sanity checks; device loading is still required for compatibility.
+          mkdir -p audit-apk
+          unzip -p "$APK" lib/arm64-v8a/libMobileGL.so > audit-apk/libMobileGL.so
+          ELF=audit-apk/libMobileGL.so
+          readelf -h "$ELF" | grep -q 'AArch64'
+          readelf -d "$ELF" | grep -Fq 'libvulkan.so'
+          readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "eglGetProcAddress" { found=1 } END { exit !found }'
+          readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "glGetString" { found=1 } END { exit !found }'
+          if readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl|egl)/ { print; found=1 } END { exit !found }'; then
+            :
+          else
+            echo 'Unexpected unresolved GL/EGL import in libMobileGL.so' >&2
+            exit 1
+          fi
+
           mkdir -p dist/MobileGL-renderer-plugin-arm64
           cp "$APK" dist/MobileGL-renderer-plugin-arm64/MobileGL-renderer-plugin-arm64.apk
           cp LICENSE COPYING COPYING.LESSER dist/MobileGL-renderer-plugin-arm64/
