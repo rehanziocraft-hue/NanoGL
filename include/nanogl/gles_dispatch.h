@@ -43,6 +43,7 @@ typedef struct NanoGLGLESDispatch {
  void (GL_APIENTRYP BindBuffer)(GLenum, GLuint);
  void (GL_APIENTRYP BufferData)(GLenum, GLsizeiptr, const void*, GLenum);
  void (GL_APIENTRYP BufferSubData)(GLenum, GLintptr, GLsizeiptr, const void*);
+ void (GL_APIENTRYP GetBufferParameteriv)(GLenum, GLenum, GLint*);
  void (GL_APIENTRYP DeleteBuffers)(GLsizei, const GLuint*);
  void (GL_APIENTRYP GenTextures)(GLsizei, GLuint*);
  void (GL_APIENTRYP ActiveTexture)(GLenum);
