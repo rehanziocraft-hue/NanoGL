@@ -42,8 +42,8 @@ cmake = app / "src/trace/cpp/CMakeLists.txt"
 cmake_text = cmake.read_text()
 integration_cmake = (
     '\n# NanoGL Rust policy core. This module never creates or owns an EGL context.\n'
-    'add_subdirectory("\${CMAKE_CURRENT_LIST_DIR}/../../../../../../nanogl/android/integration" '
-    '"\${CMAKE_CURRENT_BINARY_DIR}/nanogl-control")\n'
+    'add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../../../../../nanogl/android/integration" '
+    '"${CMAKE_CURRENT_BINARY_DIR}/nanogl-control")\n'
 )
 if "nanogl/android/integration" not in cmake_text:
     cmake.write_text(cmake_text + integration_cmake)
