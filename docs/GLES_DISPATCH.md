@@ -52,7 +52,7 @@ The frontend C ABI is version 2. Uniform locations returned by the GLES frontend
 ABI v10 adds `GetVertexAttribfv` to the dispatch table. NanoGL currently uses it only for the four-component `GL_CURRENT_VERTEX_ATTRIB` query; this does not imply complete desktop vertex attribute query coverage.
 
 
-Dispatch ABI v10 includes `GetTexParameteriv` for the limited desktop-session texture parameter query path.
+ABI v11 adds `GetTexParameteriv` for the limited desktop-session texture parameter query path. ABI v12 adds renderbuffer and framebuffer-attachment query dispatch functions.
 
 
 ABI v11 adds `GetTexParameteriv` to the dispatch structure. Consumers must compare both `abi_version` and `struct_size`; ABI v11 changes the binary layout from v10.
