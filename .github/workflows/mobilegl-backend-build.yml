@@ -8,6 +8,9 @@ on:
     paths:
       - ".github/workflows/mobilegl-backend-build.yml"
       - "docs/MOBILEGL_BACKEND_INTEGRATION.md"
+      - "android/integration/**"
+      - "tools/mobilegl_integration/**"
+      - "rust-core/**"
 
 permissions:
   contents: read
@@ -101,7 +104,11 @@ jobs:
           XMLTREE="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
           grep -q 'fclPlugin_V2' <<< "$XMLTREE"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/libMobileGL\.so'
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/libnanogl_control\\.so'
           unzip -l "$APK" | grep -E 'AndroidManifest.xml'
+          unzip -p "$APK" lib/arm64-v8a/libnanogl_control.so > audit-apk/libnanogl_control.so
+          readelf -h audit-apk/libnanogl_control.so | grep -q 'AArch64'
+          readelf -Ws audit-apk/libnanogl_control.so | grep -q 'Java_top_mobilegl_plugin_NanoGLControl_nativeGetAbiVersion'
 
           # Static ELF sanity checks; device loading is still required for compatibility.
           mkdir -p audit-apk
