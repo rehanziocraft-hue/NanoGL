@@ -2,14 +2,17 @@
 
 ## Backend strategy
 
-- [x] Select MobileGL-Dev/MobileGL as the first external desktop OpenGL backend candidate.
-- [x] Document upstream Android build requirements, backend choices, FCL plugin contract, and LGPL-3.0 obligations.
-- [x] Pin an exact MobileGL upstream commit and add a reproducible CI source checkout.
-- [ ] Build and package MobileGL for Android arm64-v8a (initially DirectGLES/Espryt); CI workflow added, build result pending.
-- [ ] Verify Vulkan capability and DirectVulkan/Magma separately before enabling it.
-- [ ] Add NanoGL backend descriptor, loader, lifecycle, capability reporting, and diagnostics.
-- [ ] Integrate a verified launcher renderer plugin and LWJGL function-provider path.
+- [x] Select MobileGL-Dev/MobileGL as the desktop OpenGL backend.
+- [x] Pin upstream MobileGL commit 7a04609972a2886a55eab98e358f738dc37706ef and document its Android plugin contract and LGPL-3.0 obligations.
+- [x] Build and verify the separate upstream arm64 DirectGLES plugin artifact in CI (not yet NanoGL-integrated).
+- [x] Inspect FCL V2 metadata and document MobileGL's in-process renderer topology.
+- [x] Define the single-APK product architecture in docs/SINGLE_APK_INTEGRATION.md.
+- [ ] Convert the upstream MobileGL plugin app into the sole Android application module for NanoGL+MobileGL.
+- [ ] Embed NanoGL Rust/native engine libraries and expose NanoGL controls in the plugin UI.
+- [ ] Add combined-APK CI checks for one package, FCL V2 metadata, ABI/library presence, and license inventory.
+- [ ] Verify launcher discovery and the MobileGL/LWJGL path with the supported launcher.
 - [ ] Validate Minecraft startup, world rendering, reload, shutdown, and stability on physical devices.
+- [ ] Verify Vulkan capability and DirectVulkan/Magma separately before enabling it.
 
 ## NanoGL-owned foundation
 
