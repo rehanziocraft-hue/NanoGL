@@ -29,6 +29,7 @@ bool valid_dispatch(const NanoGLGLESDispatch* g) {
  return g && g->struct_size>=sizeof(NanoGLGLESDispatch) && g->abi_version==NANOGL_GLES_DISPATCH_ABI_VERSION;
 }
 bool ready(){return current.context && current.gl && current.owner==std::this_thread::get_id();}
+bool resolve_session_object(NanoGLObjectKind kind, uint32_t name, GLuint* native);
 int32_t toggle(uint32_t cap,bool enabled){
  if(!ready()) return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(cap==GL_BLEND) return nanogl_gles_enable_blend(current.context,current.gl,enabled?1:0);
@@ -106,7 +107,13 @@ extern "C" int32_t nanogl_desktop_gl_get_buffer_parameteriv(uint32_t target,uint
  if(!value||!current.gl->GetBufferParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  if(target!=GL_ARRAY_BUFFER&&target!=GL_ELEMENT_ARRAY_BUFFER)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
  if(pname!=GL_BUFFER_SIZE&&pname!=GL_BUFFER_USAGE)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
- if(name==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLuint native=0;
+ if(!resolve_session_object(NANOGL_OBJECT_BUFFER,name,&native)||!current.gl->GetIntegerv)
+  return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint bound=0;
+ const GLenum binding_pname=target==GL_ARRAY_BUFFER?GL_ARRAY_BUFFER_BINDING:GL_ELEMENT_ARRAY_BUFFER_BINDING;
+ current.gl->GetIntegerv(binding_pname,&bound);
+ if(static_cast<GLuint>(bound)!=native)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  GLint result=0;current.gl->GetBufferParameteriv(target,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_gen_textures(int32_t n,uint32_t* p){return ready()?nanogl_gles_gen_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
@@ -134,7 +141,6 @@ extern "C" int32_t nanogl_desktop_gl_attach_shader(uint32_t p,uint32_t s){return
 extern "C" int32_t nanogl_desktop_gl_bind_attrib_location(uint32_t p,uint32_t i,const char* n){return ready()?nanogl_gles_bind_attrib_location(current.context,current.gl,p,i,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_link_program(uint32_t p,char* l,uint64_t* z){if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;if(!z||*z>SIZE_MAX)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;size_t n=static_cast<size_t>(*z);int32_t r=nanogl_gles_link_program(current.context,current.gl,p,l,&n);*z=n;return r;}
 extern "C" int32_t nanogl_desktop_gl_use_program(uint32_t p){return ready()?nanogl_gles_use_program(current.context,current.gl,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
-namespace { bool resolve_session_object(NanoGLObjectKind kind, uint32_t name, GLuint* native); }
 extern "C" int32_t nanogl_desktop_gl_get_uniform_location(uint32_t p,const char* n){return ready()&&n?nanogl_gles_get_uniform_location(current.context,current.gl,p,n):-2;}
 extern "C" int32_t nanogl_desktop_gl_get_attrib_location(uint32_t p,const char* n){if(!ready())return -2;if(!n||!current.gl->GetAttribLocation)return -2;GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_PROGRAM,p,&native))return -2;return current.gl->GetAttribLocation(native,n);}
 namespace {
