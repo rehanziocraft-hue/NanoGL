@@ -47,11 +47,11 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 
 ### M1 — Build and package upstream backend
 
-- [ ] Build MobileGL Android plugin/library from a pinned upstream commit.
-- [ ] Start with arm64-v8a and DirectGLES; add DirectVulkan only after device Vulkan capability checks.
-- [ ] Verify packaged native libraries, ELF ABI, minimum API, and required dependent libraries.
-- [ ] Preserve upstream LGPL-3.0 and third-party notices in the resulting APK/distribution.
-- [ ] Keep upstream MobileGL artifacts separate from NanoGL-owned libraries to make ownership and upgrades clear.
+- [x] Build the Android plugin from pinned upstream commit `7a04609972a2886a55eab98e358f738dc37706ef`; CI run [#52243262247](https://github.com/rehanziocraft-hue/NanoGL/actions/runs/52243262247) completed successfully.
+- [x] Produce the initial arm64-v8a plugin APK with DirectGLES as the upstream default; DirectVulkan remains opt-in and unvalidated on the target device.
+- [ ] Complete binary-level ELF dependency/API compatibility audit. CI verifies APK minSdk 26, arm64-v8a packaging, `libMobileGL.so`, and FCL V2 metadata; this is not yet a full dependency audit.
+- [ ] Complete distribution licensing review and third-party notice inventory. The CI bundle now includes upstream `LICENSE`, `COPYING`, `COPYING.LESSER`, and pinned-build provenance; this is an initial notice bundle, not a substitute for reviewing bundled dependencies and applicable LGPL source obligations.
+- [x] Keep the upstream MobileGL plugin artifact separate from NanoGL-owned libraries and runtime artifacts.
 
 ### M2 — NanoGL runtime integration
 
