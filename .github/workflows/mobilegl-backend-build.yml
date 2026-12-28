@@ -125,7 +125,8 @@ jobs:
           # undefined for the Android dynamic linker. Validate that the owning system
           # libraries are declared instead of rejecting these legitimate imports.
           DYNAMIC="$(readelf -d "$ELF")"
-          grep -Fq 'libGLESv3.so' <<< "$DYNAMIC"
+          # Android exposes GLES 2.x/3.x through libGLESv2.so (the soname is unchanged).
+grep -Fq 'libGLESv2.so' <<< "$DYNAMIC"
           grep -Fq 'libEGL.so' <<< "$DYNAMIC"
           readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl[A-Z]|egl[A-Z])/ { print $8 }' | sort -u > audit-apk/unresolved-gl-apis.txt
           echo "GL/EGL imports delegated to Android system libraries:"
