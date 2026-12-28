@@ -121,15 +121,18 @@ jobs:
           readelf -d "$ELF" | grep -Fq 'libvulkan.so'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "eglGetProcAddress" { found=1 } END { exit !found }'
           readelf -Ws "$ELF" | awk '$7 != "UND" && $8 == "glGetString" { found=1 } END { exit !found }'
-          # MobileGL's DirectGLES backend may intentionally leave GLES/EGL entrypoints
-          # undefined for the Android dynamic linker. Validate that the owning system
-          # libraries are declared instead of rejecting these legitimate imports.
+          # Check only system libraries required by actual unresolved GL/EGL imports.
+          # MobileGL can resolve entrypoints dynamically, so DT_NEEDED need not list
+          # GLES/EGL when there are no direct undefined GL/EGL symbols.
           DYNAMIC="$(readelf -d "$ELF")"
-          # Android exposes GLES 2.x/3.x through libGLESv2.so (the soname is unchanged).
-          grep -Fq 'libGLESv2.so' <<< "$DYNAMIC"
-          grep -Fq 'libEGL.so' <<< "$DYNAMIC"
           readelf -Ws "$ELF" | awk '$7 == "UND" && $8 ~ /^(gl[A-Z]|egl[A-Z])/ { print $8 }' | sort -u > audit-apk/unresolved-gl-apis.txt
-          echo "GL/EGL imports delegated to Android system libraries:"
+          if grep -q '^gl' audit-apk/unresolved-gl-apis.txt; then
+            grep -Fq 'libGLESv2.so' <<< "$DYNAMIC"
+          fi
+          if grep -q '^egl' audit-apk/unresolved-gl-apis.txt; then
+            grep -Fq 'libEGL.so' <<< "$DYNAMIC"
+          fi
+          echo "GL/EGL imports requiring Android system libraries:"
           cat audit-apk/unresolved-gl-apis.txt
 
           mkdir -p dist/MobileGL-renderer-plugin-arm64
