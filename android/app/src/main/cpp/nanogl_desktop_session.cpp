@@ -74,6 +74,14 @@ extern "C" int32_t nanogl_desktop_gl_delete_buffers(int32_t n,const uint32_t* p)
 extern "C" int32_t nanogl_desktop_gl_bind_buffer(uint32_t t,uint32_t n){return ready()?nanogl_gles_bind_buffer(current.context,current.gl,t,n):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_buffer_data(uint32_t t,uint32_t n,int64_t z,const void* d,uint32_t u){return ready()?nanogl_gles_buffer_data(current.context,current.gl,t,n,z,d,u):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_buffer_sub_data(uint32_t t,uint32_t n,int64_t o,int64_t z,const void* d){return ready()?nanogl_gles_buffer_sub_data(current.context,current.gl,t,n,o,z,d):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
+extern "C" int32_t nanogl_desktop_gl_get_buffer_parameteriv(uint32_t target,uint32_t name,uint32_t pname,int32_t* value){
+ if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
+ if(!value||!current.gl->GetBufferParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(target!=GL_ARRAY_BUFFER&&target!=GL_ELEMENT_ARRAY_BUFFER)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ if(pname!=GL_BUFFER_SIZE&&pname!=GL_BUFFER_USAGE)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_BUFFER,name,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ GLint result=0;current.gl->GetBufferParameteriv(target,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
+}
 extern "C" int32_t nanogl_desktop_gl_gen_textures(int32_t n,uint32_t* p){return ready()?nanogl_gles_gen_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_delete_textures(int32_t n,const uint32_t* p){return ready()?nanogl_gles_delete_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
 extern "C" int32_t nanogl_desktop_gl_active_texture(uint32_t u){return ready()?nanogl_gles_active_texture(current.context,current.gl,u):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
