@@ -47,8 +47,8 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 
 ### M1 — Build and package upstream backend
 
-- [x] Build the Android plugin from pinned upstream commit `7a04609972a2886a55eab98e358f738dc37706ef`; CI run [#52243262247](https://github.com/rehanziocraft-hue/NanoGL/actions/runs/52243262247) completed successfully.
-- [x] Produce the initial arm64-v8a plugin APK with DirectGLES as the upstream default; DirectVulkan remains opt-in and unvalidated on the target device.
+- [x] Build the Android plugin from pinned upstream commit `7a04609972a2886a55eab98e358f738dc37706ef`; CI run [#52248540422](https://github.com/rehanziocraft-hue/NanoGL/actions/runs/52248540422) completed successfully (all 9 job steps passed).
+- [x] Produce and verify the initial arm64-v8a plugin APK with DirectGLES as the upstream default. Artifact: `MobileGL-renderer-plugin-arm64` (artifact ID `18032590218`, 8,902,398 bytes, expires 2027-01-11); archive SHA-256 `50a116dd34e1bd59135175eb0f653db191c4e931bb81a53e70d6b7e4e7b8d799`. DirectVulkan remains opt-in and unvalidated on the target device.
 - [ ] Complete binary-level ELF dependency/API compatibility audit. CI verifies APK minSdk 26, arm64-v8a packaging, `libMobileGL.so`, and FCL V2 metadata; this is not yet a full dependency audit.
 - [ ] Complete distribution licensing review and third-party notice inventory. The CI bundle now includes upstream `LICENSE`, `COPYING`, `COPYING.LESSER`, and pinned-build provenance; this is an initial notice bundle, not a substitute for reviewing bundled dependencies and applicable LGPL source obligations.
 - [x] Keep the upstream MobileGL plugin artifact separate from NanoGL-owned libraries and runtime artifacts.
