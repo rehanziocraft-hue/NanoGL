@@ -42,8 +42,8 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 
 - [x] Confirm upstream project, current Android build route, backend names, minimum Android API, plugin metadata, and license.
 - [x] Record that upstream has no prebuilt release binaries and must be built from source.
-- [ ] Pin an exact upstream commit for reproducible builds.
-- [ ] Add the upstream source as a tracked dependency/submodule or reproducible CI checkout.
+- [x] Pin upstream commit `7a04609972a2886a55eab98e358f738dc37706ef` for the first reproducible build.
+- [x] Add a reproducible CI checkout of that exact source revision (submodule/vendor integration remains a later packaging decision).
 
 ### M1 — Build and package upstream backend
 
