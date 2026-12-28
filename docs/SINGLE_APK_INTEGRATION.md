@@ -53,8 +53,10 @@ Bring NanoGL into that same Android application as an embedded engine/control mo
 - [x] Upstream MobileGL arm64 plugin APK built and statically verified as a separate upstream artifact.
 - [x] Pinned upstream source revision and plugin contract inspected.
 - [x] In-process renderer topology documented: MobileGL frontend and backend share the Minecraft process, with backend work on a second thread.
-- [ ] Convert the upstream plugin application into the single NanoGL+MobileGL application.
-- [ ] Embed NanoGL Rust and native modules into that application.
-- [ ] Merge NanoGL settings/diagnostics into the plugin UI.
-- [ ] Build and audit the combined single APK.
+- [x] NanoGL native module ownership boundary documented and implemented: MobileGL retains EGL/GL ownership; NanoGL is embedded as a policy/control library.
+- [x] Add an embeddable Android CMake module that builds the NanoGL Rust static library and packages a JNI control library without creating an EGL context.
+- [x] Add a NanoGL diagnostics/control screen and navigation entry to the MobileGL plugin application through an idempotent CI overlay script.
+- [x] Extend CI to assemble one plugin APK with both `libMobileGL.so` and `libnanogl_control.so`, then verify both native libraries.
+- [ ] Pass the combined APK build and native-library audit on CI.
+- [ ] Connect NanoGL policy changes to a supported MobileGL runtime control API; current scale/adaptive controls update NanoGL policy only and do not yet affect Minecraft rendering.
 - [ ] Validate launcher discovery and Minecraft runtime.
