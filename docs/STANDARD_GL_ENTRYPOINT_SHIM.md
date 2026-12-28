@@ -64,3 +64,6 @@ Float vertex-input queries expose `glGetVertexAttribfv` only for `GL_CURRENT_VER
 
 
 Buffer parameter query support now includes `glGetBufferParameteriv` for `GL_ARRAY_BUFFER` and `GL_ELEMENT_ARRAY_BUFFER`, with `GL_BUFFER_SIZE` and `GL_BUFFER_USAGE`. The query uses the currently bound NanoGL virtual buffer name and resolves it to the GLES object before forwarding.
+
+
+Texture parameter query support now includes `glGetTexParameteriv` for the `GL_TEXTURE_2D` target and the `GL_TEXTURE_MIN_FILTER`, `GL_TEXTURE_MAG_FILTER`, `GL_TEXTURE_WRAP_S`, and `GL_TEXTURE_WRAP_T` pnames. Other targets and pnames remain explicitly unsupported.
