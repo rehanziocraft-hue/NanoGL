@@ -37,8 +37,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      # GitHub's hosted Android image already includes command-line tools.
-      # Avoid setup-android@v3's obsolete automatic "tools" package install.
       - name: Configure Android SDK
         shell: bash
         run: |
@@ -63,12 +61,15 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install cargo-ndk --locked
 
+      # Use the branch ref rather than a SHA passed through checkout's ref
+      # resolver; this ensures the second checkout fetches a real branch.
       - name: Checkout NanoGL integration sources
         uses: actions/checkout@v4
         with:
           repository: rehanziocraft-hue/NanoGL
-          ref: ${{ github.sha }}
+          ref: integration/nanogl-query-typed-batch
           path: nanogl
+          fetch-depth: 1
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -104,10 +105,10 @@ jobs:
           grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
           XMLTREE="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
           grep -q 'fclPlugin_V2' <<< "$XMLTREE"
+          grep -q 'NanoGLControlActivity' <<< "$XMLTREE"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/libMobileGL\.so'
           unzip -l "$APK" | grep -E 'AndroidManifest.xml'
 
-          # Static ELF sanity checks; device loading is still required for compatibility.
           mkdir -p audit-apk
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/libnanogl_control\.so'
           unzip -p "$APK" lib/arm64-v8a/libnanogl_control.so > audit-apk/libnanogl_control.so
