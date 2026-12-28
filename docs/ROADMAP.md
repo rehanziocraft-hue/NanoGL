@@ -4,8 +4,8 @@
 
 - [x] Select MobileGL-Dev/MobileGL as the first external desktop OpenGL backend candidate.
 - [x] Document upstream Android build requirements, backend choices, FCL plugin contract, and LGPL-3.0 obligations.
-- [ ] Pin an exact MobileGL upstream commit and add a reproducible source dependency/CI checkout.
-- [ ] Build and package MobileGL for Android arm64-v8a (initially DirectGLES/Espryt).
+- [x] Pin an exact MobileGL upstream commit and add a reproducible CI source checkout.
+- [ ] Build and package MobileGL for Android arm64-v8a (initially DirectGLES/Espryt); CI workflow added, build result pending.
 - [ ] Verify Vulkan capability and DirectVulkan/Magma separately before enabling it.
 - [ ] Add NanoGL backend descriptor, loader, lifecycle, capability reporting, and diagnostics.
 - [ ] Integrate a verified launcher renderer plugin and LWJGL function-provider path.
