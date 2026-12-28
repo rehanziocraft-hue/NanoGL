@@ -67,3 +67,6 @@ Buffer parameter query support now includes `glGetBufferParameteriv` for `GL_ARR
 
 
 Texture parameter query support now includes `glGetTexParameteriv` for the `GL_TEXTURE_2D` target and the `GL_TEXTURE_MIN_FILTER`, `GL_TEXTURE_MAG_FILTER`, `GL_TEXTURE_WRAP_S`, and `GL_TEXTURE_WRAP_T` pnames. Other targets and pnames remain explicitly unsupported.
+
+
+The standard entrypoint shim currently exposes `glGetTexParameteriv` for 2D textures and the minification filter, magnification filter, and S/T wrap parameters only. Other texture targets and parameter names are not yet implemented.
