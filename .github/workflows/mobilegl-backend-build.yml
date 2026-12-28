@@ -66,21 +66,39 @@ jobs:
           -Pmobilegl.buildDisaggregatedInproc=ON
           -Pmobilegl.abis=arm64-v8a
 
-      - name: Verify APK and native libraries
+      - name: Verify APK and assemble licensed distribution bundle
         working-directory: mobilegl
         shell: bash
         run: |
           set -euo pipefail
           APK="$(find android-plugin/app/build/outputs/apk -type f -name '*.apk' | grep '/plugin/release/' | head -n 1)"
           test -n "$APK"
-          echo "Built APK: $APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort | tail -n 1)"
+          test -x "$AAPT"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          grep -q "sdkVersion:'26'" <<< "$BADGING"
+          grep -q "native-code: 'arm64-v8a'" <<< "$BADGING"
+          XMLTREE="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
+          grep -q 'fclPlugin_V2' <<< "$XMLTREE"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/libMobileGL\.so'
           unzip -l "$APK" | grep -E 'AndroidManifest.xml'
 
-      - name: Upload MobileGL renderer plugin APK
+          mkdir -p dist/MobileGL-renderer-plugin-arm64
+          cp "$APK" dist/MobileGL-renderer-plugin-arm64/MobileGL-renderer-plugin-arm64.apk
+          cp LICENSE COPYING COPYING.LESSER dist/MobileGL-renderer-plugin-arm64/
+          cat > dist/MobileGL-renderer-plugin-arm64/BUILD-INFO.txt <<'EOF'
+          Upstream: https://github.com/MobileGL-Dev/MobileGL
+          Pinned commit: 7a04609972a2886a55eab98e358f738dc37706ef
+          Android ABI: arm64-v8a
+          Renderer backend default: DirectGLES
+          Plugin contract: FCL Renderer Plugin V2
+          This is an upstream MobileGL plugin build, not a NanoGL-integrated Minecraft runtime.
+          EOF
+
+      - name: Upload MobileGL renderer plugin distribution bundle
         uses: actions/upload-artifact@v4
         with:
           name: MobileGL-renderer-plugin-arm64
-          path: mobilegl/android-plugin/app/build/outputs/apk/plugin/release/*.apk
+          path: mobilegl/dist/MobileGL-renderer-plugin-arm64/
           if-no-files-found: error
           retention-days: 14
