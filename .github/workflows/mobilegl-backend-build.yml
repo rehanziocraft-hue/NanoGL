@@ -1,0 +1,80 @@
+name: MobileGL Android backend build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - integration/nanogl-query-typed-batch
+    paths:
+      - ".github/workflows/mobilegl-backend-build.yml"
+      - "docs/MOBILEGL_BACKEND_INTEGRATION.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build-mobilegl-plugin:
+    name: Build upstream MobileGL Android plugin (arm64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NanoGL
+        uses: actions/checkout@v4
+        with:
+          path: nanogl
+
+      - name: Checkout pinned MobileGL source
+        uses: actions/checkout@v4
+        with:
+          repository: MobileGL-Dev/MobileGL
+          ref: 7a04609972a2886a55eab98e358f738dc37706ef
+          path: mobilegl
+          submodules: recursive
+          lfs: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android toolchain
+        run: sdkmanager "platforms;android-34" "ndk;27.3.13750724" "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Fetch glslang external sources
+        working-directory: mobilegl/3rdparty/glslang
+        run: python3 update_glslang_sources.py
+
+      - name: Build MobileGL plugin APK
+        working-directory: mobilegl
+        run: >-
+          gradle -p android-plugin :app:assemblePluginDebug
+          -Pmobilegl.buildDisaggregated=ON
+          -Pmobilegl.buildDisaggregatedInproc=ON
+          -Pmobilegl.abis=arm64-v8a
+
+      - name: Verify APK and native library packaging
+        working-directory: mobilegl
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find android-plugin/app/build/outputs/apk -type f -name '*.apk' | head -n 1)"
+          test -n "$APK"
+          echo "Built APK: $APK"
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/libMobileGL\.so'
+          unzip -p "$APK" AndroidManifest.xml >/dev/null
+
+      - name: Upload MobileGL plugin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobilegl-plugin-arm64-debug
+          path: mobilegl/android-plugin/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7
