@@ -1,5 +1,16 @@
 #include <jni.h>
+#include <cstdint>
 #include "nanogl_rust_core.h"
+
+// Called by the MobileGL EGL present boundary after a successful swap.
+// The argument is the interval between successful presents, not GPU execution time.
+extern "C" __attribute__((visibility("default")))
+void nanogl_mobilegl_on_present(uint64_t present_interval_ns) {
+    if (present_interval_ns == 0) return;
+    nanogl_core_record_frame(present_interval_ns);
+    (void)nanogl_core_adaptive_update(present_interval_ns, 60);
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_top_mobilegl_plugin_NanoGLControl_nativeGetAbiVersion(JNIEnv*, jclass) {
     return static_cast<jint>(nanogl_core_abi_version());
