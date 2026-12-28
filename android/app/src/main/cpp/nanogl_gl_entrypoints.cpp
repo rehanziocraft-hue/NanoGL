@@ -51,7 +51,7 @@ bool integer_query_supported(GLenum pname) {
 void GL_APIENTRY nglGetFloatv(GLenum pname, GLfloat* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
     if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
-    GLint values[2] = {0, 0};
+    GLint values[4] = {0, 0, 0, 0};
     const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : (pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX ? 4u : 1u);
     const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
     if (status != NANOGL_DESKTOP_SESSION_OK) {
@@ -64,7 +64,7 @@ void GL_APIENTRY nglGetFloatv(GLenum pname, GLfloat* params) {
 void GL_APIENTRY nglGetBooleanv(GLenum pname, GLboolean* params) {
     if (!params) { set_error(GL_INVALID_VALUE); return; }
     if (!integer_query_supported(pname)) { set_error(GL_INVALID_ENUM); return; }
-    GLint values[2] = {0, 0};
+    GLint values[4] = {0, 0, 0, 0};
     const uint32_t count = pname == GL_MAX_VIEWPORT_DIMS ? 2u : (pname == GL_VIEWPORT || pname == GL_SCISSOR_BOX ? 4u : 1u);
     const int32_t status = nanogl_desktop_gl_get_integer(pname, values, count);
     if (status != NANOGL_DESKTOP_SESSION_OK) {
