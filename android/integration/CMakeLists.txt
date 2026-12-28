@@ -3,12 +3,12 @@ project(nanogl_mobilegl_control LANGUAGES CXX)
 if(NOT ANDROID)
     message(FATAL_ERROR "NanoGL MobileGL control module is Android-only")
 endif()
-find_program(CARGO_NDK_EXECUTABLE cargo-ndk REQUIRED)
+find_program(CARGO_EXECUTABLE cargo REQUIRED)
 set(NANOGL_ROOT "${CMAKE_CURRENT_LIST_DIR}/../..")
 set(NANOGL_MANIFEST "${NANOGL_ROOT}/rust-core/Cargo.toml")
 set(NANOGL_TARGET_DIR "${CMAKE_CURRENT_BINARY_DIR}/rust-target")
 execute_process(
-    COMMAND "${CARGO_NDK_EXECUTABLE}" -t "${ANDROID_ABI}" --platform 26 --
+    COMMAND "${CARGO_EXECUTABLE}" ndk -t "${ANDROID_ABI}" --platform 26 --
             build --release --manifest-path "${NANOGL_MANIFEST}"
             --target-dir "${NANOGL_TARGET_DIR}"
     WORKING_DIRECTORY "${NANOGL_ROOT}/rust-core"
