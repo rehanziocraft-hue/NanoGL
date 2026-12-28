@@ -42,7 +42,7 @@ extern "C" int32_t nanogl_gles_dispatch_load(NanoGLGLESDispatch* out) {
  LOAD(LinkProgram,"glLinkProgram"); LOAD(GetProgramiv,"glGetProgramiv"); LOAD(GetProgramInfoLog,"glGetProgramInfoLog");
  LOAD(UseProgram,"glUseProgram"); LOAD(DeleteProgram,"glDeleteProgram");
  LOAD(GenBuffers,"glGenBuffers"); LOAD(BindBuffer,"glBindBuffer"); LOAD(BufferData,"glBufferData");
- LOAD(BufferSubData,"glBufferSubData"); LOAD(DeleteBuffers,"glDeleteBuffers");
+ LOAD(BufferSubData,"glBufferSubData"); LOAD(DeleteBuffers,"glDeleteBuffers"); LOAD(GetBufferParameteriv,"glGetBufferParameteriv");
  LOAD(GenTextures,"glGenTextures"); LOAD(ActiveTexture,"glActiveTexture"); LOAD(BindTexture,"glBindTexture");
  LOAD(TexParameteri,"glTexParameteri"); LOAD(TexImage2D,"glTexImage2D"); LOAD(DeleteTextures,"glDeleteTextures");
  LOAD(PixelStorei,"glPixelStorei"); LOAD(GetAttribLocation,"glGetAttribLocation");
