@@ -157,6 +157,8 @@ jobs:
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_error"
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_string"
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_integer"
+            require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_buffer_parameteriv"
+            require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_texture_parameter_2d"
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_vertex_attribiv"
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_vertex_attribfv"
             require_symbol "$DESKTOP_SESSION_SO" "nanogl_desktop_gl_get_vertex_attrib_pointerv"
@@ -179,6 +181,8 @@ jobs:
             require_symbol "$GL_ENTRYPOINTS_SO" "nanogl_gl_entrypoints_abi_version"
             require_symbol "$GL_ENTRYPOINTS_SO" "nanogl_gl_get_proc_address"
             grep -Fq 'MAP("glGetVertexAttribfv",nglGetVertexAttribfv);' android/app/src/main/cpp/nanogl_gl_entrypoints.cpp
+            grep -Fq 'MAP("glGetBufferParameteriv",nglGetBufferParameteriv);' android/app/src/main/cpp/nanogl_gl_entrypoints.cpp
+            grep -Fq 'MAP("glGetTexParameteriv",nglGetTexParameteriv);' android/app/src/main/cpp/nanogl_gl_entrypoints.cpp
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_abi_version"
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_create"
             require_symbol "$LWJGL_BRIDGE_SO" "nanogl_lwjgl_bridge_get_proc_address"
