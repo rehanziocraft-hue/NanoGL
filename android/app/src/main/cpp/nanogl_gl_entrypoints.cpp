@@ -138,6 +138,16 @@ void GL_APIENTRY nglBufferData(GLenum target, GLsizeiptr size, const void* data,
     if (usage != GL_STREAM_DRAW && usage != GL_STATIC_DRAW && usage != GL_DYNAMIC_DRAW) { set_error(GL_INVALID_ENUM); return; }
     ok_bool(nanogl_desktop_gl_buffer_data(target, name, static_cast<int64_t>(size), data, usage));
 }
+void GL_APIENTRY nglGetBufferParameteriv(GLenum target, GLenum pname, GLint* params) {
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    if (target != GL_ARRAY_BUFFER && target != GL_ELEMENT_ARRAY_BUFFER) { set_error(GL_INVALID_ENUM); return; }
+    const GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : current_element_buffer();
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    const int32_t status = nanogl_desktop_gl_get_buffer_parameteriv(target, name, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status == NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT) set_error(GL_INVALID_OPERATION);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
 void GL_APIENTRY nglBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void* data) {
     GLuint name = target == GL_ARRAY_BUFFER ? bound_array_buffer : target == GL_ELEMENT_ARRAY_BUFFER ? current_element_buffer() : 0;
     if (!name) { set_error(target == GL_ARRAY_BUFFER || target == GL_ELEMENT_ARRAY_BUFFER ? GL_INVALID_OPERATION : GL_INVALID_ENUM); return; }
@@ -474,6 +484,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glDeleteBuffers",nglDeleteBuffers);
     MAP("glBindBuffer",nglBindBuffer);
     MAP("glBufferData",nglBufferData);
+    MAP("glGetBufferParameteriv",nglGetBufferParameteriv);
     MAP("glBufferSubData",nglBufferSubData);
     MAP("glActiveTexture",nglActiveTexture);
     MAP("glGenTextures",nglGenTextures);
