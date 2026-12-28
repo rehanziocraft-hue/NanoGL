@@ -179,6 +179,15 @@ void GL_APIENTRY nglBindTexture(GLenum target, GLuint name) {
     if (ok_state(nanogl_desktop_gl_bind_texture_2d(active_texture_unit, name)))
         bound_textures_2d[active_texture_unit] = name;
 }
+void GL_APIENTRY nglGetTexParameteriv(GLenum target, GLenum pname, GLint* params) {
+    if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
+    if (!params) { set_error(GL_INVALID_VALUE); return; }
+    const GLuint name = bound_textures_2d[active_texture_unit];
+    if (!name) { set_error(GL_INVALID_OPERATION); return; }
+    const int32_t status = nanogl_desktop_gl_get_texture_parameter_2d(active_texture_unit, name, pname, params);
+    if (status == NANOGL_DESKTOP_SESSION_UNSUPPORTED) set_error(GL_INVALID_ENUM);
+    else if (status != NANOGL_DESKTOP_SESSION_OK) set_error(GL_INVALID_OPERATION);
+}
 void GL_APIENTRY nglTexParameteri(GLenum target, GLenum pname, GLint value) {
     if (target != GL_TEXTURE_2D) { set_error(GL_INVALID_ENUM); return; }
     const GLuint name = bound_textures_2d[active_texture_unit];
@@ -491,6 +500,7 @@ extern "C" NanoGLGLProc nanogl_gl_get_proc_address(const char* n) {
     MAP("glDeleteTextures",nglDeleteTextures);
     MAP("glBindTexture",nglBindTexture);
     MAP("glTexParameteri",nglTexParameteri);
+    MAP("glGetTexParameteriv",nglGetTexParameteriv);
     MAP("glTexImage2D",nglTexImage2D);
     MAP("glTexSubImage2D",nglTexSubImage2D);
     MAP("glGenerateMipmap",nglGenerateMipmap);
