@@ -68,6 +68,6 @@ public final class NanoGLControlActivity extends Activity {
                     NanoGLControl.nativeGetScale() * 100f));
             status.setText("NanoGL Rust ABI v2 loaded. MobileGL renderer remains independent.");
         }
-        setContentView(root);
+        setContentView(NavBar.wrap(this, root, NavBar.TAB_NANOGL));
     }
 }
