@@ -28,7 +28,7 @@ public final class NanoGLControlActivity extends Activity {
         try {
             nativeReady = NanoGLControl.nativeGetAbiVersion() == 2;
             if (!nativeReady) status.setText("NanoGL ABI mismatch. Controls disabled.");
-        } catch (UnsatisfiedLinkError error) {
+        } catch (LinkageError error) {
             status.setText("NanoGL native library unavailable: " + error.getMessage());
         }
         scaleValue = text("NanoGL render-scale policy", 15); root.addView(scaleValue);
