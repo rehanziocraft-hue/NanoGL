@@ -37,6 +37,7 @@ int32_t nanogl_desktop_gl_delete_textures(int32_t count, const uint32_t* names);
 int32_t nanogl_desktop_gl_active_texture(uint32_t unit);
 int32_t nanogl_desktop_gl_bind_texture_2d(uint32_t unit, uint32_t name);
 int32_t nanogl_desktop_gl_texture_parameter_2d(uint32_t unit, uint32_t name, uint32_t pname, int32_t value);
+int32_t nanogl_desktop_gl_get_texture_parameter_2d(uint32_t unit, uint32_t name, uint32_t pname, int32_t* value);
 int32_t nanogl_desktop_gl_texture_image_2d(uint32_t unit, uint32_t name, int32_t level, int32_t internal_format, int32_t width, int32_t height, int32_t border, uint32_t format, uint32_t type, const void* pixels);
 int32_t nanogl_desktop_gl_texture_sub_image_2d(uint32_t unit, uint32_t name, int32_t level, int32_t x, int32_t y, int32_t width, int32_t height, uint32_t format, uint32_t type, const void* pixels);
 int32_t nanogl_desktop_gl_generate_mipmap_2d(uint32_t unit, uint32_t name);
