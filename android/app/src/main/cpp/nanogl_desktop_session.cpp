@@ -187,7 +187,7 @@ extern "C" int32_t nanogl_desktop_gl_get_framebuffer_attachment_parameteriv(uint
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!value||!current.gl->GetFramebufferAttachmentParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  switch(pname){case GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE:case GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL:case GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE:case GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE:break;default:return NANOGL_DESKTOP_SESSION_UNSUPPORTED;}
- if(framebuffer==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ (void)framebuffer; /* zero denotes the default framebuffer and is queryable. */
  GLint result=0;current.gl->GetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,attachment,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_get_renderbuffer_parameteriv(uint32_t renderbuffer,uint32_t pname,int32_t* value){
