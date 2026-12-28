@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/mobilegl-backend-build.yml"
       - "docs/MOBILEGL_BACKEND_INTEGRATION.md"
+      - "docs/SINGLE_APK_INTEGRATION.md"
       - "android/integration/**"
       - "tools/mobilegl_integration/**"
       - "rust-core/**"
