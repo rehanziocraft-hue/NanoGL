@@ -54,19 +54,19 @@ public final class NanoGLControlActivity extends Activity {
             if (nativeReady) NanoGLControl.nativeSetAdaptive(checked);
         });
         root.addView(adaptive);
-        root.addView(text("Integration boundary: these settings update NanoGL's Rust policy only. "
-                + "They do not yet change MobileGL's live render scale or report Minecraft FPS. "
+        root.addView(text("Live hook: MobileGL reports successful-present intervals to NanoGL. This is present cadence, "
+                + "not GPU execution time. NanoGL policy scale is not yet applied to MobileGL rendering. "
                 + "MobileGL remains the sole EGL/OpenGL context owner.", 13));
-        TextView telemetry = text("Frame telemetry: awaiting a verified Minecraft runtime callback.", 13);
+        TextView telemetry = text("MobileGL present telemetry: waiting for successful EGL presents.", 13);
         root.addView(telemetry);
         if (nativeReady) {
             long frames = NanoGLControl.nativeGetFrameCount();
             long frameNs = NanoGLControl.nativeGetLastFrameTimeNs();
-            telemetry.setText("NanoGL core counters: " + frames + " frames; last sample "
-                    + frameNs + " ns. Minecraft callback: not connected.");
+            telemetry.setText("MobileGL presents observed: " + frames + "; last present interval "
+                    + frameNs + " ns. Render-scale application: not connected.");
             scaleValue.setText(String.format(Locale.ROOT, "NanoGL policy: %.0f%%",
                     NanoGLControl.nativeGetScale() * 100f));
-            status.setText("NanoGL Rust ABI v2 loaded. MobileGL renderer remains independent.");
+            status.setText("NanoGL Rust ABI v2 loaded. Present hook is active when MobileGL loads the companion library.");
         }
         setContentView(NavBar.wrap(this, root, NavBar.TAB_NANOGL));
     }
