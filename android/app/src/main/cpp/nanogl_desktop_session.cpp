@@ -86,7 +86,7 @@ extern "C" int32_t nanogl_desktop_gl_get_buffer_parameteriv(uint32_t target,uint
  if(!value||!current.gl->GetBufferParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  if(target!=GL_ARRAY_BUFFER&&target!=GL_ELEMENT_ARRAY_BUFFER)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
  if(pname!=GL_BUFFER_SIZE&&pname!=GL_BUFFER_USAGE)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
- GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_BUFFER,name,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(name==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  GLint result=0;current.gl->GetBufferParameteriv(target,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_gen_textures(int32_t n,uint32_t* p){return ready()?nanogl_gles_gen_textures(current.context,current.gl,n,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
@@ -97,8 +97,8 @@ extern "C" int32_t nanogl_desktop_gl_texture_parameter_2d(uint32_t u,uint32_t n,
 extern "C" int32_t nanogl_desktop_gl_get_texture_parameter_2d(uint32_t u,uint32_t n,uint32_t p,int32_t* value){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!value||!current.gl->GetTexParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
- if(u>=32||p!=GL_TEXTURE_MIN_FILTER&&p!=GL_TEXTURE_MAG_FILTER&&p!=GL_TEXTURE_WRAP_S&&p!=GL_TEXTURE_WRAP_T)return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
- GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_TEXTURE,n,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(u>=32||(p!=GL_TEXTURE_MIN_FILTER&&p!=GL_TEXTURE_MAG_FILTER&&p!=GL_TEXTURE_WRAP_S&&p!=GL_TEXTURE_WRAP_T))return NANOGL_DESKTOP_SESSION_UNSUPPORTED;
+ if(n==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  GLint result=0;current.gl->GetTexParameteriv(GL_TEXTURE_2D,p,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_texture_image_2d(uint32_t u,uint32_t n,int32_t l,int32_t i,int32_t w,int32_t h,int32_t b,uint32_t f,uint32_t t,const void* p){return ready()?nanogl_gles_texture_image_2d(current.context,current.gl,u,n,l,i,w,h,b,f,t,p):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
@@ -187,14 +187,14 @@ extern "C" int32_t nanogl_desktop_gl_get_framebuffer_attachment_parameteriv(uint
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!value||!current.gl->GetFramebufferAttachmentParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  switch(pname){case GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE:case GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL:case GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_CUBE_MAP_FACE:case GL_FRAMEBUFFER_ATTACHMENT_RED_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_GREEN_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_BLUE_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_ALPHA_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE:case GL_FRAMEBUFFER_ATTACHMENT_STENCIL_SIZE:break;default:return NANOGL_DESKTOP_SESSION_UNSUPPORTED;}
- if(framebuffer){GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_FRAMEBUFFER,framebuffer,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;}
+ if(framebuffer==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  GLint result=0;current.gl->GetFramebufferAttachmentParameteriv(GL_FRAMEBUFFER,attachment,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_get_renderbuffer_parameteriv(uint32_t renderbuffer,uint32_t pname,int32_t* value){
  if(!ready())return NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;
  if(!value||!current.gl->GetRenderbufferParameteriv)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  switch(pname){case GL_RENDERBUFFER_WIDTH:case GL_RENDERBUFFER_HEIGHT:case GL_RENDERBUFFER_INTERNAL_FORMAT:case GL_RENDERBUFFER_RED_SIZE:case GL_RENDERBUFFER_GREEN_SIZE:case GL_RENDERBUFFER_BLUE_SIZE:case GL_RENDERBUFFER_ALPHA_SIZE:case GL_RENDERBUFFER_DEPTH_SIZE:case GL_RENDERBUFFER_STENCIL_SIZE:break;default:return NANOGL_DESKTOP_SESSION_UNSUPPORTED;}
- GLuint native=0;if(!resolve_session_object(NANOGL_OBJECT_RENDERBUFFER,renderbuffer,&native))return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
+ if(renderbuffer==0)return NANOGL_DESKTOP_SESSION_INVALID_ARGUMENT;
  GLint result=0;current.gl->GetRenderbufferParameteriv(GL_RENDERBUFFER,pname,&result);*value=result;return NANOGL_DESKTOP_SESSION_OK;
 }
 extern "C" int32_t nanogl_desktop_gl_draw_arrays_instanced(uint32_t m,int32_t f,int32_t n,int32_t i){return ready()?nanogl_gles_draw_arrays_instanced(current.gl,m,f,n,i):NANOGL_DESKTOP_SESSION_NO_CURRENT_SESSION;}
