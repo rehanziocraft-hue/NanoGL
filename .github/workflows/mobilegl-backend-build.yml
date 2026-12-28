@@ -63,13 +63,14 @@ jobs:
 
       # Use the branch ref rather than a SHA passed through checkout's ref
       # resolver; this ensures the second checkout fetches a real branch.
-      - name: Checkout NanoGL integration sources
-        uses: actions/checkout@v4
-        with:
-          repository: rehanziocraft-hue/NanoGL
-          ref: integration/nanogl-query-typed-batch
-          path: nanogl
-          fetch-depth: 1
+      - name: Download NanoGL integration sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p nanogl
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://codeload.github.com/rehanziocraft-hue/NanoGL/tar.gz/refs/heads/integration/nanogl-query-typed-batch" \
+            | tar -xz --strip-components=1 -C nanogl
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
