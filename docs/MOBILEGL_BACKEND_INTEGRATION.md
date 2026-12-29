@@ -106,3 +106,8 @@ For Android 8.1/API 27 devices, the documented API 26 minimum is compatible at t
 - MobileGL's OpenGL 4.6 target does not mean every 4.6 feature or every Minecraft shader/mod path is complete; upstream itself notes remaining development work.
 - FCL-compatible plugin metadata is not a universal Android launcher ABI.
 - No preview APK is considered a Minecraft test build. The project remains not Minecraft-ready until M4 passes.
+
+
+### Overlay regression coverage
+
+`tools/mobilegl_integration/test_apply_nanogl_integration.py` builds a minimal MobileGL plugin fixture, applies the NanoGL overlay twice, and verifies that the companion activity, manifest entry, CMake target, Android loader include, and successful-present callback are not duplicated. The Android plugin workflow runs this regression test before building the pinned upstream checkout. This validates source-overlay repeatability; it does not replace the Android build or runtime validation.
