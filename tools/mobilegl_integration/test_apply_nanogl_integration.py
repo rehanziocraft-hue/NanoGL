@@ -65,6 +65,21 @@ def main() -> None:
         cmake = (fixture / "android-plugin/app/src/trace/cpp/CMakeLists.txt").read_text()
         assert cmake.count("nanogl/android/integration") == 1
 
+        activity = (fixture / "android-plugin/app/src/main/java/top/mobilegl/plugin/NanoGLControlActivity.java").read_text()
+        assert "telemetryHandler.postDelayed(this, 500)" in activity
+        assert "onResume()" in activity and "onPause()" in activity
+        assert "scale.setEnabled(false)" in activity
+        assert "adaptive.setChecked(false); adaptive.setEnabled(false)" in activity
+        assert "not GPU execution time" in activity
+
+        repo = SCRIPT.resolve().parents[2]
+        rust = (repo / "rust-core/src/lib.rs").read_text()
+        jni = (repo / "android/integration/nanogl_control_jni.cpp").read_text()
+        assert "static ADAPTIVE_ENABLED: AtomicBool = AtomicBool::new(false);" in rust
+        callback = jni.split("void nanogl_mobilegl_on_present", 1)[1].split("\n}", 1)[0]
+        assert "nanogl_core_record_frame(present_interval_ns);" in callback
+        assert "nanogl_core_adaptive_update" not in callback
+
         # The overlay must fail closed when the upstream success-path anchor drifts.
         bad_fixture = make_fixture(Path(tmp) / "bad-mobilegl")
         bad_egl = bad_fixture / "MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp"
