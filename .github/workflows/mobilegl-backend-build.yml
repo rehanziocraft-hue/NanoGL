@@ -72,6 +72,9 @@ jobs:
             "https://codeload.github.com/rehanziocraft-hue/NanoGL/tar.gz/refs/heads/integration/nanogl-query-typed-batch" \
             | tar -xz --strip-components=1 -C nanogl
 
+      - name: Test NanoGL MobileGL overlay idempotency
+        run: python3 nanogl/tools/mobilegl_integration/test_apply_nanogl_integration.py
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
