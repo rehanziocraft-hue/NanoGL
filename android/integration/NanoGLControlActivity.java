@@ -31,10 +31,10 @@ public final class NanoGLControlActivity extends Activity {
         } catch (LinkageError error) {
             status.setText("NanoGL native library unavailable: " + error.getMessage());
         }
-        scaleValue = text("NanoGL render-scale policy", 15); root.addView(scaleValue);
+        scaleValue = text("Render-scale controls locked until the MobileGL backend endpoint is connected.", 15); root.addView(scaleValue);
         SeekBar scale = new SeekBar(this); scale.setMax(60);
         scale.setProgress(nativeReady ? Math.round((NanoGLControl.nativeGetScale() - 0.40f) * 100f) : 35);
-        scale.setEnabled(nativeReady);
+        scale.setEnabled(false);
         scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
                 if (nativeReady && fromUser) {
@@ -47,16 +47,16 @@ public final class NanoGLControlActivity extends Activity {
         });
         root.addView(scale);
         Switch adaptive = new Switch(this);
-        adaptive.setText("NanoGL adaptive policy (60 FPS target)");
+        adaptive.setText("Adaptive render scale (waiting for backend endpoint)");
         adaptive.setTextColor(0xFFE8EEF5);
-        adaptive.setChecked(nativeReady && NanoGLControl.nativeIsAdaptive()); adaptive.setEnabled(nativeReady);
+        adaptive.setChecked(false); adaptive.setEnabled(false);
         adaptive.setOnCheckedChangeListener((button, checked) -> {
             if (nativeReady) NanoGLControl.nativeSetAdaptive(checked);
         });
         root.addView(adaptive);
-        root.addView(text("Live hook: MobileGL reports successful-present intervals to NanoGL. This is present cadence, "
-                + "not GPU execution time. NanoGL policy scale is not yet applied to MobileGL rendering. "
-                + "MobileGL remains the sole EGL/OpenGL context owner.", 13));
+        root.addView(text("Live hook: MobileGL reports successful-present intervals to NanoGL for telemetry only. This is present cadence, "
+                + "not GPU execution time. Render-scale and adaptive controls are locked until a safe "
+                + "renderer-owned-thread endpoint is implemented. MobileGL remains the sole EGL/OpenGL context owner.", 13));
         TextView telemetry = text("MobileGL present telemetry: waiting for successful EGL presents.", 13);
         root.addView(telemetry);
         if (nativeReady) {
