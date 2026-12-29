@@ -72,13 +72,29 @@ if "NANOGL_MOBILEGL_PRESENT_HOOK" not in egl_text:
             using Callback = void (*)(uint64_t);
             static void* library = nullptr;
             static Callback callback = nullptr;
+            static std::once_flag loadOnce;
             static std::atomic<uint64_t> lastPresentNs{0};
-            static std::atomic<bool> attempted{false};
-            if (!attempted.exchange(true, std::memory_order_acq_rel)) {
-                library = dlopen("libnanogl_control.so", RTLD_NOW | RTLD_LOCAL);
+            // Resolve the companion beside the loaded MobileGL library first. Android
+            // linker namespaces do not always search another APK's nativeLibraryDir
+            // by soname, even when the launcher loaded both libraries for this process.
+            std::call_once(loadOnce, [] {
+                Dl_info selfInfo{};
+                if (dladdr(reinterpret_cast<void*>(&NoteNanoGLSuccessfulPresent), &selfInfo) != 0
+                    && selfInfo.dli_fname != nullptr) {
+                    std::string selfPath(selfInfo.dli_fname);
+                    const auto separator = selfPath.find_last_of('/');
+                    if (separator != std::string::npos) {
+                        selfPath.resize(separator + 1);
+                        selfPath += "libnanogl_control.so";
+                        library = dlopen(selfPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+                    }
+                }
+                // Keep the soname fallback for launchers that expose the companion
+                // through the process linker namespace rather than a sibling path.
+                if (!library) library = dlopen("libnanogl_control.so", RTLD_NOW | RTLD_LOCAL);
                 if (library) callback = reinterpret_cast<Callback>(
                     dlsym(library, "nanogl_mobilegl_on_present"));
-            }
+            });
             if (!callback) return;
             const auto now = std::chrono::steady_clock::now().time_since_epoch();
             const uint64_t currentNs = static_cast<uint64_t>(
