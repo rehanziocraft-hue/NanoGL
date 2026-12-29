@@ -111,3 +111,7 @@ For Android 8.1/API 27 devices, the documented API 26 minimum is compatible at t
 ### Overlay regression coverage
 
 `tools/mobilegl_integration/test_apply_nanogl_integration.py` builds a minimal MobileGL plugin fixture, applies the NanoGL overlay twice, and verifies that the companion activity, manifest entry, CMake target, Android loader include, and successful-present callback are not duplicated. It also verifies that the failed-present path is not instrumented and that a missing upstream success-path anchor causes the overlay to fail closed. The Android plugin workflow runs this regression test before building the pinned upstream checkout. This validates source-overlay repeatability and patch drift handling; it does not replace the Android build or runtime validation.
+
+### Live telemetry panel and adaptive-policy gate
+
+The NanoGL tab now refreshes successful-present count and the latest present interval every 500 ms while the Activity is resumed, and removes its refresh callback on pause. The displayed cadence is explicitly a presentation interval, not GPU execution time or Minecraft FPS. Render-scale and adaptive controls remain disabled, and the Rust adaptive policy defaults off; the present callback records telemetry only. This is intentional until a renderer-owned-thread API can safely resize the actual default-framebuffer render target and resolve it to the window surface. Changing only the viewport or a stored scale value is not render scaling.
