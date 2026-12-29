@@ -8,7 +8,7 @@ extern "C" __attribute__((visibility("default")))
 void nanogl_mobilegl_on_present(uint64_t present_interval_ns) {
     if (present_interval_ns == 0) return;
     nanogl_core_record_frame(present_interval_ns);
-    (void)nanogl_core_adaptive_update(present_interval_ns, 60);
+    // Present cadence is telemetry only; do not mutate scale before a live backend endpoint exists.
 }
 
 extern "C" JNIEXPORT jint JNICALL
