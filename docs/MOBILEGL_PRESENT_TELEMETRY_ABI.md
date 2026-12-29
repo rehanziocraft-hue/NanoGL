@@ -12,7 +12,7 @@ MobileGL's Android integration overlay resolves this symbol lazily with `dlopen`
 
 The callback:
 - records the interval in the NanoGL Rust core;
-- feeds the existing adaptive policy with a 60 FPS target;
+- does not feed or enable the adaptive policy;
 - does not create, bind, or destroy EGL contexts;
 - does not call GLES or desktop GL entrypoints;
 - does not change MobileGL's surface size or render resolution.
@@ -21,7 +21,7 @@ The callback:
 
 This is **present cadence**, not GPU execution time or a guaranteed measure of Minecraft's CPU frame workload. VSync, queued frames, compositor scheduling, and backend behavior can affect the interval. It is useful as an initial live signal, not sufficient by itself for advanced adaptive quality decisions.
 
-The Rust policy currently updates its scale value, but MobileGL has no verified NanoGL render-scale application endpoint in this patch. Therefore the control UI can show present telemetry and policy state, but the scale slider is not yet changing the live Minecraft render resolution.
+The Rust core retains a dormant scale policy API, but the present callback only records telemetry. It does not call the adaptive update function, and the UI scale/adaptive controls remain disabled. No scale request is currently applied to Minecraft's live render resolution.
 
 ## Loading and lifecycle
 
