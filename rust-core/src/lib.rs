@@ -10,7 +10,8 @@ const ADAPTIVE_WINDOW: u32 = 24;
 static FRAME_COUNT: AtomicU64 = AtomicU64::new(0);
 static FRAME_TIME_NS: AtomicU64 = AtomicU64::new(0);
 static RENDER_SCALE_BITS: AtomicU32 = AtomicU32::new(0.75f32.to_bits());
-static ADAPTIVE_ENABLED: AtomicBool = AtomicBool::new(true);
+// Keep adaptive policy off until MobileGL exposes a safe live render-scale endpoint.
+static ADAPTIVE_ENABLED: AtomicBool = AtomicBool::new(false);
 static WINDOW_TOTAL_NS: AtomicU64 = AtomicU64::new(0);
 static WINDOW_FRAMES: AtomicU32 = AtomicU32::new(0);
 #[no_mangle]
