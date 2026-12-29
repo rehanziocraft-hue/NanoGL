@@ -34,6 +34,9 @@ def make_fixture(root: Path) -> Path:
         "        NoteSwapForFrameRateLog();\n"
         "        return EGL_TRUE;\n"
         "}\n"
+        "void FailedPresentPath() {\n"
+        "        return EGL_FALSE;\n"
+        "}\n"
     )
     return root
 
@@ -52,6 +55,8 @@ def main() -> None:
         assert egl.count("NANOGL_MOBILEGL_PRESENT_HOOK") == 1
         assert egl.count("NoteNanoGLSuccessfulPresent();") == 1
         assert "NoteSwapForFrameRateLog();\n        NoteNanoGLSuccessfulPresent();\n        return EGL_TRUE;" in egl
+        failed_path = egl.split("void FailedPresentPath()", 1)[1]
+        assert "NoteNanoGLSuccessfulPresent();" not in failed_path
         assert egl.count("#include <dlfcn.h>") == 1
         nav = (fixture / "android-plugin/app/src/main/java/top/mobilegl/plugin/NavBar.java").read_text()
         assert nav.count("TAB_NANOGL") == 2
@@ -59,7 +64,22 @@ def main() -> None:
         assert manifest.count("NanoGLControlActivity") == 1
         cmake = (fixture / "android-plugin/app/src/trace/cpp/CMakeLists.txt").read_text()
         assert cmake.count("nanogl/android/integration") == 1
-    print("NanoGL MobileGL overlay regression tests passed (including idempotent re-application).")
+
+        # The overlay must fail closed when the upstream success-path anchor drifts.
+        bad_fixture = make_fixture(Path(tmp) / "bad-mobilegl")
+        bad_egl = bad_fixture / "MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp"
+        bad_egl.write_text(bad_egl.read_text().replace(
+            "NoteSwapForFrameRateLog();", "NoteSwapForFrameRateLogMissing();"
+        ))
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), str(bad_fixture)],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode != 0
+        assert "Could not find successful EGL present hook anchor" in result.stderr
+
+    print("NanoGL MobileGL overlay regression tests passed (idempotency, success/failure paths, and fail-closed drift detection).")
 
 
 if __name__ == "__main__":
