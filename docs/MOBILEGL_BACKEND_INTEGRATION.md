@@ -58,6 +58,9 @@ NanoGL must not insert its current GLES-only resolver into LWJGL as if it were a
 - [ ] Define a backend descriptor containing backend name, upstream commit, ABI, selected transport, and capability report.
 - [ ] Verify whether the target launcher loads the FCL V2 plugin's GL/EGL paths and environment into the Minecraft process; do not duplicate-load the renderer.
 - [ ] Inspect and identify a stable MobileGL runtime control/telemetry API before connecting NanoGL's Rust policy layer; no such public ABI is verified yet.
+- [x] Add a private, optional NanoGL present-telemetry companion hook at MobileGL's successful EGL swap boundary. It resolves `libnanogl_control.so` beside the loaded MobileGL library with `dladdr`, falls back to process soname lookup, and uses `std::call_once` to avoid concurrent initialization races. This is a NanoGL-owned patch, not an upstream MobileGL API.
+- [ ] Verify companion loading under the actual launcher's Android linker namespace and confirm the callback fires during a real Minecraft session. CI verifies source patch markers and exported ELF symbols only.
+- [ ] Connect NanoGL's policy scale to a renderer-owned-thread MobileGL control endpoint. The present callback updates policy telemetry only; it does not resize MobileGL render targets or apply render scale.
 - [ ] Verify MobileGL library lifetime, GL/EGL context ownership, backend thread affinity, surface creation/destruction, and context-loss behavior under the target launcher.
 - [ ] Ensure failure cleanly falls back or reports an actionable error; never silently claim NanoGL is active when MobileGL is not loaded.
 
