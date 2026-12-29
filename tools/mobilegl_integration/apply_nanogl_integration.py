@@ -123,14 +123,14 @@ if "NANOGL_MOBILEGL_PRESENT_HOOK" not in egl_text:
 verified_text = egl_impl.read_text()
 hook_marker = "NANOGL_MOBILEGL_PRESENT_HOOK"
 hook_call = "NoteNanoGLSuccessfulPresent();"
-success_anchor = "NoteSwapForFrameRateLog();\\n        " + hook_call + "\\n        return EGL_TRUE;"
+success_anchor = "NoteSwapForFrameRateLog();\n        " + hook_call + "\n        return EGL_TRUE;"
 if verified_text.count(hook_marker) != 1:
     raise SystemExit("Expected exactly one NanoGL present-hook definition")
 if verified_text.count(hook_call) != 1:
     raise SystemExit("Expected exactly one NanoGL present-hook call")
 if success_anchor not in verified_text:
     raise SystemExit("NanoGL present hook is not adjacent to the successful EGL_TRUE path")
-if "return EGL_FALSE;\\n        " + hook_call in verified_text:
+if "return EGL_FALSE;\n        " + hook_call in verified_text:
     raise SystemExit("NanoGL present hook must not run on a failed EGL swap")
 
 print("NanoGL present-telemetry hook patched and structurally verified.")
