@@ -73,6 +73,17 @@ pub extern "C" fn nanogl_core_record_frame(frame_time_ns: u64) {
 pub extern "C" fn nanogl_core_frame_count() -> u64 { FRAME_COUNT.load(Ordering::Relaxed) }
 #[no_mangle]
 pub extern "C" fn nanogl_core_last_frame_time_ns() -> u64 { FRAME_TIME_NS.load(Ordering::Relaxed) }
+// Pure sizing helper for the future renderer-owned off-screen target. This does not
+// allocate a framebuffer or alter MobileGL state; the caller must apply it on the
+// owning render thread and report the scale only after target creation succeeds.
+fn scaled_target_extent(width: u32, height: u32, scale: f32) -> Option<(u32, u32)> {
+    if width == 0 || height == 0 { return None; }
+    let safe_scale = nanogl_core_clamp_scale(scale) as f64;
+    let scaled_width = ((width as f64) * safe_scale).floor() as u32;
+    let scaled_height = ((height as f64) * safe_scale).floor() as u32;
+    Some((scaled_width.clamp(1, width), scaled_height.clamp(1, height)))
+}
+
 #[no_mangle]
 pub extern "C" fn nanogl_core_target_frame_time_ns(target_fps: u32) -> u64 {
     if target_fps == 0 { return 0; }
@@ -87,6 +98,21 @@ mod tests {
         assert_eq!(nanogl_core_clamp_scale(1.5), MAX_SCALE);
         assert_eq!(nanogl_core_clamp_scale(f32::NAN), 1.0);
         assert_eq!(nanogl_core_clamp_scale(f32::INFINITY), 1.0);
+    }
+    #[test]
+    fn scaled_target_extent_preserves_native_size_and_aspect_ratio() {
+        assert_eq!(scaled_target_extent(1920, 1080, 0.75), Some((1440, 810)));
+        assert_eq!(scaled_target_extent(1279, 719, 1.0), Some((1279, 719)));
+    }
+    #[test]
+    fn scaled_target_extent_clamps_small_dimensions_and_rejects_zero_surface() {
+        assert_eq!(scaled_target_extent(1, 1, 0.40), Some((1, 1)));
+        assert_eq!(scaled_target_extent(0, 720, 0.75), None);
+        assert_eq!(scaled_target_extent(1280, 0, 0.75), None);
+    }
+    #[test]
+    fn scaled_target_extent_handles_non_finite_scale_safely() {
+        assert_eq!(scaled_target_extent(800, 600, f32::NAN), Some((800, 600)));
     }
     #[test]
     fn frame_budget_is_calculated_safely() {
