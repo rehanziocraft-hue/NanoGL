@@ -1,6 +1,8 @@
 package top.mobilegl.plugin;
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
 import android.widget.Switch;
@@ -8,9 +10,29 @@ import android.widget.TextView;
 import java.util.Locale;
 /** NanoGL policy diagnostics hosted in the MobileGL plugin app. */
 public final class NanoGLControlActivity extends Activity {
+    private final Handler telemetryHandler = new Handler(Looper.getMainLooper());
     private TextView status;
     private TextView scaleValue;
+    private TextView telemetry;
     private boolean nativeReady;
+    private final Runnable telemetryRefresh = new Runnable() {
+        @Override public void run() {
+            if (!nativeReady || telemetry == null) return;
+            long presents = NanoGLControl.nativeGetFrameCount();
+            long intervalNs = NanoGLControl.nativeGetLastFrameTimeNs();
+            if (intervalNs > 0) {
+                double intervalMs = intervalNs / 1_000_000.0;
+                double cadenceHz = 1_000_000_000.0 / intervalNs;
+                telemetry.setText(String.format(Locale.ROOT,
+                        "Successful presents observed: %d\nLast present interval: %.2f ms\nObserved present cadence: %.1f Hz\nRender-scale application: not connected.",
+                        presents, intervalMs, cadenceHz));
+            } else {
+                telemetry.setText("Successful presents observed: " + presents
+                        + "\nWaiting for a second successful present interval.\nRender-scale application: not connected.");
+            }
+            telemetryHandler.postDelayed(this, 500);
+        }
+    };
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
     private TextView text(String value, int size) {
         TextView view = new TextView(this);
@@ -27,47 +49,34 @@ public final class NanoGLControlActivity extends Activity {
         status = text("Loading NanoGL native core…", 13); root.addView(status);
         try {
             nativeReady = NanoGLControl.nativeGetAbiVersion() == 2;
-            if (!nativeReady) status.setText("NanoGL ABI mismatch. Controls disabled.");
+            if (!nativeReady) status.setText("NanoGL ABI mismatch. Diagnostics disabled.");
         } catch (LinkageError error) {
             status.setText("NanoGL native library unavailable: " + error.getMessage());
         }
-        scaleValue = text("Render-scale controls locked until the MobileGL backend endpoint is connected.", 15); root.addView(scaleValue);
-        SeekBar scale = new SeekBar(this); scale.setMax(60);
-        scale.setProgress(nativeReady ? Math.round((NanoGLControl.nativeGetScale() - 0.40f) * 100f) : 35);
-        scale.setEnabled(false);
-        scale.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                if (nativeReady && fromUser) {
-                    float applied = NanoGLControl.nativeSetScale(0.40f + progress / 100.0f);
-                    scaleValue.setText(String.format(Locale.ROOT, "NanoGL policy: %.0f%%", applied * 100f));
-                }
-            }
-            @Override public void onStartTrackingTouch(SeekBar bar) {}
-            @Override public void onStopTrackingTouch(SeekBar bar) {}
-        });
-        root.addView(scale);
+        scaleValue = text("Render-scale controls locked until a MobileGL backend endpoint is connected.", 15);
+        root.addView(scaleValue);
+        SeekBar scale = new SeekBar(this); scale.setMax(60); scale.setEnabled(false);
+        scale.setProgress(35); root.addView(scale);
         Switch adaptive = new Switch(this);
-        adaptive.setText("Adaptive render scale (waiting for backend endpoint)");
-        adaptive.setTextColor(0xFFE8EEF5);
-        adaptive.setChecked(false); adaptive.setEnabled(false);
-        adaptive.setOnCheckedChangeListener((button, checked) -> {
-            if (nativeReady) NanoGLControl.nativeSetAdaptive(checked);
-        });
+        adaptive.setText("Adaptive render scale (backend endpoint not connected)");
+        adaptive.setTextColor(0xFFE8EEF5); adaptive.setChecked(false); adaptive.setEnabled(false);
         root.addView(adaptive);
-        root.addView(text("Live hook: MobileGL reports successful-present intervals to NanoGL for telemetry only. This is present cadence, "
-                + "not GPU execution time. Render-scale and adaptive controls are locked until a safe "
-                + "renderer-owned-thread endpoint is implemented. MobileGL remains the sole EGL/OpenGL context owner.", 13));
-        TextView telemetry = text("MobileGL present telemetry: waiting for successful EGL presents.", 13);
-        root.addView(telemetry);
+        root.addView(text("MobileGL reports successful EGL presents to NanoGL for telemetry only. "
+                + "Present cadence is not GPU execution time or guaranteed Minecraft FPS. "
+                + "Render-scale controls remain locked until a safe renderer-owned-thread endpoint is implemented. "
+                + "MobileGL remains the sole EGL/OpenGL context owner.", 13));
+        telemetry = text("Waiting for successful EGL presents.", 13); root.addView(telemetry);
         if (nativeReady) {
-            long frames = NanoGLControl.nativeGetFrameCount();
-            long frameNs = NanoGLControl.nativeGetLastFrameTimeNs();
-            telemetry.setText("MobileGL presents observed: " + frames + "; last present interval "
-                    + frameNs + " ns. Render-scale application: not connected.");
-            scaleValue.setText(String.format(Locale.ROOT, "NanoGL policy: %.0f%%",
-                    NanoGLControl.nativeGetScale() * 100f));
-            status.setText("NanoGL Rust ABI v2 loaded. Present hook is active when MobileGL loads the companion library.");
+            status.setText("NanoGL Rust ABI v2 loaded. Live present telemetry is available when the companion library resolves.");
         }
         setContentView(NavBar.wrap(this, root, NavBar.TAB_NANOGL));
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (nativeReady) telemetryHandler.post(telemetryRefresh);
+    }
+    @Override protected void onPause() {
+        telemetryHandler.removeCallbacks(telemetryRefresh);
+        super.onPause();
     }
 }
