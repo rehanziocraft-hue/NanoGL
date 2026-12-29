@@ -89,6 +89,9 @@ jobs:
           set -euo pipefail
           grep -Fq 'NANOGL_MOBILEGL_PRESENT_HOOK' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
           grep -Fq 'NoteNanoGLSuccessfulPresent();' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
+          grep -Fq 'std::call_once(loadOnce' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
+          grep -Fq 'dladdr(' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
+          grep -Fq 'selfPath += "libnanogl_control.so"' mobilegl/MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp
 
       - name: Build MobileGL renderer plugin
         working-directory: mobilegl
@@ -153,7 +156,9 @@ jobs:
           Plugin contract: FCL Renderer Plugin V2
           Signing: unsigned release APK; it must be signed with your own keystore before Android installation.
           NanoGL: embedded Rust policy core and JNI control screen in the same APK.
-          NanoGL does not own EGL and does not yet receive Minecraft frame callbacks.
+          NanoGL does not own EGL. MobileGL reports successful-present cadence to NanoGL when
+          the companion library is resolvable in the app process; this is not GPU time or
+          guaranteed Minecraft FPS. NanoGL render-scale policy is not applied to MobileGL.
           This is a combined plugin/control APK, not yet a validated Minecraft runtime.
           EOF
 
