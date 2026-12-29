@@ -44,6 +44,10 @@ A correct DirectGLES implementation needs a MobileGL-owned, per-context/per-draw
 - Device validation on Adreno and Mali hardware, including memory pressure and repeated resize/reload.
 - A Minecraft session proving that the game renders through the scaled target and that the reported applied dimensions match the actual target.
 
+## NanoGL sizing groundwork
+
+The Rust core now includes a tested, pure `scaled_target_extent(width, height, scale)` helper. It rejects zero-sized surfaces, clamps scale through the existing safe policy bounds, preserves native dimensions at 100%, and computes bounded target dimensions without allocating or binding any graphics resources. It is not exported as a renderer control API and does not apply scaling to MobileGL. The future renderer adapter must call equivalent sizing logic on the owning render thread and report the applied dimensions only after allocation and routing succeed.
+
 ## Current status
 
 - [x] Successful-present cadence telemetry is integrated as a private optional NanoGL companion hook.
