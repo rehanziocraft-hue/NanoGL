@@ -1,0 +1,56 @@
+# MobileGL render-scale investigation
+
+## Scope
+
+This note records a source-level investigation of render scaling against the pinned upstream revision:
+
+- Repository: https://github.com/MobileGL-Dev/MobileGL
+- Revision: `7a04609972a2886a55eab98e358f738dc37706ef`
+- Backend selected for the first Android target: DirectGLES / Espryt
+- NanoGL integration branch: `integration/nanogl-query-typed-batch`
+
+This is an engineering boundary document, not an implementation claim. The current NanoGL present callback measures successful-present cadence only.
+
+## Findings from the pinned source
+
+1. `MobileGL/MG_Backend/DirectGLES/DirectGLESContext.cpp` owns the DirectGLES current-surface-size query. `QueryCurrentSurfaceSize` reads `EGL_WIDTH` and `EGL_HEIGHT` for the current context's draw surface and memoizes the result against native surface/context epochs. This is the authoritative surface extent path; a NanoGL-side guessed display size is not sufficient.
+2. The same file publishes default-framebuffer attachment format information through `PublishDefaultFramebufferDepthStencilFormat` and `PublishWindowSurfaceShape`. The default framebuffer is represented in MobileGL's frontend by a special default-FBO object; the backend's handling is not equivalent to blindly binding an arbitrary GLES FBO at swap time.
+3. `MobileGL/MG_Impl/GLImpl/Framebuffer/GL_Framebuffer.h` exposes `DefaultFramebufferInfo` with color, depth, and stencil attachment objects. The frontend treats framebuffer zero specially in framebuffer binding, draw/read buffer selection, attachment queries, and blits.
+4. `MobileGL/MG_Backend/DirectGLES/ManagersFramebuffers.cpp` maintains backend FBO mirrors for user-created framebuffer objects and scratch FBOs for internal operations. Those facilities are not, by themselves, a public default-framebuffer render-scale API.
+5. `MobileGL/MG_Impl/EGLImpl/EGLImpl.cpp` owns EGL swap success/failure. The existing NanoGL hook runs only after MobileGL's successful swap accounting and immediately before the successful return. That boundary is suitable for cadence telemetry, but it is too late to redirect the frame's draw calls into a scaled target.
+
+## Why viewport scaling is not enough
+
+Changing `glViewport`, the stored NanoGL scale, or the UI slider does not reduce the default framebuffer's allocated render dimensions. A viewport-only change also alters application-visible GL state and can break rendering assumptions. The scale must change the actual target dimensions while preserving the logical window/surface dimensions seen by Minecraft.
+
+## Required renderer-owned design
+
+A correct DirectGLES implementation needs a MobileGL-owned, per-context/per-draw-surface render-target path:
+
+1. Receive a requested scale as a validated policy value (for example 40–100%) through a narrow control ABI. The request may be written from the Android control Activity, but it must be applied only on the renderer/backend thread that owns the relevant GL context.
+2. At a safe frame boundary, query the current EGL surface extent using MobileGL's own surface/context machinery. Derive physical target dimensions from the extent and requested scale, with explicit minimums and alignment rules.
+3. Allocate and validate an off-screen color target plus depth/stencil attachments matching the active default framebuffer's format, sample count, and required capabilities. Handle allocation failure by retaining the previous valid target.
+4. Route all default-framebuffer draw operations to the off-screen target while preserving framebuffer-zero semantics to the desktop GL frontend. This includes read/draw binding behavior, buffer selection, attachment queries, blits, copies/readbacks, clears, invalidation, and any extension path that addresses the default framebuffer.
+5. At present, resolve or blit the off-screen image into the actual window surface at the native surface extent. Preserve relevant color-space, multisample, damage-region, buffer-age, and synchronization behavior. The resolve must occur before the native successful swap.
+6. Recreate targets on surface resize, rotation, context recreation/loss, and surface replacement; release them on the owning context before teardown. Keep separate targets where contexts/surfaces are not share-compatible.
+7. Expose the *applied* scale and target dimensions back to NanoGL telemetry only after allocation and routing succeed. A requested scale is not proof that a scale was applied.
+
+## Required validation before enabling the control
+
+- Tests for target-size calculation, alignment, minimum dimensions, and scale clamping.
+- Tests for allocation failure preserving the previous target.
+- Tests for resize, context loss/recreation, surface replacement, and multi-context isolation.
+- GL conformance tests for framebuffer-zero semantics, read/draw operations, blits, depth/stencil, multisampling, sRGB, and damage/buffer-age paths.
+- Device validation on Adreno and Mali hardware, including memory pressure and repeated resize/reload.
+- A Minecraft session proving that the game renders through the scaled target and that the reported applied dimensions match the actual target.
+
+## Current status
+
+- [x] Successful-present cadence telemetry is integrated as a private optional NanoGL companion hook.
+- [x] NanoGL adaptive policy remains disabled by default; the UI scale/adaptive controls remain disabled.
+- [ ] No verified public MobileGL API currently accepts a NanoGL render-scale request.
+- [ ] No renderer-owned off-screen default-framebuffer target/resolve path has been added.
+- [ ] No applied-scale telemetry exists.
+- [ ] No Minecraft runtime validation exists.
+
+Do not enable render scale or describe it as implemented until the renderer-owned target, complete framebuffer-zero routing, resolve path, lifecycle handling, and validation above are in place.
