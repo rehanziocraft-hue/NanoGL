@@ -58,3 +58,13 @@ The Rust core now includes a tested, pure `scaled_target_extent(width, height, s
 - [ ] No Minecraft runtime validation exists.
 
 Do not enable render scale or describe it as implemented until the renderer-owned target, complete framebuffer-zero routing, resolve path, lifecycle handling, and validation above are in place.
+
+## Additional pinned-source lifecycle findings (2026-12-29)
+
+A second pass over the pinned DirectGLES sources confirms two constraints that the render-target adapter must preserve:
+
+- Native EGL context and surface records are keyed by a resolved session/context-token tuple. The backend also has a thread-local active-tuple cache guarded by a native-registry epoch. A render target must therefore be owned by the matching context/surface identity; a process-global NanoGL FBO would be incorrect for multi-context launches.
+- Current surface dimensions are memoized per active native tuple and invalidated by a surface-size epoch. The epoch advances on swaps and draw-surface movement, while registry mutations also invalidate the native tuple cache. The adapter should use MobileGL's existing surface-size query and lifecycle notifications rather than maintain a competing display-size cache.
+- The backend framebuffer manager mirrors application-created FBOs and maintains driver binding shadows. The default framebuffer is deliberately special and has no ordinary backend-FBO twin. Any scaled-default-framebuffer implementation must integrate at the default-FBO abstraction boundary, not insert an unrelated FBO into the application FBO map.
+
+These findings narrow the next implementation target to a context-owned default-framebuffer adapter with explicit surface-epoch invalidation. They do not expose a ready-made public render-scale endpoint in the pinned revision. No code path is enabled by this investigation alone.
