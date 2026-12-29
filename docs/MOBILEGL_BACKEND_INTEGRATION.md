@@ -115,3 +115,8 @@ For Android 8.1/API 27 devices, the documented API 26 minimum is compatible at t
 ### Live telemetry panel and adaptive-policy gate
 
 The NanoGL tab now refreshes successful-present count and the latest present interval every 500 ms while the Activity is resumed, and removes its refresh callback on pause. The displayed cadence is explicitly a presentation interval, not GPU execution time or Minecraft FPS. Render-scale and adaptive controls remain disabled, and the Rust adaptive policy defaults off; the present callback records telemetry only. This is intentional until a renderer-owned-thread API can safely resize the actual default-framebuffer render target and resolve it to the window surface. Changing only the viewport or a stored scale value is not render scaling.
+
+
+### Render-scale source investigation
+
+The pinned DirectGLES source has been inspected for the current-surface extent path, default-framebuffer representation, backend framebuffer managers, and EGL swap boundary. The detailed findings and required renderer-owned off-screen target/resolve design are recorded in [`MOBILEGL_RENDER_SCALE_INVESTIGATION.md`](MOBILEGL_RENDER_SCALE_INVESTIGATION.md). No scale control is enabled: a correct implementation must route framebuffer-zero semantics through a per-context/per-surface target and resolve it before swap, not merely alter the viewport or a stored percentage.
